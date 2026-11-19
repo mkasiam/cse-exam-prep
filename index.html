@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSP Revision Hub — CSE 3131 / CSE 3221 (2014–2024)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --navy: #0f172a;
+    --navy-mid: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --teal: #0d9488;
+    --teal-dark: #0f766e;
+    --teal-soft: #f0fdfa;
+    --blue: #0284c7;
+    --blue-soft: #eff6ff;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+    --radius: 12px;
+    --sidebar-w: 290px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* App Shell */
+  .app-shell { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w); min-width: var(--sidebar-w);
+    background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; height: 100%;
+    transition: margin-left 0.22s ease, transform 0.22s ease;
+    z-index: 40;
+  }
+  .sidebar.collapsed { margin-left: calc(-1 * var(--sidebar-w)); }
+  .sidebar-header {
+    padding: 16px 18px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 100%);
+    color: #fff;
+  }
+  .sidebar-header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+  .sidebar-header p { margin: 3px 0 0; font-size: 0.78rem; color: #cbd5e1; }
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .topic-nav-btn {
+    width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 4px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 4px; transition: background 0.15s, border-color 0.15s;
+    color: var(--navy);
+  }
+  .topic-nav-btn:hover { background: var(--surface-alt); }
+  .topic-nav-btn.active { background: var(--teal-soft); border-color: #99f6e4; }
+  .topic-nav-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .topic-code {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px; background: var(--surface-alt); color: var(--navy-mid);
+  }
+  .topic-nav-btn.active .topic-code { background: var(--teal); color: #fff; }
+  .topic-qcount { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  .topic-nav-title { font-size: 0.86rem; font-weight: 600; line-height: 1.3; }
+  .mini-bar { height: 4px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 2px; }
+  .mini-bar-fill { height: 100%; background: var(--teal); border-radius: 999px; transition: width 0.25s; }
+
+  /* Main Area */
+  .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: hidden; }
+
+  /* Topbar */
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    z-index: 30;
+  }
+  .icon-btn {
+    min-height: 40px; min-width: 40px; padding: 0 12px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--navy); font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+  .icon-btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .icon-btn.primary:hover { background: var(--teal-dark); }
+
+  /* Search */
+  .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 460px; }
+  .search-input {
+    width: 100%; height: 40px; padding: 0 36px 0 14px;
+    border: 1px solid var(--border); border-radius: 9px; font-size: 0.9rem;
+    background: var(--surface-alt); color: var(--navy); outline: none;
+  }
+  .search-input:focus { background: #fff; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,0.12); }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 1rem; padding: 4px 6px; display: none;
+  }
+  .search-clear.visible { display: block; }
+  .search-dropdown {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: var(--shadow-lg); max-height: 380px; overflow-y: auto; z-index: 60; display: none;
+  }
+  .search-dropdown.open { display: block; }
+  .search-item {
+    width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border);
+    background: transparent; padding: 10px 14px; cursor: pointer; display: block;
+  }
+  .search-item:last-child { border-bottom: none; }
+  .search-item:hover { background: var(--teal-soft); }
+  .search-item-title { font-size: 0.88rem; font-weight: 700; color: var(--navy); }
+  .search-item-meta { font-size: 0.76rem; color: var(--teal-dark); font-weight: 600; margin-top: 2px; }
+  .search-item-snip { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* Mode Tabs */
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .mode-tab {
+    min-height: 38px; padding: 6px 13px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .mode-tab:hover { background: var(--surface-alt); }
+  .mode-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  /* Content Viewport */
+  .content-scroll { flex: 1; overflow-y: auto; padding: 16px 20px 40px; }
+
+  /* Central Topic Hero */
+  .central-panel {
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    color: #fff; border-radius: var(--radius); padding: 20px 24px;
+    box-shadow: var(--shadow-md); margin-bottom: 16px;
+  }
+  .central-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .central-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge-pill {
+    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); color: #f8fafc;
+  }
+  .central-panel h2 { margin: 10px 0 6px; font-size: 1.45rem; font-weight: 800; line-height: 1.25; color: #fff; }
+  .central-panel p { margin: 0; font-size: 0.94rem; color: #e2e8f0; max-width: 960px; }
+
+  /* Toolbar under Central Topic */
+  .branch-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .filter-chip {
+    min-height: 34px; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+  }
+  .filter-chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  /* Mind Map Branch Grid */
+  .branch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px; align-items: start;
+  }
+  .branch-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-top: 4px solid var(--teal); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); overflow: hidden;
+    transition: box-shadow 0.18s, transform 0.15s;
+  }
+  .branch-card:hover { box-shadow: var(--shadow-md); }
+  .branch-card.status-known { border-top-color: var(--green); }
+  .branch-card.status-revision { border-top-color: var(--amber); }
+  .branch-card.status-unknown { border-top-color: var(--rose); }
+
+  .branch-head { padding: 14px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
+  .branch-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .branch-title { margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  .branch-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-btn {
+    min-height: 32px; padding: 4px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface-alt); color: var(--navy); cursor: pointer;
+  }
+  .mini-btn:hover { background: #e2e8f0; }
+  .mini-btn.focus-btn { background: var(--blue-soft); color: var(--blue); border-color: #bfdbfe; }
+  .mini-btn.focus-btn:hover { background: #dbeafe; }
+
+  .branch-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.76rem; color: var(--muted); }
+  .meta-tag { padding: 2px 8px; border-radius: 6px; background: var(--surface-alt); font-weight: 600; color: var(--navy-mid); }
+  .status-pill { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.74rem; }
+  .pill-none { background: var(--surface-alt); color: var(--muted); }
+  .pill-known { background: var(--green-soft); color: var(--green); }
+  .pill-revision { background: var(--amber-soft); color: var(--amber); }
+  .pill-unknown { background: var(--rose-soft); color: var(--rose); }
+
+  .kp-preview { margin: 4px 0 0; padding-left: 18px; font-size: 0.87rem; color: var(--text); }
+  .kp-preview li { margin-bottom: 4px; }
+
+  .branch-body {
+    display: none; padding: 0 16px 16px; border-top: 1px solid var(--border);
+  }
+  .branch-card.expanded .branch-body { display: block; padding-top: 14px; }
+
+  /* Visual Content Components */
+  .v-block { border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.92rem; }
+  .v-block:last-child { margin-bottom: 0; }
+  .v-block-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 6px; }
+
+  .v-def { background: var(--teal-soft); border-left: 4px solid var(--teal); color: var(--navy); }
+  .v-def .v-block-title { color: var(--teal-dark); }
+
+  .v-formula { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--blue); }
+  .v-formula .v-block-title { color: var(--blue); }
+  .math-box {
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.05rem; color: var(--navy); background: #fff;
+    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+    overflow-x: auto; line-height: 1.65;
+  }
+  .formula-note { font-size: 0.84rem; color: var(--text); margin-top: 8px; }
+
+  .v-example { background: var(--indigo-soft); border-left: 4px solid var(--indigo); color: var(--navy); }
+  .v-example .v-block-title { color: var(--indigo); }
+  .v-example code { background: rgba(255,255,255,0.85); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
+
+  .v-note { background: var(--amber-soft); border-left: 4px solid var(--amber); color: #78350f; }
+  .v-note .v-block-title { color: var(--amber); }
+
+  .v-process { background: var(--surface-alt); border: 1px solid var(--border); }
+  .v-process .v-block-title { color: var(--navy); }
+  .process-steps { display: flex; flex-direction: column; gap: 6px; }
+  .process-step { background: #fff; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.88rem; }
+
+  .v-diagram { background: #fff; border: 1px solid var(--border); }
+  .v-diagram .v-block-title { color: var(--navy); }
+  .dsp-svg { width: 100%; max-width: 100%; height: auto; display: block; margin: 4px auto 0; }
+
+  .v-compare { background: #fff; border: 1px solid var(--border); padding: 12px; }
+  .v-compare .v-block-title { color: var(--navy); }
+  .table-wrap { width: 100%; overflow-x: auto; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 360px; }
+  .cmp-table th { background: var(--navy); color: #fff; text-align: left; padding: 8px 10px; font-weight: 700; }
+  .cmp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .cmp-table tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Self-assessment bar */
+  .assess-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+  }
+  .assess-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-right: 4px; }
+  .assess-btn {
+    min-height: 34px; padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+    border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer;
+  }
+  .assess-btn.active-known { background: var(--green); color: #fff; border-color: var(--green); }
+  .assess-btn.active-revision { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .assess-btn.active-unknown { background: var(--rose); color: #fff; border-color: var(--rose); }
+
+  /* Focus Mode Overlay */
+  .focus-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .focus-overlay.open { display: flex; }
+  .focus-card {
+    width: 96vw; max-width: 1280px; height: 93vh;
+    background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .focus-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--navy); color: #fff;
+  }
+  .focus-title-wrap h2 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #fff; }
+  .focus-title-wrap span { font-size: 0.82rem; color: #cbd5e1; }
+  .focus-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .focus-btn-nav {
+    min-height: 38px; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; cursor: pointer;
+  }
+  .focus-btn-nav:hover { background: rgba(255,255,255,0.22); }
+  .focus-btn-close { background: var(--rose); border-color: var(--rose); }
+  .focus-body { flex: 1; overflow-y: auto; padding: 22px 26px; font-size: 1.04rem; }
+  .focus-body .v-block { padding: 16px 18px; font-size: 1rem; }
+  .focus-body .math-box { font-size: 1.15rem; }
+  .focus-footer {
+    padding: 12px 20px; border-top: 1px solid var(--border); background: var(--surface-alt);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+
+  /* Active Recall & Quiz & Progress Containers */
+  .view-panel { max-width: 1120px; margin: 0 auto; }
+  .recall-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  }
+  .recall-q { font-size: 1.02rem; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+  .recall-ans {
+    display: none; margin-top: 12px; padding: 12px 14px; border-radius: 8px;
+    background: var(--teal-soft); border-left: 4px solid var(--teal); color: var(--navy);
+  }
+  .recall-ans.shown { display: block; }
+
+  .quiz-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 22px; box-shadow: var(--shadow-sm);
+  }
+  .quiz-opt {
+    width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+    font-size: 0.95rem; font-weight: 500; color: var(--navy); cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { background: var(--blue-soft); border-color: var(--blue); }
+  .quiz-opt.correct { background: var(--green-soft); border-color: var(--green); color: #14532d; font-weight: 700; }
+  .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); color: #881337; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow-sm);
+  }
+  .stat-val { font-size: 1.65rem; font-weight: 800; color: var(--navy); }
+  .stat-lbl { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+
+  /* Modal (replaces confirm/alert) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+    display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border-radius: 12px; max-width: 420px; width: 100%;
+    padding: 20px; box-shadow: var(--shadow-lg);
+  }
+  .modal-box h3 { margin: 0 0 8px; color: var(--navy); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  /* Mobile Backdrop */
+  .sidebar-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 35;
+  }
+
+  @media (max-width: 860px) {
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; margin-left: 0;
+      transform: translateX(-100%);
+    }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .sidebar.collapsed { margin-left: 0; }
+    .sidebar-backdrop.open { display: block; }
+    .branch-grid { grid-template-columns: 1fr; }
+    .content-scroll { padding: 12px 12px 32px; }
+    .focus-overlay { padding: 0; }
+    .focus-card { width: 100vw; height: 100dvh; border-radius: 0; }
+    .focus-body { padding: 16px; }
+    .mode-tabs { width: 100%; margin-left: 0; }
+    .mode-tab { flex: 1; text-align: center; padding: 6px 8px; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <aside id="sidebar" class="sidebar" aria-label="Topic Navigation">
+    <div class="sidebar-header">
+      <h1>DSP Revision Hub</h1>
+      <p>CSE 3131 / 3221 • 2014–2024 (283 Qs)</p>
+    </div>
+    <nav id="sidebarNav" class="sidebar-nav"></nav>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button id="toggleSidebarBtn" class="icon-btn" title="Toggle Topics Menu" aria-label="Toggle Topics Menu">☰ Topics</button>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search topics, formulas, definitions, questions... ( / )" aria-label="Search DSP content">
+        <button id="searchClear" class="search-clear" aria-label="Clear search">✕</button>
+        <div id="searchDropdown" class="search-dropdown"></div>
+      </div>
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="mindmap">Mind Map</button>
+        <button class="mode-tab" data-mode="recall">Active Recall</button>
+        <button class="mode-tab" data-mode="quiz">MCQ Quiz</button>
+        <button class="mode-tab" data-mode="progress">Progress</button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="content-scroll"></main>
+  </div>
+</div>
+
+<!-- Maximum Card Focus Mode -->
+<div id="focusOverlay" class="focus-overlay" role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+  <div class="focus-card">
+    <div class="focus-header">
+      <div class="focus-title-wrap">
+        <h2 id="focusTitle"></h2>
+        <span id="focusMeta"></span>
+      </div>
+      <div class="focus-controls">
+        <button id="focusPrevBtn" class="focus-btn-nav">← Prev</button>
+        <button id="focusNextBtn" class="focus-btn-nav">Next →</button>
+        <button id="focusCloseBtn" class="focus-btn-nav focus-btn-close">✕ Close</button>
+      </div>
+    </div>
+    <div id="focusBody" class="focus-body"></div>
+    <div id="focusFooter" class="focus-footer"></div>
+  </div>
+</div>
+
+<!-- In-page Confirm Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 id="modalTitle">Reset Revision Progress?</h3>
+    <p id="modalText">This will clear all Known, Need Revision, Not Understood statuses and your saved quiz score.</p>
+    <div class="modal-actions">
+      <button id="modalCancelBtn" class="icon-btn">Cancel</button>
+      <button id="modalConfirmBtn" class="icon-btn primary" style="background:var(--rose);border-color:var(--rose);">Reset All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const APP_DATA = {"topics": [{"id": "A", "code": "Topic A", "title": "Introduction to DSP & Applications", "pages": "pp. 4–8", "questionCount": 11, "summary": "Core definitions of Signal, System, and Digital Signal Processing (DSP); advantages vs. limitations; 7-stage DSP system block diagram; and major real-world application areas.", "branches": [{"id": "A1", "title": "A1. Definitions: Signal, System & DSP", "pages": "pp. 4–5", "asked": 6, "refs": ["[2015 – Q1(a)]", "[2019 – Q1(a)]", "[2020 – Q1(a)]", "[2022 (Irregular) – Q1(a)]"], "keyPoints": ["Signal: Function carrying information about a physical phenomenon (time, space, etc.).", "System: Device or process transforming an input signal into an output signal.", "DSP: Analyzing, modifying, and processing signals in digital form using mathematical operations."], "blocks": [{"type": "def", "title": "Signal", "text": "A signal is a function that carries information about a physical phenomenon. It can be represented as a function of time, space, or another independent variable. <strong>Examples:</strong> Speech signal, ECG signal, temperature signal. (p. 4)"}, {"type": "def", "title": "System", "text": "A system is a device or process that takes an input signal, processes it, and produces an output signal. <strong>Example:</strong> An amplifier takes a weak audio signal as input and produces a stronger audio signal as output. (p. 4)"}, {"type": "def", "title": "Signal Processing & Digital Signal Processing (DSP)", "text": "<strong>Signal Processing:</strong> Analyzing, modifying, or extracting useful information from signals using different techniques.<br><strong>DSP:</strong> The process of analyzing, modifying, and processing signals in digital form using mathematical operations and digital systems such as computers or digital signal processors. <strong>Examples:</strong> Removing noise from audio, processing digital images, improving speech quality. (pp. 4–5)"}, {"type": "compare", "title": "Analog Signal Processing vs. Digital Signal Processing (p. 5)", "headers": ["Aspect", "Analog Signal Processing", "Digital Signal Processing"], "rows": [["Signal Type", "Processes continuous-time signals.", "Processes discrete-time digital signals."], ["Hardware", "Uses analog components (resistors, capacitors, amplifiers).", "Uses digital circuits, processors, and computers."], ["Noise Sensitivity", "More affected by noise and component variations.", "Generally less affected by noise during digital processing."], ["Flexibility", "Characteristics are difficult to change.", "Characteristics can be changed easily using software."], ["Quantization Error", "No quantization error due to digital conversion.", "May have quantization error."], ["Storage & Reproduction", "Comparatively difficult.", "Data storage and reproduction are easier."], ["Real-time Suitability", "Suitable for direct, real-time processing of analog signals.", "Requires analog-to-digital conversion (ADC) for analog inputs."]]}], "recall": [{"q": "[2019/2020 – Q1(a)] Define signal, system, and signal processing with examples.", "a": "Signal: Function carrying information about a physical phenomenon (e.g., speech, ECG). System: Device/process taking input and producing output (e.g., amplifier). Signal Processing: Analyzing, modifying, or extracting useful information from signals (e.g., audio noise removal). (pp. 4–5)"}]}, {"id": "A2", "title": "A2. Advantages & Limitations of DSP", "pages": "pp. 5–6", "asked": 1, "refs": ["[2014 – Q1(b)]", "[2021 – Q1(a)]", "[2015 – Q1(a)]"], "keyPoints": ["6 Advantages: High Accuracy, Noise Reduction, Flexibility/Programmable, Reproducibility, Easy Storage, Complex Processing.", "6 Limitations: Quantization Error, Limited Speed, Power Consumption, ADC/DAC Conversion Required, Initial Cost, Sampling Limitation (Aliasing)."], "blocks": [{"type": "compare", "title": "Advantages vs. Limitations of DSP (pp. 4, 5–6)", "headers": ["Advantages of DSP", "Limitations / Disadvantages of DSP"], "rows": [["1. High Accuracy: Accurate and reliable results.", "1. Quantization Error: ADC introduces quantization errors."], ["2. Noise Reduction: Reduces unwanted noise.", "2. Limited Speed: Depends on processor capability."], ["3. Flexibility / Programmable: Software-modifiable.", "3. Power Consumption: High-performance DSPs use significant power."], ["4. Reproducibility: Consistent results under same conditions.", "4. Conversion Required: Needs ADC and often DAC."], ["5. Easy Storage: Easily stored, copied, and transmitted.", "5. Initial Cost: High-performance DSP hardware can be expensive."], ["6. Complex Processing: Performs complex math efficiently.", "6. Sampling Limitation: Improper sampling causes aliasing & information loss."]]}], "recall": [{"q": "[2014 – Q1(b)] [2021 – Q1(a)] List the major advantages and limitations of DSP.", "a": "Advantages: High accuracy, noise reduction, software flexibility, reproducibility, easy storage, complex processing. Limitations: Quantization error, limited processor speed, power consumption, ADC/DAC conversion needed, initial hardware cost, sampling limitation (aliasing). (pp. 5–6)"}]}, {"id": "A3", "title": "A3. DSP System: Block Diagram & Basic Elements", "pages": "pp. 6–7", "asked": 3, "refs": ["[2016 – Q1(a)]", "[2020 – Q1(c)]", "[2018 – Q1(a)]"], "keyPoints": ["7-stage pipeline: Input Signal → Anti-aliasing Filter → ADC → Digital Signal Processor → DAC → Reconstruction Filter → Output Signal.", "Why needed: Remove noise, improve quality, extract useful information, compress data, make signal suitable for further use."], "blocks": [{"type": "diagram", "title": "Block Diagram of a DSP System (pp. 6–7)", "svg": "<svg viewBox='0 0 820 120' class='dsp-svg' role='img' aria-label='DSP System Block Diagram'><defs><marker id='arr' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,1 L7,4 L0,7 Z' fill='#0f766e'/></marker></defs><rect x='8' y='34' width='90' height='50' rx='8' fill='#f0fdfa' stroke='#0d9488' stroke-width='1.5'/><text x='53' y='56' text-anchor='middle' font-size='11' font-weight='700' fill='#0f172a'>Analog</text><text x='53' y='71' text-anchor='middle' font-size='10' fill='#334155'>Input Signal</text><line x1='98' y1='59' x2='118' y2='59' stroke='#0f766e' stroke-width='1.8' marker-end='url(#arr)'/><rect x='122' y='34' width='105' height='50' rx='8' fill='#ecfdf5' stroke='#10b981' stroke-width='1.5'/><text x='174' y='56' text-anchor='middle' font-size='11' font-weight='700' fill='#0f172a'>Anti-aliasing</text><text x='174' y='71' text-anchor='middle' font-size='10' fill='#334155'>Filter (LPF)</text><line x1='227' y1='59' x2='247' y2='59' stroke='#0f766e' stroke-width='1.8' marker-end='url(#arr)'/><rect x='251' y='34' width='95' height='50' rx='8' fill='#fef2f2' stroke='#ef4444' stroke-width='1.5'/><text x='298' y='56' text-anchor='middle' font-size='11' font-weight='700' fill='#0f172a'>ADC</text><text x='298' y='71' text-anchor='middle' font-size='9.5' fill='#334155'>Sample &amp; Quantize</text><line x1='346' y1='59' x2='366' y2='59' stroke='#0f766e' stroke-width='1.8' marker-end='url(#arr)'/><rect x='370' y='30' width='115' height='58' rx='8' fill='#eff6ff' stroke='#2563eb' stroke-width='2'/><text x='427' y='54' text-anchor='middle' font-size='11' font-weight='700' fill='#1e3a8a'>Digital Signal</text><text x='427' y='70' text-anchor='middle' font-size='10' fill='#1e40af'>Processor (DSP)</text><line x1='485' y1='59' x2='505' y2='59' stroke='#0f766e' stroke-width='1.8' marker-end='url(#arr)'/><rect x='509' y='34' width='95' height='50' rx='8' fill='#fefce8' stroke='#eab308' stroke-width='1.5'/><text x='556' y='56' text-anchor='middle' font-size='11' font-weight='700' fill='#0f172a'>DAC</text><text x='556' y='71' text-anchor='middle' font-size='9.5' fill='#334155'>Digital-to-Analog</text><line x1='604' y1='59' x2='624' y2='59' stroke='#0f766e' stroke-width='1.8' marker-end='url(#arr)'/><rect x='628' y='34' width='105' height='50' rx='8' fill='#f5f3ff' stroke='#8b5cf6' stroke-width='1.5'/><text x='680' y='56' text-anchor='middle' font-size='10.5' font-weight='700' fill='#0f172a'>Reconstruction</text><text x='680' y='71' text-anchor='middle' font-size='10' fill='#334155'>Filter</text><line x1='733' y1='59' x2='750' y2='59' stroke='#0f766e' stroke-width='1.8' marker-end='url(#arr)'/><text x='785' y='56' text-anchor='middle' font-size='11' font-weight='700' fill='#0f172a'>Analog</text><text x='785' y='70' text-anchor='middle' font-size='10' fill='#334155'>Output</text></svg>"}, {"type": "process", "title": "Role of Each Component (pp. 6–7)", "steps": ["<strong>1. Input Signal:</strong> Original analog signal (speech, music, temperature, sensor data).", "<strong>2. Anti-aliasing Filter:</strong> Low-pass filter removing high-frequency components that cause aliasing during sampling.", "<strong>3. ADC (Analog-to-Digital Converter):</strong> Converts filtered analog signal into digital form via sampling and quantization.", "<strong>4. Digital Signal Processor (DSP):</strong> Performs mathematical operations (filtering, noise removal, feature extraction, analysis).", "<strong>5. DAC (Digital-to-Analog Converter):</strong> Converts processed digital signal back into analog form (when analog output is required).", "<strong>6. Reconstruction Filter:</strong> Smooths DAC output to remove sample-and-hold effects and produce a continuous analog signal.", "<strong>7. Output Signal:</strong> Final processed signal (e.g., clearer audio or processed image)."]}], "recall": [{"q": "[2018 – Q1(a)] Why is signal processing needed, and what are the 7 blocks of a DSP system?", "a": "Needed to remove noise, improve quality, extract information, compress data, and prepare signals for display/control/communication. Blocks: Input Signal → Anti-aliasing Filter → ADC → Digital Signal Processor → DAC → Reconstruction Filter → Output Signal. (pp. 6–7)"}]}, {"id": "A4", "title": "A4. Applications of DSP", "pages": "p. 8", "asked": 1, "refs": ["[2023 – Q1(d)]"], "keyPoints": ["10 core domains: Audio/Speech, Image Processing, Communication Systems, Biomedical (ECG), Radar/Sonar, Control Systems, Seismology, Consumer Electronics, Military/Aerospace, Video Processing."], "blocks": [{"type": "example", "title": "10 Major Application Areas of DSP (p. 8)", "text": "1. <strong>Audio & Speech:</strong> Noise reduction, speech recognition, audio enhancement.<br>2. <strong>Image Processing:</strong> Image enhancement, noise removal, object detection.<br>3. <strong>Communication Systems:</strong> Modulation, demodulation, error detection.<br>4. <strong>Biomedical Engineering:</strong> ECG signal analysis, medical image processing.<br>5. <strong>Radar & Sonar:</strong> Target detection, distance measurement.<br>6. <strong>Control Systems:</strong> Monitoring and controlling industrial processes.<br>7. <strong>Seismology:</strong> Analysis of earthquake signals.<br>8. <strong>Consumer Electronics:</strong> Digital cameras, smartphones, music players.<br>9. <strong>Military & Aerospace:</strong> Navigation, tracking, surveillance.<br>10. <strong>Video Processing:</strong> Video compression, enhancement, streaming."}], "recall": [{"q": "[2023 – Q1(d)] List at least 6 application areas of DSP.", "a": "Audio & speech processing, image processing, communication systems, biomedical engineering (ECG), radar & sonar, control systems, seismology, consumer electronics, military/aerospace, video processing. (p. 8)"}]}]}, {"id": "B", "code": "Topic B", "title": "Discrete-Time Signals: Basic Sequences, Classification & Operations", "pages": "pp. 8–21", "questionCount": 26, "summary": "Analog vs. discrete-time vs. digital signals, noise & SNR, basic sequences (impulse, step, ramp, exponential), sinusoids, energy & power signals, and time-domain operations.", "branches": [{"id": "B1", "title": "B1. Types of Signals (Analog, Discrete, Digital, Noise & SNR)", "pages": "pp. 8–11", "asked": 5, "refs": ["[2023 – Q1(a)]", "[2020 – Q1(b)]", "[2014 – Q2(a)]", "[2014 – Q3(b)]", "[2015 – Q4(a)]"], "keyPoints": ["Analog: Continuous time & continuous amplitude, x(t).", "Discrete-Time: Discrete time, continuous or discrete amplitude, x[n].", "Digital: Discrete time & quantized (discrete) amplitude, binary 0s/1s.", "SNR(dB) = 10 log10(Ps / Pn); SNR = 0 dB means Ps = Pn."], "blocks": [{"type": "compare", "title": "Analog vs. Discrete-Time vs. Digital Signals (pp. 8–9)", "headers": ["Feature", "Analog Signal", "Discrete-Time Signal", "Digital Signal"], "rows": [["Time", "Continuous in time.", "Discrete in time.", "Discrete in time."], ["Amplitude", "Continuous in amplitude.", "Amplitude may be continuous.", "Discrete (quantized) in amplitude."], ["Values", "Any value at any instant.", "Values only at specified instants.", "Values from a finite set of levels."], ["Obtained By", "No sampling required.", "Sampling a continuous-time signal.", "Sampling and quantization."], ["Notation", "x(t)", "x[n]", "Sequence of quantized/binary values"]]}, {"type": "compare", "title": "Discrete-Time vs. Discrete-Valued Signals (p. 10)", "headers": ["Discrete-Time Signal", "Discrete-Valued Signal"], "rows": [["Defined only at discrete time instants.", "Amplitude can take only discrete values."], ["Discrete in the time domain.", "Discrete in the amplitude domain."], ["Example: x[n] = 1.5, 2.7, 3.2", "Example: x[n] = 0, 1, 0, 1"], ["Obtained by sampling.", "Obtained by quantizing amplitudes."]]}, {"type": "formula", "title": "Signal-to-Noise Ratio (SNR) (pp. 10–11)", "math": "SNR(dB) = 10 log<sub>10</sub>(P<sub>s</sub> / P<sub>n</sub>)", "note": "Where P<sub>s</sub> = signal power, P<sub>n</sub> = noise power. When <strong>SNR = 0 dB</strong>, 10 log<sub>10</sub>(P<sub>s</sub>/P<sub>n</sub>) = 0 ⇒ <strong>P<sub>s</sub> = P<sub>n</sub></strong> (signal power equals noise power)."}, {"type": "note", "title": "Missing Solution in PDF (p. 10)", "text": "<strong>[2014 – Q3(b)]</strong> asks whether X1={3,-1,-2,5,0,4,-1}↑ and X2={3,-1,-2,5,0,4,-1}↑ are different or not; the PDF marks <em>Ans: KHATA</em> (no solution provided in the PDF, and the origin arrow position in X1 appears truncated as ↑() in OCR)."}], "recall": [{"q": "[2015 – Q4(a)] What is noise and SNR, and what does SNR = 0 dB mean?", "a": "Noise is an unwanted random disturbance interfering with the desired signal. SNR = 10 log10(Ps/Pn) dB. SNR = 0 dB means Ps = Pn (desired signal power equals noise power). (pp. 10–11)"}]}, {"id": "B2", "title": "B2. Basic Sequences (Impulse, Step, Ramp, Exponential)", "pages": "pp. 11–14", "asked": 7, "refs": ["[2015 – Q1(b)]", "[2014 – Q1(c)]", "[2021 – Q1(c)]", "[2024 – Q1(c)]", "[2020 – Q6(a)]"], "keyPoints": ["Unit Impulse δ[n]: 1 at n = 0, 0 elsewhere.", "Unit Step u[n]: 1 for n ≥ 0, 0 for n < 0.", "Unit Ramp r[n]: n for n ≥ 0, 0 for n < 0.", "Exponential: x[n] = aⁿ (4 behaviors depending on α > 1, 0 < α < 1, -1 < α < 0, α < -1)."], "blocks": [{"type": "formula", "title": "Mathematical Definitions of Basic Sequences (pp. 11–14)", "math": "δ[n] = { 1, n = 0 ; 0, n ≠ 0 }<br>u[n] = { 1, n ≥ 0 ; 0, n < 0 }<br>r[n] = { n, n ≥ 0 ; 0, n < 0 }<br>x[n] = a<sup>n</sup>", "note": "Arbitrary finite sequence representation using impulses: x[n] = ∑<sub>k</sub> x[k] δ[n − k]."}, {"type": "compare", "title": "Unit Sample Sequence δ[n] vs. Unit Step Sequence u[n] (p. 13)", "headers": ["Unit Sample Sequence δ[n]", "Unit Step Sequence u[n]"], "rows": [["Value of 1 only at n = 0.", "Value of 1 for all n ≥ 0."], ["Zero everywhere except n = 0.", "Zero for all n < 0."], ["Contains only one nonzero sample.", "Contains infinitely many nonzero samples."], ["Used to determine impulse response of a system.", "Used to represent a signal that switches on at n = 0."]]}, {"type": "example", "title": "Worked Examples: Transformations & Impulse Representation (pp. 13–14)", "text": "<strong>1. [2021 – Q1(c)]</strong> For x(n) = u(n):<br>• <code>x(-n) = u(-n)</code> = 1 for n ≤ 0, 0 for n > 0.<br>• <code>x(-n+2) = u(2-n)</code> = 1 for n ≤ 2, 0 for n > 2 (time-reversed unit step shifted right by 2 units).<br><br><strong>2. [2024 – Q1(c)]</strong> Express x[n] = {2, 1, 3} for n = 0, 1, 2 using unit impulses:<br><code>x[n] = 2δ[n] + δ[n−1] + 3δ[n−2]</code>."}, {"type": "note", "title": "Missing Solution in PDF (p. 14)", "text": "<strong>[2020 – Q6(a)]</strong> Sketch x(n) = 4δ(n+4)+δ(n)+2δ(n-1)+δ(n-2)-5δ(n-3) — marked <em>Ans:Khata</em> (no sketch provided in PDF)."}], "recall": [{"q": "[2024 – Q1(c)] Define δ[n] and express x[n] = {2, 1, 3} (n=0,1,2) using unit impulse functions.", "a": "δ[n] = 1 at n=0 and 0 elsewhere. x[n] = 2δ[n] + δ[n−1] + 3δ[n−2]. (p. 14)"}]}, {"id": "B3", "title": "B3. Discrete-Time Sinusoids: Periodicity & Rate of Oscillation", "pages": "pp. 14–15", "asked": 7, "refs": ["[2018 – Q1(b)]", "[2023 – Q1(b)]", "[2018 – Q1(c)]", "[2014 – Q2(b)]", "[2016 – Q2(c)]", "[2015 – Q4(b)]", "[2020 – Q6(b)]"], "keyPoints": ["All 7 past-paper questions in B3 are listed in the PDF without written solutions.", "Topics asked: mathematical expression & sketch (ω=π/6, φ=π/3), periodicity when frequency is rational, highest rate of oscillation at f=±1/2 or ω=±π, and periodicity of cos(2πn/7)."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (pp. 14–15)", "text": "The PDF lists all 7 questions for B3 without worked answers:<br>• <strong>[2018 – Q1(b)]</strong> Mathematical expression of discrete-time sinusoid & draw with ω=π/6, φ=π/3.<br>• <strong>[2023 – Q1(b)] & [2015 – Q4(b)]</strong> Define discrete signal; show discrete-time sinusoid is periodic if frequency is rational.<br>• <strong>[2018 – Q1(c)] & [2016 – Q2(c)]</strong> Show highest rate of oscillation is attained at f=1/2 or f=-1/2 (ω=π or ω=-π).<br>• <strong>[2014 – Q2(b)]</strong> Properties characterizing discrete-time sinusoids.<br>• <strong>[2020 – Q6(b)]</strong> Find periodicity of x(n)=cos(2πn/7)."}], "recall": [{"q": "[2020 – Q6(b) / 2018 – Q1(c)] Which 7 questions appear in B3 (no PDF solutions provided)?", "a": "They cover: sinusoid expression & plotting (ω=π/6, φ=π/3), periodicity for rational frequency, highest oscillation rate at f=±1/2 (ω=±π), characterizing properties, and periodicity of cos(2πn/7). Note: Solutions are absent in the PDF. (pp. 14–15)"}]}, {"id": "B4", "title": "B4. Energy & Power Signals", "pages": "pp. 15–18", "asked": 4, "refs": ["[2024 – Q1(b)]", "[2020 – Q3(b)]", "[2024 – Q3(c)]"], "keyPoints": ["Energy signal: 0 < E < ∞ (average power P = 0).", "Power signal: 0 < P < ∞ (total energy E = ∞).", "Unit step u(n) has E = ∞ and P = 1/2 ⇒ Power signal.", "Real-valued signal energy/power equals sum of even and odd component energies/powers: Ex = Ee + Eo, Px = Pe + Po."], "blocks": [{"type": "formula", "title": "Energy & Average Power Formulas (p. 15)", "math": "E = ∑<sub>n=−∞</sub><sup>∞</sup> |x(n)|² &nbsp;&nbsp;(Energy signal: 0 &lt; E &lt; ∞)<br>P = lim<sub>N→∞</sub> [1/(2N+1)] ∑<sub>n=−N</sub><sup>N</sup> |x(n)|² &nbsp;&nbsp;(non-periodic)<br>P = (1/N) ∑<sub>n=0</sub><sup>N−1</sup> |x(n)|² &nbsp;&nbsp;(periodic; PDF prints ∑<sub>n=−N</sub><sup>N</sup> with 1/N)", "note": "Note: On p. 15, the PDF prints the periodic power formula as (1/N)∑<sub>n=−N</sub><sup>N</sup>|x(n)|² (likely a typo for ∑ over one period of N samples)."}, {"type": "compare", "title": "Energy Signal vs. Power Signal (pp. 16–17)", "headers": ["Property", "Energy Signal", "Power Signal"], "rows": [["Condition", "0 < E < ∞", "0 < P < ∞"], ["Total Energy", "Finite", "Generally infinite"], ["Average Power", "Zero (P = 0)", "Finite and nonzero"], ["Example", "x(n) = aⁿu(n), 0 < |a| < 1", "x(n) = cos(ωn) or u(n)"]]}, {"type": "example", "title": "Worked Proofs & Examples (pp. 15–18)", "text": "<strong>1. [2024 – Q1(b)] Is x(n)=u(n) an energy or power signal?</strong><br>E = ∑<sub>n=0</sub><sup>∞</sup> 1 = ∞ (not energy). P = lim<sub>N→∞</sub> (N+1)/(2N+1) = <strong>1/2</strong>. Since 0 &lt; P &lt; ∞, u(n) is a <strong>power signal</strong>.<br><br><strong>2. [2024 – Q3(c)] Even/Odd Decomposition Proof:</strong><br>x(n) = x<sub>e</sub>(n) + x<sub>o</sub>(n) where x<sub>e</sub>(n) = [x(n)+x(-n)]/2, x<sub>o</sub>(n) = [x(n)-x(-n)]/2. Since x<sub>e</sub>(n)x<sub>o</sub>(n) is odd, its sum over symmetric limits [−N, N] is 0. Hence <strong>E<sub>x</sub> = E<sub>e</sub> + E<sub>o</sub></strong> and <strong>P<sub>x</sub> = P<sub>e</sub> + P<sub>o</sub></strong>."}], "recall": [{"q": "[2024 – Q1(b)] Is x(n) = u(n) an energy signal or a power signal? State E and P.", "a": "Power signal. Its total energy E = ∞, and its average power P = lim (N+1)/(2N+1) = 1/2 (0 < P < ∞). (pp. 15–16)"}]}, {"id": "B5", "title": "B5. Signal Operations (Shifting, Folding, Scaling)", "pages": "pp. 18–21", "asked": 3, "refs": ["[2022 (Even) – Q1(c)]", "[2020 – Q3(c)]"], "keyPoints": ["Time compression y(n) = x(2n) keeps even indices; shrinks active index range by half.", "Time reversal & shift y(n) = x(3−n) = x(−(n−3)) reverses then shifts right by 3.", "Windowed max y(n) = max[x(n+1), x(n), x(n−1)] computes sliding 3-sample maximum."], "blocks": [{"type": "example", "title": "[2022 (Even) – Q1(c)] x(n) = 2ⁿu(n), 0 ≤ n ≤ 6 (pp. 18–19)", "text": "Input x(n) = {1, 2, 4, 8, 16, 32, 64} for n = 0..6.<br><strong>(i) y(n) = x(2n):</strong> 0 ≤ 2n ≤ 6 ⇒ 0 ≤ n ≤ 3. Output: <strong>y(n) = {1, 4, 16, 64}</strong> (time compression by 2).<br><strong>(ii) y(n) = x(3−n):</strong> 0 ≤ 3−n ≤ 6 ⇒ −3 ≤ n ≤ 3. Output: <strong>y(n) = {64, 32, 16, 8, 4, 2, 1}</strong> for n = −3..3."}, {"type": "example", "title": "[2020 – Q3(c)] x(n) = {n, −3≤n≤4; 0 otherwise} (pp. 19–21)", "text": "<strong>(i) y(n) = x(n−1):</strong> Right shift by 1 ⇒ n−1 for −2 ≤ n ≤ 5.<br><strong>(ii) y(n) = 3x(n+1):</strong> Left shift by 1 &amp; scale by 3 ⇒ 3(n+1) for −4 ≤ n ≤ 3.<br><strong>(iii) y(n) = max[x(n+1), x(n), x(n−1)]:</strong> Evaluates sliding max over n = −4..6, yielding {−1 at n=−2; n+1 for 0≤n≤3; 4 for n=4,5; 0 otherwise}."}], "recall": [{"q": "[2022 (Even) – Q1(c)] For x(n) = 2ⁿu(n), 0≤n≤6, find y(n) = x(2n) and y(n) = x(3-n).", "a": "y(n)=x(2n) = {1, 4, 16, 64} for 0≤n≤3. y(n)=x(3-n) = {64, 32, 16, 8, 4, 2, 1} for -3≤n≤3. (pp. 18–19)"}]}]}, {"id": "C", "code": "Topic C", "title": "Sampling, Quantization & Aliasing", "pages": "pp. 22–25", "questionCount": 34, "summary": "3-step ADC pipeline (Sampling, Quantization, Encoding), Nyquist Sampling Theorem, plus 28 high-frequency exam questions on Nyquist rate, aliasing, quantization bits, and up/down sampling.", "branches": [{"id": "C1", "title": "C1. Analog-to-Digital Conversion Process & Sampling", "pages": "pp. 22–23", "asked": 4, "refs": ["[2022 (Irregular) – Q1(b)]", "[2020 – Q2(a)]"], "keyPoints": ["ADC has 3 main steps: Sampler (continuous→discrete time) → Quantizer (discrete amplitude levels) → Coder (binary 0s/1s).", "For an n-bit ADC, number of quantization levels L = 2ⁿ (e.g., 8-bit ADC → 256 levels)."], "blocks": [{"type": "diagram", "title": "Basic Parts of an A/D Converter (p. 22)", "svg": "<svg viewBox='0 0 700 100' class='dsp-svg' role='img' aria-label='ADC Block Diagram'><defs><marker id='arr2' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,1 L7,4 L0,7 Z' fill='#0284c7'/></marker></defs><text x='45' y='45' text-anchor='middle' font-size='11' font-weight='700' fill='#0f172a'>x_a(t)</text><text x='45' y='62' text-anchor='middle' font-size='9.5' fill='#475569'>Analog</text><line x1='78' y1='48' x2='122' y2='48' stroke='#0284c7' stroke-width='1.8' marker-end='url(#arr2)'/><rect x='126' y='24' width='110' height='48' rx='8' fill='#eff6ff' stroke='#0284c7' stroke-width='1.5'/><text x='181' y='52' text-anchor='middle' font-size='12' font-weight='700' fill='#0f172a'>Sampler</text><line x1='236' y1='48' x2='285' y2='48' stroke='#0284c7' stroke-width='1.8' marker-end='url(#arr2)'/><text x='260' y='38' text-anchor='middle' font-size='10' fill='#334155'>x(n)</text><rect x='289' y='24' width='115' height='48' rx='8' fill='#f0fdfa' stroke='#0d9488' stroke-width='1.5'/><text x='346' y='52' text-anchor='middle' font-size='12' font-weight='700' fill='#0f172a'>Quantizer</text><line x1='404' y1='48' x2='455' y2='48' stroke='#0284c7' stroke-width='1.8' marker-end='url(#arr2)'/><text x='429' y='38' text-anchor='middle' font-size='10' fill='#334155'>x_q(n)</text><rect x='459' y='24' width='110' height='48' rx='8' fill='#fefce8' stroke='#ca8a04' stroke-width='1.5'/><text x='514' y='52' text-anchor='middle' font-size='12' font-weight='700' fill='#0f172a'>Coder</text><line x1='569' y1='48' x2='612' y2='48' stroke='#0284c7' stroke-width='1.8' marker-end='url(#arr2)'/><text x='652' y='45' text-anchor='middle' font-size='11' font-weight='700' fill='#0f172a'>01011...</text><text x='652' y='62' text-anchor='middle' font-size='9.5' fill='#475569'>Digital</text></svg>"}, {"type": "formula", "title": "ADC Formulas (p. 22)", "math": "f<sub>s</sub> ≥ 2 f<sub>max</sub> &nbsp;&nbsp;(Nyquist Criterion)<br>L = 2<sup>n</sup> &nbsp;&nbsp;(Quantization levels for n-bit ADC)", "note": "Example: Recording voice at 8,000 samples/sec, quantizing to nearest level, and encoding as binary digits."}], "recall": [{"q": "[2022 (Irregular) – Q1(b)] [2020 – Q2(a)] What are the 3 main steps of Analog-to-Digital Conversion (ADC)?", "a": "1. Sampling (measuring amplitude at regular intervals, fs ≥ 2fmax), 2. Quantization (assigning samples to L = 2ⁿ nearest discrete levels), 3. Encoding (converting quantized levels to binary 0s and 1s). (pp. 22–23)"}]}, {"id": "C2", "title": "C2. Sampling Theorem", "pages": "p. 23", "asked": 2, "refs": ["[2022 (Even) – Q2(a)]", "[2020 – Q2(c)]"], "keyPoints": ["A continuous-time band-limited signal can be completely reconstructed from its samples if fs ≥ 2fmax.", "Nyquist rate = 2fmax. If fs < 2fmax, aliasing occurs."], "blocks": [{"type": "def", "title": "Sampling Theorem Statement (p. 23)", "text": "The sampling theorem states that a continuous-time signal can be completely reconstructed from its samples if the sampling frequency is at least twice the highest frequency component present in the signal."}, {"type": "formula", "title": "Sampling Theorem Condition (p. 23)", "math": "f<sub>s</sub> ≥ 2 f<sub>max</sub>", "note": "f<sub>s</sub> = sampling frequency; f<sub>max</sub> = highest frequency component; 2f<sub>max</sub> = Nyquist rate. Example: If f<sub>max</sub> = 4 kHz, minimum f<sub>s</sub> = 2(4) = 8 kHz (8,000 samples/sec)."}], "recall": [{"q": "[2022 (Even) – Q2(a)] [2020 – Q2(c)] State the Sampling Theorem and give a numerical example.", "a": "A continuous-time signal can be completely reconstructed from its samples if fs ≥ 2fmax, where 2fmax is the Nyquist rate. Example: for fmax = 4 kHz, fs ≥ 8 kHz. (p. 23)"}]}, {"id": "C3", "title": "C3. Nyquist Rate & Sampling-Rate Problems", "pages": "pp. 23–24", "asked": 12, "refs": ["[2017 – Q1(a)]", "[2017 – Q1(b)]", "[2021 – Q1(b)]", "[2022 (Irregular) – Q1(c)]", "[2015 – Q2(b)]", "[2019 – Q2(b)]", "[2020 – Q2(b)]", "[2022 (Even) – Q2(c)]", "[2014 – Q3(a)]", "[2024 – Q3(b)]", "[2015 – Q4(c)]", "[2021 – Q8(b)]"], "keyPoints": ["12 exam questions listed in the PDF without written solutions.", "Covers Nyquist rate of multi-tone sinusoids, squared sum [x(t)+y(t)]², folding frequency, and discrete-time signal after sampling at Fs."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (pp. 23–24)", "text": "The PDF lists 12 past-paper problems in C3 without worked solutions:<br>• <strong>[2017 – Q1(a)]</strong> z(t)=[x(t)+y(t)]², highest freq B and 3B Hz → min fs.<br>• <strong>[2017 – Q1(b)] & [2022 (Even) – Q2(c)]</strong> xa(t)=3cos2000πt+5sin6000πt+10cos12000πt at Fs=5kHz.<br>• <strong>[2021 – Q1(b)]</strong> Nyquist rate of 3cos50ωt+10sin300ωt-cos100ωt.<br>• <strong>[2022 (Irregular) – Q1(c)]</strong> xa(t)=5cos100πt+10sin200πt at Fs=100 samples/s.<br>• <strong>[2015 – Q2(b)], [2019 – Q2(b)], [2021 – Q8(b)]</strong> Multi-tone sampling rate & max magnitude.<br>• <strong>[2020 – Q2(b)]</strong> x(t)=5sin200πt at Fs=500Hz & 75Hz.<br>• <strong>[2014 – Q3(a)]</strong> xa(t)=3cos100πt at Fs=200Hz.<br>• <strong>[2024 – Q3(b)]</strong> xa(t)=sin(480πt)+3sin(720πt) sampled at 600 Hz → Nyquist rate & folding frequency.<br>• <strong>[2015 – Q4(c)]</strong> xa(t)=3cos2000πt+5sin6000πt+10cos120πt."}], "recall": [{"q": "What is the Nyquist rate formula from C2 used in C3 problems?", "a": "Nyquist rate = 2 fmax, where fmax is the highest frequency component in the signal (in Hz, where cos(2πft) has frequency f). Note: C3 problems in the PDF do not include worked solutions. (pp. 23–24)"}]}, {"id": "C4", "title": "C4. Aliasing & Anti-Aliasing Filter (Theory)", "pages": "p. 24", "asked": 4, "refs": ["[2016 – Q2(a)]", "[2022 (Even) – Q2(b)]", "[2022 (Irregular) – Q3(c)]", "[2021 – Q8(a)]"], "keyPoints": ["4 theory questions listed in p. 24 without written answers (aliasing effect & need for anti-aliasing filter).", "Cross-reference: Anti-aliasing filter is defined in A3 (p. 7) as a low-pass filter removing high frequencies before sampling, and aliasing is noted in C2 (p. 23) when fs < 2fmax."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (p. 24)", "text": "Questions [2016 – Q2(a)], [2022 (Even) – Q2(b)], [2022 (Irregular) – Q3(c)], and [2021 – Q8(a)] ask about the aliasing effect with examples and why an anti-aliasing filter is needed. No written answers appear under C4 in the PDF (see A3 p. 7 & C2 p. 23 for related brief notes)."}], "recall": [{"q": "What does the PDF state in A3/C2 about aliasing and anti-aliasing filters?", "a": "C2 (p. 23): If fs < 2fmax, aliasing occurs, making different frequency components indistinguishable. A3 (p. 7): An anti-aliasing filter is a low-pass filter that removes high-frequency components before sampling to prevent aliasing. (C4 itself has no written answers on p. 24)."}]}, {"id": "C5", "title": "C5. Aliasing Problems (Aliased Frequencies)", "pages": "pp. 24–25", "asked": 7, "refs": ["[2022 (Even) – Q1(a)]", "[2024 – Q1(a)]", "[2019 – Q1(b)]", "[2023 – Q1(c)]", "[2018 – Q2(a)]", "[2018 – Q2(b)]", "[2014 – Q2(d)]"], "keyPoints": ["7 numerical aliasing problems listed on pp. 24–25 without written solutions in the PDF."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (pp. 24–25)", "text": "All 7 aliasing numerical questions ([2022 Even – Q1(a)], [2024 – Q1(a)], [2019 – Q1(b)], [2023 – Q1(c)], [2018 – Q2(a)], [2018 – Q2(b)], [2014 – Q2(d)]) are printed without solutions in the PDF."}], "recall": [{"q": "Which topics are tested in C5 (pp. 24–25)?", "a": "Determining aliased frequencies in 0 < F ≤ Fs/2, testing if aliasing is present (e.g., cos(200πt) at 50Hz), and finding all f0 values producing identical discrete sequences. (No written solutions in PDF)."}]}, {"id": "C6", "title": "C6. Quantization & Bits per Sample", "pages": "p. 25", "asked": 3, "refs": ["[2018 – Q2(c)]", "[2015 – Q2(c)]", "[2019 – Q2(c)]"], "keyPoints": ["3 questions on quantization process, step size, quantization error, and bits per sample for L=128 and L=256.", "Cross-reference: C1 (p. 22) gives L = 2ⁿ for an n-bit ADC."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (p. 25)", "text": "Questions [2018 – Q2(c)], [2015 – Q2(c)] (L=128), and [2019 – Q2(c)] (L=256) have no written solutions in C6. From C1 (p. 22), L = 2ⁿ relates levels L to bits per sample n."}], "recall": [{"q": "What formula from C1 (p. 22) relates quantization levels L to bits per sample n?", "a": "L = 2ⁿ (so L=128 corresponds to n=7 bits, L=256 corresponds to n=8 bits). Note: C6 itself has no written answers in the PDF. (pp. 22, 25)"}]}, {"id": "C7", "title": "C7. Up Sampling & Down Sampling", "pages": "p. 25", "asked": 2, "refs": ["[2016 – Q2(b)]", "[2014 – Q4(b)]"], "keyPoints": ["2 questions asking definitions of up sampling, down sampling, and why sampling rate is changed (no written solutions in PDF)."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (p. 25)", "text": "Questions [2016 – Q2(b)] and [2014 – Q4(b)] on up-sampling and down-sampling are listed without written answers in the PDF."}], "recall": [{"q": "What is asked in C7 (p. 25)?", "a": "Define up-sampling and down-sampling with examples, and explain why we change the sampling rate of a signal (no written solutions in PDF). (p. 25)"}]}]}, {"id": "D", "code": "Topic D", "title": "Discrete-Time Systems: LTI Properties, Difference Equations & Block Diagrams", "pages": "pp. 26–27", "questionCount": 28, "summary": "28 past-paper questions covering LTI systems, linearity, time-invariance, causality, stability, memory, inverse systems, difference equations, and block diagram realizations.", "branches": [{"id": "D1", "title": "D1. LTI System & Impulse Response", "pages": "p. 26", "asked": 8, "refs": ["[2016 – Q1(b)]", "[2022 (Even) – Q1(b)]", "[2024 – Q2(b)]", "[2018 – Q3(a)]", "[2020 – Q4(a)]", "[2022 (Irregular) – Q2(b)]", "[2021 – Q2(a)]", "[2024 – Q2(a)]"], "keyPoints": ["8 questions listed on p. 26 without written answers in D1 (see E1 pp. 28–30 for the derivation y[n] = x[n]*h[n]).", "Apparent PDF inconsistency: [2022 (Even) – Q1(b)] asks to 'Show that y(n)=nx(n) is an LTI system', whereas y(n)=nx(n) is linear but time-varying."], "blocks": [{"type": "note", "title": "Unsolved Section & Question Inconsistency Flag (p. 26)", "text": "All 8 questions in D1 lack written answers on p. 26 (note: proving y(n)=x(n)*h(n) is solved in E1 on pp. 29–30).<br><strong>Flagged Inconsistency:</strong> [2022 (Even) – Q1(b)] states 'Show that y(n)=nx(n) is an LTI system', which appears technically inconsistent because multiplication by n makes a system time-varying."}], "recall": [{"q": "Where in the PDF is the proof of y(n) = x(n)*h(n) for an LTI system actually solved?", "a": "In Topic E1 ([2020 – Q4(b)], pp. 29–30), by expressing x[n] = ∑ x[k]δ[n-k] and applying time-invariance and linearity. (D1 on p. 26 lists questions without answers)."}]}, {"id": "D2", "title": "D2. Linearity & Time-Invariance (Checking Problems)", "pages": "p. 26", "asked": 9, "refs": ["[2020 – Q3(d)]", "[2014 – Q4(d)]", "[2016 – Q1(c)]", "[2019 – Q1(c)]", "[2017 – Q2(a)]", "[2017 – Q2(b)]", "[2022 (Irregular) – Q2(a)]", "[2023 – Q2(a)]", "[2024 – Q3(a)]"], "keyPoints": ["9 questions checking linearity and time-invariance of systems like y(n)=nx(n), y(n)=x(n²), y(n)=x²(n), y(n)=x(n)+1/x(n-1), y(n)=Ax(n)+B, y(n)=e^x(n)."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (p. 26)", "text": "All 9 questions in D2 are listed without worked solutions in the PDF."}], "recall": [{"q": "What types of systems are tested in D2 (p. 26)?", "a": "Linearity and time-invariance of y(n)=nx(n), x(n²), x²(n), x(n)+1/x(n-1), x(t)u(t), Ax(n)+B, e^x(n), x(n)+x(n-1), and x[n]+2x[n-1]. (No written solutions in PDF)."}]}, {"id": "D3", "title": "D3. Causality, Stability, Memory & Inverse Systems", "pages": "pp. 26–27", "asked": 6, "refs": ["[2016 – Q3(a)]", "[2019 – Q6(c)]", "[2017 – Q3(a)]", "[2017 – Q3(b)]", "[2018 – Q3(c)]", "[2020 – Q6(c)]"], "keyPoints": ["6 questions covering stable/unstable systems, range of a and b for stability of h(n)={aⁿ, n≥0; bⁿ, n<0}, inverse systems (h1=δ[n]-δ[n-1], h2=u[n]), and causal vs. non-causal systems."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (pp. 26–27)", "text": "All 6 questions in D3 are listed without worked solutions in the PDF."}], "recall": [{"q": "What systems are analyzed in D3 (pp. 26–27)?", "a": "Stable vs. unstable systems, stability range for h(n)={aⁿ, n≥0; bⁿ, n<0}, inverse/causal/memoryless check for h1=δ[n]-δ[n-1] and h2=u[n], and causality/TI of y(n)=x(-n). (No written solutions in PDF)."}]}, {"id": "D4", "title": "D4. Difference Equations", "pages": "p. 27", "asked": 3, "refs": ["[2021 – Q3(a)]", "[2022 (Even) – Q3(a)]", "[2022 (Even) – Q3(b)]"], "keyPoints": ["3 questions on characterizing LSI/LTI response via difference equations, 3-point moving average filter, and impulse response of y(n)-3y(n-1)-4y(n-2)=x(n)+2x(n-1)."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (p. 27)", "text": "All 3 questions in D4 are listed without worked solutions in the PDF."}], "recall": [{"q": "What is asked in D4 (p. 27)?", "a": "How difference equations characterize LSI/LTI systems, 3-point moving average filter output for x(k)={2,3,1,5,0,4,2}, and impulse response of y(n)-3y(n-1)-4y(n-2)=x(n)+2x(n-1). (No written solutions in PDF)."}]}, {"id": "D5", "title": "D5. Block Diagram Realization of Systems", "pages": "p. 27", "asked": 2, "refs": ["[2015 – Q1(c)]", "[2014 – Q4(c)]"], "keyPoints": ["2 questions asking to draw block diagrams of given difference equations (no written solutions in PDF)."], "blocks": [{"type": "note", "title": "Unsolved Section in PDF (p. 27)", "text": "Questions [2015 – Q1(c)] and [2014 – Q4(c)] on block diagram realization are listed without worked solutions in the PDF (see Topic L2 pp. 184–188 for Direct Form-I/II realization examples)."}], "recall": [{"q": "What two equations are given for block diagram realization in D5 (p. 27)?", "a": "1) y[n]=0.5x[n-3]+0.25x[n-2]+0.5x[n-4]+0.5y[n-2], 2) y(n)=1/4y(n-1)+1/2x(n)+1/2x(n-1). (No written solutions in PDF)."}]}]}, {"id": "E", "code": "Topic E", "title": "Convolution", "pages": "pp. 28–38", "questionCount": 15, "summary": "Convolution sum definition, 4-step Flip-Shift-Multiply-Sum process, LTI derivation, Convolution Theorem (time convolution = frequency multiplication), and 7 worked numerical problems.", "branches": [{"id": "E1", "title": "E1. Convolution Concept, Process & Importance", "pages": "pp. 28–30", "asked": 5, "refs": ["[2016 – Q3(b)]", "[2018 – Q8(a)]", "[2020 – Q4(b)]"], "keyPoints": ["Determines LTI system output y[n] = x[n] * h[n] = ∑ x[k] h[n−k].", "4 Steps: Flip (Fold) → Shift → Multiply → Sum.", "Importance: System output, digital filtering, signal analysis, image smoothing/edge detection, audio echo/noise reduction, communications."], "blocks": [{"type": "def", "title": "Convolution Sum (p. 28)", "text": "The convolution sum is a mathematical operation used to determine the output of a discrete-time Linear Time-Invariant (LTI) system when the input signal x[n] and impulse response h[n] are known. (Convolution sum is for discrete-time; convolution integral is for continuous-time)."}, {"type": "formula", "title": "Convolution Sum Equation (p. 28)", "math": "y[n] = x[n] * h[n] = ∑<sub>k=−∞</sub><sup>∞</sup> x[k] h[n − k]", "note": "Derived by writing x[n] = ∑<sub>k</sub> x[k] δ[n−k], applying time-invariance (δ[n−k] → h[n−k]), and linearity."}, {"type": "process", "title": "4-Step Convolution Process (pp. 28–29)", "steps": ["<strong>Step 1 — Fold (Flip):</strong> Reverse one signal: h[k] → h[−k].", "<strong>Step 2 — Shift:</strong> Shift the reversed signal by n units: h[n − k].", "<strong>Step 3 — Multiply:</strong> Multiply corresponding values x[k] · h[n − k].", "<strong>Step 4 — Sum:</strong> Add all products to obtain y[n]."]}], "recall": [{"q": "[2020 – Q4(b)] Derive the convolution sum equation from an LTI system's response to arbitrary inputs.", "a": "1. Express x[n] = ∑ x[k]δ[n-k]. 2. By time-invariance, δ[n-k] produces h[n-k]. 3. By linearity, output y[n] = ∑ x[k]h[n-k] = x[n]*h[n]. (pp. 29–30)"}]}, {"id": "E2", "title": "E2. Convolution Theorem", "pages": "pp. 30–31", "asked": 3, "refs": ["[2021 – Q2(c)]", "[2022 (Even) – Q4(b)]", "[2018 – Q8(b)]"], "keyPoints": ["Convolution in time domain equals point-wise multiplication in frequency domain: Y(ω) = X(ω) H(ω).", "Output length of finite sequences of lengths Lx and Lh is Lx + Lh − 1."], "blocks": [{"type": "formula", "title": "Convolution Theorem (pp. 30–31)", "math": "y(t) = x(t) * h(t) &nbsp;⇔&nbsp; Y(ω) = X(ω) H(ω)", "note": "Proof substitutes y(t)=∫x(τ)h(t−τ)dτ into the Fourier Transform integral and sets u = t − τ to separate into X(ω)H(ω)."}, {"type": "example", "title": "[2018 – Q8(b)] Tabular Convolution: x1={3,-2,2}, x2={1,1,1,1,1} (p. 31)", "text": "Output length = 3 + 5 − 1 = 7 samples.<br>Rows: [3,3,3,3,3,0,0], [0,-2,-2,-2,-2,-2,0], [0,0,2,2,2,2,2].<br>Column sums: <strong>y(n) = {3, 1, 3, 3, 3, 0, 2}</strong>."}, {"type": "note", "title": "Blank Answer in PDF (p. 31)", "text": "<strong>[2022 (Even) – Q4(b)]</strong> (Prove time convolution equals z-domain multiplication for x={2,1,0,1}, h={1,2,3,1}) has a blank <em>Ans:</em> in the PDF."}], "recall": [{"q": "[2021 – Q2(c)] State the Convolution Theorem.", "a": "Convolution of two signals in the time domain equals point-wise multiplication of their Fourier transforms in the frequency domain: Y(ω) = X(ω)H(ω). (pp. 30–31)"}]}, {"id": "E3", "title": "E3. Convolution Numerical Problems", "pages": "pp. 32–38", "asked": 7, "refs": ["[2019 – Q2(a)]", "[2023 – Q2(b)]", "[2022 (Irregular) – Q2(c)]", "[2024 – Q2(c)]", "[2018 – Q3(b)]", "[2016 – Q3(c)]", "[2020 – Q4(c)]"], "keyPoints": ["Commutative property verified: u(n)*u(n-3) = u(n-3)*u(n) = (n-2)u(n-3).", "First-difference system h[n] = δ[n] − δ[n−1] gives y[n] = x[n] − x[n−1].", "Finite-length output length: Ly = Lx + Lh − 1."], "blocks": [{"type": "example", "title": "Solved Numericals Summary (pp. 32–38)", "text": "• <strong>[2019 – Q2(a)]</strong> x(n)=u(n), h(n)=u(n−3) ⇒ <code>y(n) = (n−2)u(n−3)</code> (0 for n&lt;3; 1,2,3,4,5... for n≥3).<br>• <strong>[2023 – Q2(b)]</strong> h[n]=δ[n]−δ[n−1], x[n]={1,2,3,4} ⇒ <code>y[n] = {1, 1, 1, 1, −4}</code> (computes first difference).<br>• <strong>[2022 (Irregular) – Q2(c)]</strong> x={1,2,4}, h={1,1,1,1,1} ⇒ L<sub>y</sub>=7, <code>y[n] = {1, 3, 7, 7, 7, 6, 4}</code>.<br>• <strong>[2024 – Q2(c)]</strong> h[n]=δ[n]−0.5δ[n−1], x[n]=δ[n]+2δ[n−1] ⇒ <code>y[n] = {1, 1.5, −1}</code>.<br>• <strong>[2018 – Q3(b)]</strong> x(n)=n+2 (0≤n≤3), h(n)=aⁿu(n) ⇒ y[0]=2, y[1]=2a+3, y[2]=2a²+3a+4, y[3]=2a³+3a²+4a+5, y[n]=2aⁿ+3aⁿ⁻¹+4aⁿ⁻²+5aⁿ⁻³ (n≥4).<br>• <strong>[2016 – Q3(c)]</strong> x={1,0,2,3}, h={1,2,1,3} ⇒ <code>y[n] = {1, 2, 3, 10, 8, 9, 9}</code>.<br>• <strong>[2020 – Q4(c)]</strong> h={1,2,3,4}, x={2,5,7,8} ⇒ <code>y[n] = {2, 9, 23, 45, 58, 52, 32}</code>."}], "recall": [{"q": "[2023 – Q2(b)] For h[n]=δ[n]-δ[n-1] and x[n]={1,2,3,4}, what is y[n] and what does the system do?", "a": "y[n] = {1, 1, 1, 1, -4}. The system computes the first difference y[n] = x[n] - x[n-1], measuring change between consecutive samples. (pp. 33–34)"}]}]}, {"id": "F", "code": "Topic F", "title": "Correlation (Cross-Correlation & Autocorrelation)", "pages": "pp. 39–46", "questionCount": 10, "summary": "Cross-correlation vs. convolution, ATC radar distance measurement (d = cΔt/2), normalized correlation, and autocorrelation zero-lag maximum property.", "branches": [{"id": "F1", "title": "F1. Correlation Concept, Significance & Applications", "pages": "pp. 39–41", "asked": 4, "refs": ["[2015 – Q3(a)]", "[2019 – Q3(a)]", "[2022 (Irregular) – Q3(a)]", "[2015 – Q4(d)]"], "keyPoints": ["Measures similarity between two signals as a function of time shift (lag l).", "ATC Radar Distance: d = (c · Δt) / 2 (divided by 2 for round-trip travel).", "Normalized Autocorrelation: R_xx^(N)[l] = R_xx[l] / R_xx[0]; Normalized Cross-Correlation lies in [−1, 1]."], "blocks": [{"type": "formula", "title": "Correlation & Radar Distance Formulas (pp. 39–41)", "math": "R<sub>xy</sub>[l] = ∑<sub>n=−∞</sub><sup>∞</sup> x[n] y[n − l]<br>d = (c Δt) / 2 &nbsp;&nbsp;(c = 3 × 10⁸ m/s)<br>R<sub>xx</sub><sup>(N)</sup>[l] = R<sub>xx</sub>[l] / R<sub>xx</sub>[0] &nbsp;&nbsp;|&nbsp;&nbsp; R<sub>xy</sub><sup>(N)</sup>[l] = R<sub>xy</sub>[l] / √(R<sub>xx</sub>[0] R<sub>yy</sub>[0])", "note": "ATC Example (p. 40): If round-trip delay Δt = 200 μs, d = (3×10⁸ × 200×10⁻⁶)/2 = <strong>30 km</strong>."}, {"type": "compare", "title": "Cross-Correlation vs. Convolution (p. 44)", "headers": ["Cross-Correlation", "Convolution"], "rows": [["Measures similarity between two signals.", "Determines output of an LTI system from input & impulse response."], ["One signal shifted relative to other without time reversal.", "One signal is time-reversed before shifting."], ["R_xy[m] = ∑ x[n] y[n − m]", "y[n] = ∑ x[k] h[n − k]"], ["Used in signal detection, pattern matching, delay estimation.", "Used in filtering and finding LTI system response."]]}], "recall": [{"q": "[2022 (Irregular) – Q3(a)] How is cross-correlation used to measure aircraft distance from an ATC station?", "a": "Radar transmits a signal, receives the echo, and cross-correlates them to find round-trip delay Δt at the correlation peak. Distance d = cΔt/2 (divided by 2 for round trip). For Δt = 200 μs, d = 30 km. (p. 40)"}]}, {"id": "F2", "title": "F2. Cross-Correlation Problems", "pages": "pp. 41–42", "asked": 2, "refs": ["[2015 – Q3(b)]", "[2023 – Q2(c)]"], "keyPoints": ["[2023 – Q2(c)] x=[1,1,1,1], y=[1,0,0,1] ⇒ Rxy[m] = {1,1,1,2,1,1,1} for m = −3..3; maximum at m=0.", "[2015 – Q3(b)] has blank Ans: in PDF."], "blocks": [{"type": "example", "title": "[2023 – Q2(c)] Cross-Correlation of x={1,1,1,1} & y={1,0,0,1} (pp. 41–42)", "text": "Computing R<sub>xy</sub>[m] = ∑ x[n]y[n−m] for m = −3..3:<br>m=−3: 1, m=−2: 1, m=−1: 1, <strong>m=0: 2</strong>, m=1: 1, m=2: 1, m=3: 1.<br>Result: <code>R<sub>xy</sub>[m] = {1, 1, 1, 2, 1, 1, 1}</code>. Maximum at <strong>m = 0</strong> indicates greatest similarity with zero time shift."}, {"type": "note", "title": "Blank Answer in PDF (p. 41)", "text": "<strong>[2015 – Q3(b)]</strong> (Cross-correlation of two 7-sample sequences) has a blank <em>Ans:</em> in the PDF."}], "recall": [{"q": "[2023 – Q2(c)] For x=[1,1,1,1] and y=[1,0,0,1], what is Rxy[m] and where is it maximum?", "a": "Rxy[m] = {1, 1, 1, 2, 1, 1, 1} for m = -3..3. Maximum Rxy[0] = 2 at m = 0 (greatest similarity at zero shift). (pp. 41–42)"}]}, {"id": "F3", "title": "F3. Autocorrelation & Zero-Lag Maximum", "pages": "pp. 42–46", "asked": 4, "refs": ["[2019 – Q3(b)]", "[2019 – Q3(c)]", "[2021 – Q2(b)]", "[2022 (Irregular) – Q3(b)]"], "keyPoints": ["Autocorrelation is an even function: Rxx[−m] = Rxx[m].", "At zero lag (m=0), autocorrelation equals total signal energy: Rxx[0] = ∑ |x[n]|², which is always its maximum.", "Different sample arrangements (e.g., {1,2,1,1} and {1,1,2,1}) can have identical autocorrelation sequences."], "blocks": [{"type": "formula", "title": "Autocorrelation of x(n) = aⁿu(n), 0 < a < 1 (pp. 42–43)", "math": "R<sub>xx</sub>[m] = a<sup>|m|</sup> / (1 − a²), &nbsp;&nbsp;−∞ &lt; m &lt; ∞", "note": "Evaluated using geometric series ∑<sub>n=m</sub><sup>∞</sup> a<sup>2n</sup> = a<sup>2m</sup>/(1−a²) and symmetry R<sub>xx</sub>[m] = R<sub>xx</sub>[−m]."}, {"type": "example", "title": "Worked Autocorrelation Examples (pp. 43–46)", "text": "• <strong>[2019 – Q3(c)]</strong> Both x={1,2,1,1} and y={1,1,2,1} give <code>R = {1, 3, 5, 7, 5, 3, 1}</code> ⇒ autocorrelation reveals internal similarity/energy but cannot uniquely identify sample order.<br>• <strong>[2021 – Q2(b)]</strong> x={1,2,3,1} ⇒ <code>R<sub>xx</sub> = {1, 5, 11, 15, 11, 5, 1}</code>; max at m=0 is <strong>15</strong> (= 1²+2²+3²+1²).<br>• <strong>[2022 (Irregular) – Q3(b)]</strong> x={1,3,5,7} ⇒ <code>R<sub>xx</sub> = {7, 26, 53, 84, 53, 26, 7}</code>; max at m=0 is <strong>84</strong>."}], "recall": [{"q": "[2019 – Q3(b)] What is the autocorrelation of x(n) = aⁿu(n) for 0 < a < 1?", "a": "Rxx[m] = a^|m| / (1 - a²) for all integers m. (pp. 42–43)"}]}]}, {"id": "G", "code": "Topic G", "title": "Z-Transform", "pages": "pp. 47–73", "questionCount": 30, "summary": "Bilateral Z-transform definition, Z vs. Fourier Transform (DTFT = X(z)|_{z=e^{jω}}), Region of Convergence (ROC) properties & signal-sidedness, sequence transforms, and Inverse Z-transform (long division & partial fractions).", "branches": [{"id": "G1", "title": "G1. Z-Transform: Definition, Z vs Fourier & Properties", "pages": "pp. 47–52", "asked": 7, "refs": ["[2020 – Q5(a)]", "[2018 – Q4(a)]", "[2019 – Q4(a)]", "[2021 – Q4(b)]", "[2023 – Q3(a)]", "[2014 – Q5(c)]", "[2015 – Q6(a)]"], "keyPoints": ["X(z) = ∑_{n=-∞}^{∞} x[n] z^{-n}; z is a complex variable.", "Z-transform reduces to DTFT when unit circle |z| = 1 lies inside the ROC, via z = e^{jω}.", "Scaling property: Z{A x[n]} = A X(z) (ROC unchanged for nonzero A)."], "blocks": [{"type": "formula", "title": "Z-Transform & DTFT Relationship (pp. 47–52)", "math": "X(z) = ∑<sub>n=−∞</sub><sup>∞</sup> x[n] z<sup>−n</sup><br>DTFT{x[n]} = X(z)|<sub>z = e<sup>jω</sup></sub> = ∑<sub>n=−∞</sub><sup>∞</sup> x[n] e<sup>−jωn</sup><br>Z{A x[n]} = A X(z)", "note": "Condition for Z-transform to reduce to Fourier Transform: unit circle <strong>|z| = 1 must lie within the ROC</strong>."}, {"type": "compare", "title": "Z-Transform vs. Fourier Transform (p. 48)", "headers": ["Z-Transform", "Fourier Transform"], "rows": [["Uses complex variable z = re^{jω}.", "Uses frequency variable ω."], ["More general representation of discrete-time signals.", "Represents signals in the frequency domain."], ["Analyzes stability, causality, poles, and zeros.", "Analyzes frequency components of signals."], ["Exists for a wider range of signals depending on ROC.", "Exists only when unit circle |z|=1 lies in ROC."]]}, {"type": "note", "title": "Question Typo Flagged by PDF (p. 48–49)", "text": "<strong>[2021 – Q4(b)]</strong> prints <code>DTFT[x(n)] = Z[x(n)]|z=1</code>, whereas the PDF solution explicitly notes: <em>\"The correct substitution is z = e<sup>jω</sup>, not z = 1.\"</em>"}], "recall": [{"q": "[2023 – Q3(a)] What condition must be met for the Z-transform to reduce to the Fourier Transform?", "a": "The unit circle |z| = 1 must lie within the Region of Convergence (ROC) of the Z-transform, and we substitute z = e^{jω}. (pp. 49–50)"}]}, {"id": "G2", "title": "G2. Region of Convergence (ROC)", "pages": "pp. 52–59", "asked": 9, "refs": ["[2022 (Irregular) – Q4(a)]", "[2019 – Q4(b)]", "[2017 – Q4(a)]", "[2024 – Q4(b)]", "[2022 (Even) – Q4(a)]", "[2023 – Q3(c)]", "[2022 (Even) – Q4(c)]", "[2021 – Q4(c)]", "[2016 – Q5(c)]"], "keyPoints": ["ROC is a ring-shaped region in the z-plane and NEVER contains poles.", "Right-sided: |z| > r (outside outermost pole); Left-sided: |z| < r (inside innermost pole); Two-sided: r1 < |z| < r2.", "Stable LTI system: ROC must include unit circle |z| = 1."], "blocks": [{"type": "compare", "title": "ROC by Signal Type & Causal vs. Anti-Causal (pp. 55–59)", "headers": ["Signal Type", "Nonzero Region", "ROC Shape / Location", "Example"], "rows": [["Causal / Right-sided", "n ≥ 0 (or n ≥ n0)", "|z| > |a| (Outside outermost pole)", "aⁿ u(n) → 1/(1−az⁻¹)"], ["Anti-causal / Left-sided", "n < 0 (or n ≤ n0)", "|z| < |a| (Inside innermost pole)", "−aⁿ u(−n−1) → 1/(1−az⁻¹)"], ["Two-sided", "Positive & negative n", "r₁ < |z| < r₂ (Annular ring)", "Sum of right & left-sided"], ["Finite-duration", "Finite n₁ ≤ n ≤ n₂", "Entire z-plane except possibly z=0 or z=∞", "Finite sequence"]]}, {"type": "example", "title": "Solved ROC Problems (pp. 53–56)", "text": "• <strong>[2022 (Even) – Q4(a)]</strong> x(n) = −u(−n−1) ⇒ <code>X(z) = z / (z − 1)</code>, <strong>ROC: |z| &lt; 1</strong>.<br>• <strong>[2023 – Q3(c)]</strong> x(n) = (0.75)ⁿ u(n−1) ⇒ <code>X(z) = 0.75 / (z − 0.75)</code>, <strong>ROC: |z| &gt; 0.75</strong>."}, {"type": "note", "title": "Blank Answers in PDF (p. 59)", "text": "<strong>[2021 – Q4(c)]</strong> (ROC of 0.5ⁿu(n)+0.8ⁿu(-n-1)) and <strong>[2016 – Q5(c)]</strong> (Z-transform & ROC of {2,4,5,7,0,1}) have blank <em>Ans:</em> in the PDF."}], "recall": [{"q": "[2023 – Q3(c)] How does the ROC differ for right-sided, left-sided, and two-sided signals?", "a": "Right-sided: outside outermost pole (|z| > r). Left-sided: inside innermost pole (|z| < r). Two-sided: annular ring between two poles (r1 < |z| < r2). None contain poles. (pp. 54–55)"}]}, {"id": "G3", "title": "G3. Z-Transform of Sequences (Problems)", "pages": "pp. 59–69", "asked": 9, "refs": ["[2023 – Q3(b)]", "[2024 – Q4(a)]", "[2017 – Q4(b)]", "[2018 – Q4(b)]", "[2019 – Q4(c)]", "[2022 (Irregular) – Q4(b)]", "[2022 (Irregular) – Q4(c)]", "[2020 – Q5(b)]", "[2015 – Q6(b)]"], "keyPoints": ["Standard pairs: δ(n) ↔ 1 (all z except possibly z=0 in bilateral form); aⁿu(n) ↔ 1/(1−az⁻¹) = z/(z−a), |z| > |a|.", "Combined ROC is the intersection of individual ROCs; if empty, bilateral Z-transform does not converge."], "blocks": [{"type": "example", "title": "Solved Z-Transform Problems (pp. 59–69)", "text": "• <strong>[2014 – Q5(c)]</strong> (1/2)ⁿu(n) ⇒ <code>z/(z − 1/2)</code>, ROC: |z| &gt; 1/2.<br>• <strong>[2024 – Q4(a)]</strong> (0.8)ⁿu[n] − (0.3)ⁿu[n] ⇒ <code>0.5z / (z² − 1.1z + 0.24)</code>, ROC: <strong>|z| &gt; 0.8</strong>.<br>• <strong>[2017 – Q4(b)]</strong> (1/3)ⁿ⁻¹u(n−1) ⇒ <code>1/(z − 1/3)</code>, ROC: |z| &gt; 1/3.<br>• <strong>[2018 – Q4(b)]</strong> (1/3)ⁿu(−n) ⇒ <code>1/(1 − 3z)</code>, ROC: <strong>|z| &lt; 1/3</strong>.<br>• <strong>[2019 – Q4(c)]</strong> 0.5u(n)+0.75u(n−1) ⇒ <code>(0.5z+0.75)/(z−1)</code>, ROC: |z| &gt; 1.<br>• <strong>[2022 (Irregular) – Q4(b)]</strong> δ(n) ⇒ <code>X(z) = 1</code>.<br>• <strong>[2015 – Q6(b)]</strong> [3(2ⁿ)−4(3ⁿ)]u(n) ⇒ <code>(−z²−z)/((z−2)(z−3))</code>, ROC: <strong>|z| &gt; 3</strong>."}, {"type": "note", "title": "Empty ROC Flag & Blank Answer (pp. 59–62, 68)", "text": "• <strong>[2023 – Q3(b)]</strong> x(n)={4ⁿ, n&lt;0; 6ⁿ, n≥0} has left-sided ROC |z|&lt;4 and right-sided ROC |z|&gt;6 — <strong>intersection is empty (no common ROC)</strong>, so the bilateral Z-transform does not converge.<br>• <strong>[2020 – Q5(b)]</strong> (Finite sequences x1, x2) has blank <em>Ans:</em> on p. 68."}], "recall": [{"q": "[2024 – Q4(a)] Find X(z) as a single rational function and ROC for x[n] = (0.8)ⁿu[n] - (0.3)ⁿu[n].", "a": "X(z) = 0.5z / (z² - 1.1z + 0.24), with ROC: |z| > 0.8 (intersection of |z|>0.8 and |z|>0.3). (pp. 62–63)"}]}, {"id": "G4", "title": "G4. Inverse Z-Transform", "pages": "pp. 69–73", "asked": 5, "refs": ["[2016 – Q5(a)]", "[2017 – Q4(c)]", "[2018 – Q4(c)]", "[2024 – Q4(c)]", "[2016 – Q5(b)]"], "keyPoints": ["Methods: Long Division, Partial Fraction Expansion, Residue / Contour Integration, Standard Z-transform Pairs.", "ROC is essential because the same X(z) can map to different sequences."], "blocks": [{"type": "example", "title": "Solved Inverse Z-Transform Problems (pp. 69–73)", "text": "• <strong>[2017 – Q4(c)]</strong> X(z) = (z+0.2)/[(z+0.5)(z−1)], |z| &gt; 1 (Partial fractions) ⇒ <code>x(n) = [0.2(−0.5)ⁿ⁻¹ + 0.8] u(n−1)</code>.<br>• <strong>[2024 – Q4(c)]</strong> X(z) = (1+2z⁻¹)/(1−2z⁻¹+z⁻²) (Long division) ⇒ 1 + 4z⁻¹ + 7z⁻² + 10z⁻³ + ... ⇒ <code>x[n] = (3n + 1)u[n]</code>, ROC: |z| &gt; 1.<br>• <strong>[2016 – Q5(b)]</strong> X(z) = (z²+z)/[(z−1)(z−3)], |z| &gt; 3 ⇒ <code>x(n) = [2(3)ⁿ − 1]u(n)</code>."}], "recall": [{"q": "[2024 – Q4(c)] Find the inverse Z-transform of X(z) = (1+2z⁻¹)/(1-2z⁻¹+z⁻²) using long division.", "a": "Expanding in powers of z⁻¹ gives 1 + 4z⁻¹ + 7z⁻² + 10z⁻³ + ..., so x[n] = (3n + 1)u[n], ROC: |z| > 1. (pp. 71–73)"}]}]}, {"id": "H", "code": "Topic H", "title": "Fourier Series & Fourier Transform (Continuous-Time)", "pages": "pp. 74–87", "questionCount": 15, "summary": "Trigonometric & harmonic Fourier series, CTFT definition & 10 properties, impulse spectrum, DTFT of rectangular pulse & 3-point moving average filter, and signal bandwidth / BPF.", "branches": [{"id": "H1", "title": "H1. Fourier Series", "pages": "pp. 74–77", "asked": 3, "refs": ["[2016 – Q4(a)]", "[2018 – Q5(a)]", "[2021 – Q3(c)]"], "keyPoints": ["Represents a periodic signal as DC component a0/2 plus integer-harmonic sines and cosines (fn = n f0).", "Square wave on [−π, π) (0 on [−π,0), 1 on [0,π)): a0=1, an=0, bn=2/(nπ) for odd n."], "blocks": [{"type": "formula", "title": "Trigonometric Fourier Series & Square Wave Result (pp. 74–77)", "math": "x(t) = a<sub>0</sub>/2 + ∑<sub>n=1</sub><sup>∞</sup> [a<sub>n</sub> cos(nω<sub>0</sub>t) + b<sub>n</sub> sin(nω<sub>0</sub>t)]<br>f(x) = 1/2 + (2/π) ∑<sub>k=0</sub><sup>∞</sup> sin((2k+1)x) / (2k+1) &nbsp;&nbsp;(Square wave)", "note": "At discontinuities, the Fourier series of the square wave converges to the jump midpoint 1/2."}], "recall": [{"q": "[2021 – Q3(c)] What are the Fourier coefficients of the 2π-periodic square wave f(x)={0, -π≤x<0; 1, 0≤x<π}?", "a": "a0 = 1 (DC = 1/2), an = 0, and bn = 2/(nπ) for odd n (0 for even n). (pp. 75–77)"}]}, {"id": "H2", "title": "H2. Fourier Transform: Definition & Importance", "pages": "pp. 77–79", "asked": 5, "refs": ["[2016 – Q4(c)]", "[2022 (Irregular) – Q5(a)]", "[2018 – Q5(b)]", "[2019 – Q5(a)]", "[2020 – Q5(c)]"], "keyPoints": ["CTFT converts non-periodic continuous-time signal x(t) to X(ω) = ∫ x(t)e^{-jωt}dt.", "Key properties: Linearity, Time/Freq Shifting, Time Scaling, Reversal, Conjugation, Differentiation (jωX(ω)), Convolution (X1·X2), Parseval's Theorem."], "blocks": [{"type": "formula", "title": "CTFT Pair & Key Properties (pp. 77–79)", "math": "X(ω) = ∫<sub>−∞</sub><sup>∞</sup> x(t) e<sup>−jωt</sup> dt &nbsp;&nbsp;|&nbsp;&nbsp; x(t) = (1/2π) ∫<sub>−∞</sub><sup>∞</sup> X(ω) e<sup>jωt</sup> dω", "note": "Convolution: x₁(t)*x₂(t) ↔ X₁(ω)X₂(ω). Time-shift: x(t−t₀) ↔ e<sup>−jωt₀</sup>X(ω). Parseval: ∫|x(t)|²dt = (1/2π)∫|X(ω)|²dω."}], "recall": [{"q": "[2016 – Q4(c)] State the CTFT pair and its convolution property.", "a": "X(ω)=∫x(t)e^{-jωt}dt and x(t)=(1/2π)∫X(ω)e^{jωt}dω. Convolution property: x1(t)*x2(t) ↔ X1(ω)X2(ω). (pp. 77–78)"}]}, {"id": "H3", "title": "H3. Fourier Transform Problems & Spectrum", "pages": "pp. 80–81", "asked": 2, "refs": ["[2021 – Q4(a)]", "[2022 (Even) – Q3(c)]"], "keyPoints": ["CTFT of unit impulse δ(t) is X(ω) = 1: magnitude spectrum |X(ω)| = 1 (flat), phase ∠X(ω) = 0."], "blocks": [{"type": "formula", "title": "Fourier Transform of Unit Impulse (pp. 80–81)", "math": "X(ω) = ∫<sub>−∞</sub><sup>∞</sup> δ(t) e<sup>−jωt</sup> dt = e<sup>0</sup> = 1 &nbsp;⇒&nbsp; |X(ω)| = 1, &nbsp;∠X(ω) = 0", "note": "<strong>PDF Notation Flag:</strong> The question header prints <code>∂(t)</code>, while the solution evaluates the unit impulse <code>δ(t)</code>."}], "recall": [{"q": "[2021 – Q4(a)] What is the Fourier Transform of δ(t) and its magnitude/phase spectrum?", "a": "X(ω) = 1. Magnitude spectrum |X(ω)| = 1 for all ω, and phase spectrum ∠X(ω) = 0 for all ω. (pp. 80–81)"}]}, {"id": "H4", "title": "H4. DTFT & Frequency Response of Discrete Signals/Systems", "pages": "pp. 81–87", "asked": 3, "refs": ["[2017 – Q5(a)]", "[2017 – Q5(b)]", "[2017 – Q6(a)]"], "keyPoints": ["Rectangular pulse x(n)=A (−M≤n≤M) ⇒ X(ω) = A sin((2M+1)ω/2) / sin(ω/2).", "3-point moving average y(n) = (1/3)[x(n+1)+x(n)+x(n-1)] ⇒ H(ω) = (1+2cosω)/3; zeros at ω = ±2π/3."], "blocks": [{"type": "example", "title": "Solved DTFT Problems (pp. 81–87)", "text": "• <strong>[2017 – Q5(a)]</strong> Rectangular pulse A (−M≤n≤M): <code>X(ω) = A sin((2M+1)ω/2) / sin(ω/2)</code>, X(2kπ) = A(2M+1).<br>• <strong>[2017 – Q5(b)]</strong> x1=x2={1,1,1}, x=x1*x2 ⇒ <code>X(ω) = (1+e⁻ʲω+e⁻ʲ²ω)²</code>, <code>x(n)={1,2,3,2,1}</code>, <code>x(0)=1</code>.<br>• <strong>[2017 – Q6(a)]</strong> 3-pt moving average: <code>H(ω) = (1+2cosω)/3</code>, |H(ω)| = |1+2cosω|/3, phase = 0 for |ω|&lt;2π/3 and π for 2π/3&lt;|ω|≤π."}], "recall": [{"q": "[2017 – Q6(a)] Find H(ω) and its zeros for y(n) = 1/3[x(n+1)+x(n)+x(n-1)].", "a": "H(ω) = (1 + 2cosω)/3. Magnitude is zero at ω = ±2π/3 within [-π, π]. (pp. 85–87)"}]}, {"id": "H5", "title": "H5. Bandwidth of a Signal", "pages": "p. 87", "asked": 2, "refs": ["[2016 – Q4(b)]", "[2018 – Q8(c)]"], "keyPoints": ["Bandwidth BW = f_H − f_L (difference between highest and lowest frequencies).", "A specific frequency band is extracted using a Band-Pass Filter (BPF)."], "blocks": [{"type": "formula", "title": "Signal Bandwidth (p. 87)", "math": "BW = f<sub>H</sub> − f<sub>L</sub>", "note": "Example: Frequencies from 2 kHz to 8 kHz have BW = 8 − 2 = 6 kHz. Extract 2–5 kHz using a Band-Pass Filter (BPF)."}], "recall": [{"q": "[2016 – Q4(b)] Define bandwidth and explain how to extract a particular frequency band.", "a": "Bandwidth BW = fH - fL (highest minus lowest frequency). A particular band is extracted using a Band-Pass Filter (BPF) with lower cutoff fL and upper cutoff fH. (p. 87)"}]}]}, {"id": "I", "code": "Topic I", "title": "Discrete Fourier Transform (DFT) & IDFT – Properties, Leakage & Windowing", "pages": "pp. 88–132", "questionCount": 49, "summary": "Highest-weight topic (49 questions): DFT/IDFT pair, analysis frequency fk = k fs/N, properties (linearity, conjugate symmetry, circular shift, periodicity), 10 DFT numericals, spectral leakage, Rectangular/Hamming/Hanning windows, and zero padding vs. zero stuffing.", "branches": [{"id": "I1", "title": "I1. DFT & IDFT: Definition, Purpose & Concepts", "pages": "pp. 88–93", "asked": 10, "refs": ["[2014 – Q6(a)]", "[2015 – Q5(a)]", "[2020 – Q7(a)]", "[2022 (Even) – Q6(a)]", "[2024 – Q5(a)]", "[2023 – Q5(a)]", "[2022 (Even) – Q5(a)]", "[2016 – Q6(a)]", "[2022 (Even) – Q6(c)]"], "keyPoints": ["DFT & IDFT form a pair because they are inverse operations: x(n) → X(k) → x(n).", "Analysis frequency: fk = k fs / N. DFT magnitude: |X(k)| = √(Re² + Im²).", "DFT equals DTFT sampled at N equally spaced frequencies ω = 2πk/N (spacing Δω = 2π/N)."], "blocks": [{"type": "formula", "title": "DFT Pair, Analysis Frequency & DTFT Relation (pp. 88–92)", "math": "X(k) = ∑<sub>n=0</sub><sup>N−1</sup> x(n) e<sup>−j(2π/N)kn</sup> &nbsp;&nbsp;|&nbsp;&nbsp; x(n) = (1/N) ∑<sub>k=0</sub><sup>N−1</sup> X(k) e<sup>j(2π/N)kn</sup><br>f<sub>k</sub> = k f<sub>s</sub> / N &nbsp;&nbsp;|&nbsp;&nbsp; X(k) = X(e<sup>jω</sup>)|<sub>ω = 2πk/N</sub>", "note": "Example (p. 91): x(n)={1,1,1,1} ⇒ X(k)={4,0,0,0} (only DC component has magnitude 4)."}], "recall": [{"q": "[2022 (Even) – Q6(c)] How is the DFT related to the DTFT?", "a": "The DFT obtains N equally spaced frequency samples of the continuous DTFT at ω = 2πk/N (frequency spacing Δω = 2π/N). (pp. 92–93)"}]}, {"id": "I2", "title": "I2. DFT Properties (Linearity, Symmetry, Time-Shift, Periodicity)", "pages": "pp. 93–101", "asked": 8, "refs": ["[2015 – Q5(b)]", "[2020 – Q7(b)]", "[2021 – Q5(a)]", "[2022 (Irregular) – Q6(a)]", "[2022 (Even) – Q6(b)]", "[2023 – Q4(a)]", "[2023 – Q6(c)]", "[2024 – Q5(b)]"], "keyPoints": ["Linearity: a x₁(n) + b x₂(n) ↔ a X₁(k) + b X₂(k).", "Conjugate Symmetry (real x[n]): X(N−k) = X*(k) ⇒ |X(N−k)| = |X(k)|.", "Circular Time-Shift: x((n−m)_N) ↔ e^{-j2πkm/N} X(k) (changes phase, magnitude unchanged).", "Periodicity: X(k+N) = X(k)."], "blocks": [{"type": "formula", "title": "Core DFT Properties (pp. 93–100)", "math": "Linearity: a x<sub>1</sub>(n) + b x<sub>2</sub>(n) ↔ a X<sub>1</sub>(k) + b X<sub>2</sub>(k)<br>Symmetry (real x): X(N − k) = X*(k)<br>Time-Shift: x((n − m)<sub>N</sub>) ↔ e<sup>−j2πkm/N</sup> X(k)<br>Circular Conv: x<sub>1</sub>(n) ⊛ x<sub>2</sub>(n) ↔ X<sub>1</sub>(k) X<sub>2</sub>(k)<br>Periodicity: X(k + N) = X(k)", "note": "[2024 – Q5(b)] x₁={1,2,1,0}, x₂={0,1,1,2}, y=3x₁−2x₂ ⇒ Y[k] = {4, 2−8j, 4, 2+8j}."}], "recall": [{"q": "[2023 – Q4(a)] How does circular time-shifting affect the frequency-domain representation of a signal?", "a": "It multiplies X(k) by e^{-j2πkm/N}: the phase spectrum shifts by -2πkm/N, while the magnitude spectrum |Y(k)| = |X(k)| remains unchanged. (pp. 98–99)"}]}, {"id": "I3", "title": "I3. DFT Numerical Problems", "pages": "pp. 101–120", "asked": 10, "refs": ["[2014 – Q6(c)]", "[2015 – Q5(c)]", "[2017 – Q6(b)]", "[2018 – Q5(c)]", "[2019 – Q5(c)]", "[2020 – Q8(b)]", "[2021 – Q5(b)]", "[2022 (Irregular) – Q5(b)]", "[2022 (Even) – Q5(b)]", "[2023 – Q4(c)]"], "keyPoints": ["10 worked DFT numerical problems (one missing solution: [2019 – Q5(c)] has blank Ans:).", "Includes 4-point and 8-point DFTs, magnitude/amplitude/phase/power spectra."], "blocks": [{"type": "example", "title": "Key Solved DFT Numericals (pp. 101–120)", "text": "• <strong>[2014 – Q6(c)]</strong> 10Hz sine, fs=40Hz, N=8 ⇒ x=[0,1,0,-1,0,1,0,-1], <code>X[k]={0,0,−j4,0,0,0,j4,0}</code> (peaks at 10Hz &amp; 30Hz).<br>• <strong>[2015 – Q5(c)]</strong> DFT of δ(n) is <code>1</code>; DFT of aⁿ is <code>(1−aⁿ)/(1−ae⁻ʲ²πᵏ/ᴺ)</code> (note: numerator 1−a^N).<br>• <strong>[2017 – Q6(b)]</strong> x=[2,4,-1,6], N=4 ⇒ <code>X[k]={11, 3+2j, −9, 3−2j}</code>, |X|={11, √13, 9, √13}.<br>• <strong>[2018 – Q5(c)]</strong> 4-pt DFT of u(n) ⇒ <code>X(k)={4,0,0,0}</code>, Power={16,0,0,0}.<br>• <strong>[2020 – Q8(b)]</strong> x={1,0,1,1} ⇒ <code>X(k)={3, j, 1, −j}</code>.<br>• <strong>[2021 – Q5(b)]</strong> x={1,1,0,0} ⇒ <code>X(K)={2, 1−j, 0, 1+j}</code>.<br>• <strong>[2022 (Irregular) – Q5(b)]</strong> 5cos(2π1000t) at fs=4000Hz ⇒ x={5,0,-5,0}, <code>X[k]={0,10,0,10}</code>.<br>• <strong>[2022 (Even) – Q5(b)]</strong> 8-pt square {1,1,1,1,-1,-1,-1,-1} ⇒ even k are 0; X(1)=2−j(2+2√2), X(3)=2−j(2√2−2), X(5)=2+j(2√2−2), X(7)=2+j(2+2√2).<br>• <strong>[2023 – Q4(c)]</strong> x={1,1,1,1} ⇒ <code>X[k]={4,0,0,0}</code> (all energy at DC)."}, {"type": "note", "title": "Blank Answer in PDF (p. 111)", "text": "<strong>[2019 – Q5(c)]</strong> (4-point DFT of x(n)={1,0,-1,0}) has a blank <em>Ans:</em> in the PDF."}], "recall": [{"q": "[2017 – Q6(b)] Compute the 4-point DFT of x(n) = [2, 4, -1, 6].", "a": "X[k] = {11, 3 + 2j, -9, 3 - 2j}, with magnitudes {11, √13 ≈ 3.606, 9, √13 ≈ 3.606}. (pp. 104–107)"}]}, {"id": "I4", "title": "I4. Spectral Leakage", "pages": "pp. 121–123", "asked": 8, "refs": ["[2016 – Q6(b)]", "[2018 – Q6(a)]", "[2019 – Q5(b)]", "[2020 – Q7(c)]", "[2021 – Q5(c)]", "[2022 (Irregular) – Q5(c)]", "[2024 – Q5(c)]", "[2023 – Q5(b)]"], "keyPoints": ["Spreading of signal energy from its actual frequency into neighboring DFT bins.", "Cause: Finite observation interval (rectangular windowing) with non-integer number of cycles ⇒ boundary discontinuity in periodic extension.", "Reduction: Use window functions (Hann, Hamming, Blackman), increase N (observation time), or match sampling interval to integer cycles."], "blocks": [{"type": "def", "title": "Spectral Leakage (pp. 121–122)", "text": "Spectral leakage is the phenomenon in which the energy of a signal spreads into multiple frequency bins in the DFT spectrum instead of being concentrated at its actual frequency. It occurs when the observed signal does not contain an integer number of cycles (e.g., 2.5 cycles in 8 samples vs. 2 cycles)."}], "recall": [{"q": "[2021/2023/2024] What causes spectral leakage in DFT, and how does windowing reduce it?", "a": "Caused by finite-duration sampling with non-integer cycles, creating boundary discontinuities in the periodic extension. Windowing (e.g. Hann, Hamming) tapers amplitude near boundaries to zero/small values, reducing discontinuities and side-lobe leakage. (pp. 121–123)"}]}, {"id": "I5", "title": "I5. Window Functions (Rectangular, Hamming, Hanning)", "pages": "pp. 123–128", "asked": 8, "refs": ["[2015 – Q8(c)]", "[2016 – Q6(c)]", "[2019 – Q6(a)]", "[2020 – Q7(d)]", "[2022 (Irregular) – Q6(b)]", "[2018 – Q6(b)]", "[2023 – Q5(c)]", "[2022 (Even) – Q5(c)]"], "keyPoints": ["Windowed signal: x_w[n] = x[n] w[n].", "Rectangular: narrow main lobe (better frequency resolution), high side lobes (−13 dB, high leakage).", "Hamming: w(n) = 0.54 − 0.46 cos(2πn/(N−1)), wider main lobe, low side lobes (−43 dB, low leakage).", "Hanning (Hann): w(n) = 0.5(1 − cos(2πn/(N−1))), tapers to exact 0 at endpoints."], "blocks": [{"type": "formula", "title": "Window Function Equations (pp. 124–126)", "math": "Rectangular: w<sub>R</sub>[n] = 1, &nbsp;0 ≤ n ≤ N−1<br>Hanning (Hann): w<sub>H</sub>[n] = 0.5 [1 − cos(2πn / (N−1))]<br>Hamming: w<sub>Ham</sub>[n] = 0.54 − 0.46 cos(2πn / (N−1))", "note": "To choose a window, estimate the signal's frequency content first (trade-off between frequency resolution and leakage suppression)."}, {"type": "compare", "title": "Rectangular vs. Hamming vs. Hanning Windows (pp. 124–128)", "headers": ["Feature", "Rectangular", "Hamming", "Hanning (Hann)"], "rows": [["Main-lobe width", "Narrow", "Wider", "Wider"], ["First side-lobe level", "About −13 dB (High)", "About −43 dB (Low)", "Lower than Rectangular"], ["Spectral leakage", "High (More)", "Low (Less)", "Less"], ["Frequency resolution", "Better for closely spaced tones", "Lower (wider main lobe)", "Lower (wider main lobe)"], ["Endpoints", "Abrupt (1)", "Gradual, nonzero (0.08)", "Decreases to 0"]]}], "recall": [{"q": "[2019 – Q6(a)] Compare Rectangular and Hamming windows in main-lobe width, side-lobe level, and leakage.", "a": "Rectangular: narrow main lobe (better resolution), high first side lobe (~ -13 dB), high leakage. Hamming: wider main lobe, low first side lobe (~ -43 dB), low leakage. (pp. 125–126)"}]}, {"id": "I6", "title": "I6. Zero Padding & Frequency Resolution", "pages": "pp. 128–132", "asked": 5, "refs": ["[2016 – Q7(a)]", "[2018 – Q6(c)]", "[2019 – Q6(b)]", "[2022 (Irregular) – Q6(c)]", "[2023 – Q4(b)]"], "keyPoints": ["DFT bin spacing: Δf = fs / N.", "Zero stuffing: inserts zeros between samples (increases sampling rate by L, used for interpolation).", "Zero padding: appends zeros to the end of a signal (smoother spectrum, better peak estimation, enables radix-2 FFT).", "CRITICAL: Neither zero padding nor zero stuffing improves TRUE frequency resolution; only taking more actual signal samples (longer observation time) improves true resolution."], "blocks": [{"type": "formula", "title": "DFT Bin Spacing (pp. 129–132)", "math": "Δf = f<sub>s</sub> / N", "note": "Example: fs = 1000 Hz, N = 4 ⇒ Δf = 250 Hz. Zero-padding to N = 8 ⇒ Δf = 125 Hz (finer bin spacing, but no new signal information)."}, {"type": "compare", "title": "Zero Stuffing vs. Zero Padding (pp. 128–132)", "headers": ["Zero Stuffing", "Zero Padding"], "rows": [["Inserts zeros BETWEEN original samples.", "Adds zeros to the END of a finite signal."], ["Increases sampling rate by factor L (creates spectral images).", "Increases DFT length N (smooths spectrum display)."], ["Used in interpolation (followed by LPF).", "Used for peak estimation & radix-2 FFT lengths."], ["Does NOT add new information.", "Does NOT improve true frequency resolution."]]}], "recall": [{"q": "[2023 – Q4(b)] Does zero-padding improve true frequency resolution? Explain.", "a": "No. Zero-padding reduces DFT bin spacing Δf = fs/N, producing a smoother spectrum and better peak estimation, but adds no new signal information and does not improve true ability to resolve closely spaced frequencies. (pp. 131–132)"}]}]}, {"id": "J", "code": "Topic J", "title": "Fast Fourier Transform (FFT)", "pages": "pp. 133–163", "questionCount": 29, "summary": "DFT O(N²) vs. FFT O(N log2 N), Danielson-Lanczos Lemma, Twiddle Factor properties, Radix-2 DIT/DIF Butterfly diagrams, Bit Reversal, 4/8-point FFT & IDFT numericals, and Overlap-Add vs. Overlap-Save.", "branches": [{"id": "J1", "title": "J1. Why FFT? DFT vs FFT & Computational Complexity", "pages": "pp. 133–135", "asked": 6, "refs": ["[2014 – Q7(a)]", "[2015 – Q7(a)]", "[2022 (Irregular) – Q7(a)]", "[2019 – Q7(a)]", "[2015 – Q7(b)]", "[2014 – Q7(b)]"], "keyPoints": ["Direct DFT: O(N²); Radix-2 FFT: O(N log2 N) (N must be a power of 2).", "For N = 512: DFT = 512² = 262,144; FFT = 512 × 9 = 4,608; Speed factor = 56.89×.", "Danielson-Lanczos Lemma: X(k) = E(k) + W_N^k O(k), X(k+N/2) = E(k) − W_N^k O(k)."], "blocks": [{"type": "formula", "title": "Complexity & Danielson-Lanczos Lemma (pp. 134–135)", "math": "X(k) = E(k) + W<sub>N</sub><sup>k</sup> O(k) &nbsp;&nbsp;|&nbsp;&nbsp; X(k + N/2) = E(k) − W<sub>N</sub><sup>k</sup> O(k)<br>Speed Factor = N² / (N log<sub>2</sub> N)", "note": "[2015 – Q7(b)] For N = 512: DFT = 262,144, FFT = 4,608, Speed factor ≈ <strong>56.89</strong>."}], "recall": [{"q": "[2015 – Q7(b)] For N = 512, how many computations are needed for DFT vs. FFT, and what is the speed factor?", "a": "DFT: N² = 262,144. FFT: N log2 N = 512 × 9 = 4,608. Speed factor = 262,144 / 4,608 ≈ 56.89. (pp. 134–135)"}]}, {"id": "J2", "title": "J2. Twiddle Factor", "pages": "pp. 136–141", "asked": 7, "refs": ["[2014 – Q7(c)]", "[2016 – Q7(b)]", "[2018 – Q7(a)]", "[2020 – Q8(c)]", "[2021 – Q6(a)]", "[2023 – Q6(a)]", "[2024 – Q6(a)]"], "keyPoints": ["Twiddle factor: W_N^k = e^{-j2πk/N} = cos(2πk/N) − j sin(2πk/N).", "Periodicity: W_N^{k+N} = W_N^k; Symmetry: W_N^{k+N/2} = −W_N^k; Conjugate: W_N^{N−k} = (W_N^k)*.", "4-point values: W₄⁰ = 1, W₄¹ = −j, W₄² = −1, W₄³ = j, W₄⁴ = 1."], "blocks": [{"type": "formula", "title": "Twiddle Factor Definition & Properties (pp. 136–140)", "math": "W<sub>N</sub><sup>k</sup> = e<sup>−j(2πk/N)</sup><br>Periodicity: W<sub>N</sub><sup>k+N</sup> = W<sub>N</sub><sup>k</sup> &nbsp;&nbsp;|&nbsp;&nbsp; Symmetry: W<sub>N</sub><sup>k+N/2</sup> = −W<sub>N</sub><sup>k</sup>", "note": "For N=4: W₄⁰ = 1, W₄¹ = −j, W₄² = −1, W₄³ = j, W₄⁴ = 1."}], "recall": [{"q": "[2021 – Q6(a)] Calculate W₄⁰, W₄¹, W₄², W₄³, W₄⁴ for a 4-point DFT.", "a": "W₄⁰ = 1, W₄¹ = -j, W₄² = -1, W₄³ = j, W₄⁴ = 1. (pp. 139–140)"}]}, {"id": "J3", "title": "J3. Radix-2 FFT, DIT/DIF Algorithms, Butterfly & Bit Reversal", "pages": "pp. 141–148", "asked": 7, "refs": ["[2014 – Q7(d)]", "[2015 – Q7(c)]", "[2016 – Q7(c)]", "[2018 – Q7(c)]", "[2019 – Q7(b)]", "[2017 – Q8(a)]", "[2020 – Q8(a)]"], "keyPoints": ["DIT (Decimation in Time): input is bit-reversed, output is in natural order.", "DIF (Decimation in Frequency): input is in natural order, output is bit-reversed.", "Number of stages = log2 N (2 stages for N=4, 3 stages for N=8)."], "blocks": [{"type": "diagram", "title": "2-Point DIT Butterfly Flow-Graph (p. 146)", "svg": "<svg viewBox='0 0 420 130' class='dsp-svg' role='img' aria-label='2-Point Butterfly Diagram'><defs><marker id='arr3' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,1 L7,4 L0,7 Z' fill='#0f172a'/></marker></defs><text x='24' y='35' font-size='13' font-weight='700' fill='#0f172a'>x(0)</text><text x='24' y='105' font-size='13' font-weight='700' fill='#0f172a'>x(1)</text><line x1='65' y1='30' x2='340' y2='30' stroke='#0f172a' stroke-width='2' marker-end='url(#arr3)'/><line x1='65' y1='100' x2='340' y2='100' stroke='#0f172a' stroke-width='2' marker-end='url(#arr3)'/><line x1='130' y1='30' x2='255' y2='100' stroke='#0284c7' stroke-width='2'/><line x1='130' y1='100' x2='255' y2='30' stroke='#0d9488' stroke-width='2'/><circle cx='255' cy='30' r='4' fill='#0f172a'/><circle cx='255' cy='100' r='4' fill='#0f172a'/><text x='255' y='18' text-anchor='middle' font-size='13' font-weight='700' fill='#0d9488'>+</text><text x='255' y='120' text-anchor='middle' font-size='13' font-weight='700' fill='#dc2626'>− (W₂¹ = −1)</text><text x='355' y='35' font-size='13' font-weight='700' fill='#0f172a'>X(0)</text><text x='355' y='105' font-size='13' font-weight='700' fill='#0f172a'>X(1)</text></svg>"}, {"type": "example", "title": "Bit-Reversal Example (N = 4, p. 144–145)", "text": "0 (00) → 00 (0) &nbsp;|&nbsp; 1 (01) → 10 (2) &nbsp;|&nbsp; 2 (10) → 01 (1) &nbsp;|&nbsp; 3 (11) → 11 (3).<br>Input order changes from <code>x(0), x(1), x(2), x(3)</code> to <code>x(0), x(2), x(1), x(3)</code>."}], "recall": [{"q": "[2018 – Q7(c)] Explain bit reversal and how it differs in DIT-FFT vs. DIF-FFT.", "a": "Bit reversal reverses the binary bits of sample indices to reorder data. In DIT-FFT, the input is bit-reversed and output is in natural order. In DIF-FFT, the input is in natural order and output is bit-reversed. (pp. 144–145)"}]}, {"id": "J4", "title": "J4. FFT / IDFT Numerical Problems", "pages": "pp. 148–162", "asked": 8, "refs": ["[2017 – Q8(b)]", "[2017 – Q8(c)]", "[2018 – Q7(b)]", "[2019 – Q7(c)]", "[2021 – Q6(b)]", "[2022 (Irregular) – Q7(b)]", "[2023 – Q6(b)]", "[2024 – Q6(b)]"], "keyPoints": ["All 8 FFT/IDFT numerical problems are fully solved step-by-step in the PDF.", "For IDFT via DIT: use positive exponential W_N^{-k} (e.g., W₄⁻¹ = +j) and divide final outputs by N."], "blocks": [{"type": "example", "title": "Solved FFT & IDFT Numericals Summary (pp. 148–162)", "text": "• <strong>[2017 – Q8(b)]</strong> DIT-FFT of {1,-1,1,-1} ⇒ <code>X(k)={0, 0, 4, 0}</code>.<br>• <strong>[2017 – Q8(c)]</strong> DIT-IDFT of {10, -2+2j, -2, -2-2j} ⇒ unscaled {4,8,12,16} ÷ 4 = <code>x(n)={1, 2, 3, 4}</code>.<br>• <strong>[2018 – Q7(b)]</strong> DIT-FFT of {0,1,2,3} ⇒ <code>X(k)={6, −2+2j, −2, −2−2j}</code>.<br>• <strong>[2019 – Q7(c)]</strong> 8-pt DIT &amp; DIF of {1,1,1,1,1,1,1,1} ⇒ <code>X(k)={8, 0, 0, 0, 0, 0, 0, 0}</code>.<br>• <strong>[2021 – Q6(b)]</strong> 8-pt DIT of {1,2,3,4,4,3,2,1} ⇒ X(0)=20, X(1)=−3−2√2−j(1+√2), X(2)=0, X(3)=−3+2√2+j(1−√2), X(4)=0, X(5)=−3+2√2+j(√2−1), X(6)=0, X(7)=−3−2√2+j(1+√2).<br>• <strong>[2022 (Irregular) – Q7(b)]</strong> 4-pt FFT of 5cos(2π1000t) at fs=4kHz ⇒ <code>X(k)={0, 10, 0, 10}</code>.<br>• <strong>[2023 – Q6(b)]</strong> 4-pt DIT of {1,2,3,4} ⇒ <code>X(k)={10, −2+2j, −2, −2−2j}</code>.<br>• <strong>[2024 – Q6(b)]</strong> 8-pt DIT of {1,2,1,2,1,2,1,2} ⇒ <code>X[0]=12, X[4]=−4, others 0</code>."}], "recall": [{"q": "[2017 – Q8(c)] What two changes are made when using the DIT-FFT algorithm to compute an N-point IDFT?", "a": "1) Use the positive-exponent twiddle factors W_N^{-k} (e.g., W₄⁻¹ = +j), and 2) divide all final outputs by N. (pp. 149–150)"}]}, {"id": "J5", "title": "J5. Fast Convolution: Overlap-Add & Overlap-Save", "pages": "p. 163", "asked": 1, "refs": ["[2017 – Q6(c)]"], "keyPoints": ["Used to convolve a long input signal with a finite-length impulse response using block FFT.", "Overlap-Add (OLA): non-overlapping input blocks → convolve → add overlapping output samples.", "Overlap-Save (OLS): overlapping input blocks → circular convolution → discard corrupted initial samples."], "blocks": [{"type": "compare", "title": "Overlap-Add (OLA) vs. Overlap-Save (OLS) (p. 163)", "headers": ["Feature", "Overlap-Add (OLA)", "Overlap-Save (OLS)"], "rows": [["Input Blocking", "Non-overlapping blocks.", "Overlapping blocks."], ["Output Combination", "Adds overlapping output samples.", "Discards corrupted initial samples; keeps valid ones."]]}], "recall": [{"q": "[2017 – Q6(c)] What is the main difference between Overlap-Add and Overlap-Save?", "a": "OLA divides the input into non-overlapping blocks and adds overlapping output samples; OLS divides the input into overlapping blocks, applies circular convolution, and discards corrupted output samples at the start of each block. (p. 163)"}]}]}, {"id": "K", "code": "Topic K", "title": "Digital Filters – FIR: Properties, Design & Realization", "pages": "pp. 164–180", "questionCount": 14, "summary": "Transfer function H(z) = Y(z)/X(z), FIR vs. IIR comparison, FIR properties (always BIBO stable, linear phase), symmetric linear-phase derivation, low-pass verification (and comb filter trap), and windowing design / Gibbs ripple.", "branches": [{"id": "K1", "title": "K1. Digital Filter & Transfer Function; FIR vs IIR", "pages": "pp. 164–169", "asked": 4, "refs": ["[2021 – Q7(a)]", "[2022 (Even) – Q7(a)]", "[2023 – Q7(a)]", "[2024 – Q7(a)]"], "keyPoints": ["Transfer function H(z) = Y(z)/X(z) assuming zero initial conditions.", "FIR H(z) is a polynomial in z⁻¹ (numerator only); IIR H(z) is a ratio of two polynomials in z⁻¹ (feedback introduces denominator)."], "blocks": [{"type": "formula", "title": "FIR & IIR Transfer Functions (pp. 164–165)", "math": "FIR: H(z) = b<sub>0</sub> + b<sub>1</sub>z<sup>−1</sup> + ... + b<sub>M</sub>z<sup>−M</sup><br>IIR: H(z) = (b<sub>0</sub> + b<sub>1</sub>z<sup>−1</sup> + ... + b<sub>M</sub>z<sup>−M</sup>) / (1 + a<sub>1</sub>z<sup>−1</sup> + ... + a<sub>N</sub>z<sup>−N</sup>)", "note": "FIR example: y[n]=x[n]+x[n−1] ⇒ h[n]={1,1,0,...}. IIR example: y[n]=x[n]+0.5y[n−1] ⇒ h[n]={1, 0.5, 0.25, 0.125, ...}."}, {"type": "compare", "title": "FIR Filter vs. IIR Filter (pp. 165, 167–169)", "headers": ["Property", "FIR Filter", "IIR Filter"], "rows": [["Impulse Response", "Finite duration", "Potentially infinite duration"], ["Feedback", "Generally no feedback (non-recursive)", "Generally uses feedback (recursive)"], ["Transfer Function", "Numerator polynomial only", "Numerator & denominator polynomials"], ["Stability", "Always BIBO stable for finite coefficients", "Depends on pole locations"]]}], "recall": [{"q": "[2023 – Q7(a)] What is the fundamental difference between FIR and IIR filters in terms of impulse response?", "a": "An FIR filter's impulse response becomes zero after a finite number of samples (no feedback), whereas an IIR filter's impulse response can continue indefinitely because of feedback. (p. 167)"}]}, {"id": "K2", "title": "K2. FIR Filter: Properties, Equation & Realization", "pages": "pp. 169–175", "asked": 4, "refs": ["[2014 – Q8(a)]", "[2015 – Q8(a)]", "[2022 (Irregular) – Q8(a)]", "[2014 – Q8(c)]"], "keyPoints": ["Properties: Finite impulse response, no feedback, always BIBO stable, exact linear phase (if symmetric/antisymmetric), easy to implement, no limit-cycle oscillations, higher computational cost than IIR.", "Symmetric linear-phase FIR: H(e^{jω}) = e^{-jωM/2} A(ω), constant group delay τ_g = M/2 samples."], "blocks": [{"type": "formula", "title": "Linear-Phase Symmetric FIR Frequency Response (pp. 171–172)", "math": "H(e<sup>jω</sup>) = e<sup>−jωM/2</sup> A(ω), &nbsp;&nbsp;τ<sub>g</sub> = M / 2 samples", "note": "Where A(ω) is real-valued. Constant group delay means no phase distortion in the passband."}, {"type": "note", "title": "Technical Note in PDF on [2014 – Q8(c)] (pp. 172–175)", "text": "The question asks for a 5-tap <em>bandpass</em> FIR filter using h2(k)=[0.1, 0.2, 0.2, 0.2, 0.1]. The PDF explicitly flags that |H2(e^{jω})| = |0.4cosω(1+cosω)| has its strongest passband at ω=0 (gain 0.8) and is <strong>low-pass-like, not a conventional bandpass filter</strong>."}], "recall": [{"q": "[2014 – Q8(a)] List 5 key properties of an FIR filter.", "a": "1) Finite impulse response, 2) No feedback, 3) Always BIBO stable for finite coefficients, 4) Exact linear phase (when symmetric/antisymmetric), 5) No limit-cycle oscillations (though higher computational cost than IIR). (p. 169)"}]}, {"id": "K3", "title": "K3. Showing a Filter is Low-Pass (Frequency Response)", "pages": "pp. 175–179", "asked": 4, "refs": ["[2017 – Q7(a)]", "[2021 – Q7(b)]", "[2022 (Irregular) – Q8(c)]", "[2024 – Q7(b)]"], "keyPoints": ["h(n)=δ(n)+δ(n-1) ⇒ |H(e^{jω})| = 2|cos(ω/2)| (2 at ω=0, 0 at ω=π); linear phase −ω/2; group delay 1/2 sample.", "y(n)=x(n)+2x(n-1)+x(n-2) ⇒ |H(e^{jω})| = 2+2cosω (4 at ω=0, 0 at ω=π) ⇒ Low-pass FIR.", "y[n]=x[n]+x[n-3] ⇒ |H(e^{jω})| = 2|cos(3ω/2)| (zeros at π/3 and π, rises again after π/3) ⇒ FIR COMB filter, NOT a standard low-pass filter!"], "blocks": [{"type": "note", "title": "Filter Classification Warning in PDF (pp. 178–179)", "text": "<strong>[2022 (Irregular) – Q8(c)] &amp; [2024 – Q7(b)]</strong> ask to show y[n]=x[n]+x[n-3] is a low-pass filter. The PDF flags that |H(e^{jω})| = 2|cos(3ω/2)| has zeros at ω=π/3 and ω=π and rises again at higher frequencies, so <strong>it is an FIR comb filter, not a conventional low-pass filter</strong>."}], "recall": [{"q": "[2017 – Q7(a)] For h(n) = δ(n) + δ(n-1), what are |H(e^{jω})|, phase φ(ω), and group delay τ_g?", "a": "|H(e^{jω})| = 2cos(ω/2) for 0≤ω≤π (low-pass), phase φ(ω) = -ω/2 (linear), group delay τ_g = 1/2 sample. (pp. 175–177)"}]}, {"id": "K4", "title": "K4. FIR Filter Design (Windowing, Ripple)", "pages": "pp. 179–180", "asked": 2, "refs": ["[2017 – Q7(b)]", "[2023 – Q7(b)]"], "keyPoints": ["Passband & stopband ripples occur due to finite-length truncation of the ideal impulse response (Gibbs phenomenon).", "Windowing method: 1) Specify ideal H_d(ω) → 2) Find ideal h_d[n] via IDTFT → 3) Choose window w[n] → 4) h[n] = h_d[n] w[n]."], "blocks": [{"type": "process", "title": "Windowing Method for FIR Filter Design (pp. 179–180)", "steps": ["<strong>1. Specify Ideal Frequency Response:</strong> Define desired LPF, HPF, BPF, or BSF.", "<strong>2. Find Ideal Impulse Response h<sub>d</sub>[n]:</strong> Apply inverse Fourier transform (infinite duration).", "<strong>3. Choose Window Function w[n]:</strong> Select Rectangular, Hanning, Hamming, or Blackman.", "<strong>4. Multiply:</strong> <code>h[n] = h<sub>d</sub>[n] w[n]</code> to truncate to finite length."]}], "recall": [{"q": "[2017 – Q7(b)] Why does rippling occur in the pass-band and stop-band of practical FIR filters?", "a": "Because a finite number of coefficients is used to truncate and approximate the ideal filter response, producing oscillations (ripples) associated with the Gibbs phenomenon. (p. 179)"}]}]}, {"id": "L", "code": "Topic L", "title": "Digital Filters – IIR: Design, Realization & Analog-to-Digital Conversion", "pages": "pp. 181–190", "questionCount": 10, "summary": "IIR recursive difference equations & classification, Direct Form-I vs. Direct Form-II realizations (50% delay memory reduction), and Impulse Invariance vs. Bilinear Transformation.", "branches": [{"id": "L1", "title": "L1. IIR Filter: Concept, Equation & Classification", "pages": "pp. 181–184", "asked": 4, "refs": ["[2019 – Q8(a)]", "[2022 (Irregular) – Q8(b)]", "[2021 – Q3(b)]", "[2022 (Even) – Q7(b)]"], "keyPoints": ["IIR filters are recursive (use feedback from past outputs y[n−k]).", "[2021 – Q3(b)] y(n)=0.95y(n−1)+x(n) ⇒ H(z)=1/(1−0.95z⁻¹), gain=20 at ω=0 and 0.513 at ω=π ⇒ Low-Pass IIR.", "[2022 (Even) – Q7(b)] y(n)=x(n−1)−y(n−1) ⇒ h(n)={0,1,-1,1,-1,...} ⇒ IIR filter."], "blocks": [{"type": "example", "title": "[2021 – Q3(b)] Classifying y(n) = 0.95y(n−1) + x(n) (pp. 182–183)", "text": "H(z) = 1 / (1 − 0.95z⁻¹). Magnitude |H(e<sup>jω</sup>)| = 1 / √(1 + 0.95² − 1.9cosω).<br>• At ω = 0: |H| = 1/(1−0.95) = <strong>20</strong>.<br>• At ω = π: |H| = 1/(1+0.95) ≈ <strong>0.513</strong>.<br>Conclusion: <strong>Low-Pass IIR filter</strong>."}], "recall": [{"q": "[2022 (Even) – Q7(b)] Is an FIR filter recursive? Show why y(n) = x(n-1) - y(n-1) is an IIR filter.", "a": "No, FIR is non-recursive (no feedback). y(n)=x(n-1)-y(n-1) has feedback (-y(n-1)), H(z)=z⁻¹/(1+z⁻¹), and infinite impulse response h(n)={0,1,-1,1,-1,...}, so it is IIR. (pp. 183–184)"}]}, {"id": "L2", "title": "L2. IIR Realization (Direct Form-I & II)", "pages": "pp. 184–188", "asked": 4, "refs": ["[2016 – Q8(a)]", "[2021 – Q7(c)]", "[2022 (Even) – Q7(c)]", "[2023 – Q7(c)]"], "keyPoints": ["Direct Form-I uses separate input and output delay lines.", "Direct Form-II uses a single shared delay line (intermediate signal w[n]), reducing required delay elements (e.g., 4 delays → 2 delays = 50% memory reduction)."], "blocks": [{"type": "diagram", "title": "Direct Form-II Shared Delay Structure (p. 187–188)", "svg": "<svg viewBox='0 0 600 175' class='dsp-svg' role='img' aria-label='Direct Form II Block Diagram'><defs><marker id='arr4' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,1 L7,4 L0,7 Z' fill='#0f172a'/></marker></defs><text x='22' y='45' font-size='12' font-weight='700' fill='#0f172a'>x[n]</text><line x1='50' y1='40' x2='95' y2='40' stroke='#0f172a' stroke-width='1.8' marker-end='url(#arr4)'/><circle cx='115' cy='40' r='16' fill='#f0fdfa' stroke='#0d9488' stroke-width='1.8'/><text x='115' y='45' text-anchor='middle' font-size='14' font-weight='700' fill='#0f172a'>+</text><line x1='131' y1='40' x2='440' y2='40' stroke='#0f172a' stroke-width='1.8' marker-end='url(#arr4)'/><text x='205' y='28' font-size='11' fill='#0284c7' font-weight='700'>w[n]</text><circle cx='460' cy='40' r='16' fill='#eff6ff' stroke='#0284c7' stroke-width='1.8'/><text x='460' y='45' text-anchor='middle' font-size='14' font-weight='700' fill='#0f172a'>+</text><line x1='476' y1='40' x2='545' y2='40' stroke='#0f172a' stroke-width='1.8' marker-end='url(#arr4)'/><text x='565' y='45' font-size='12' font-weight='700' fill='#0f172a'>y[n]</text><line x1='290' y1='40' x2='290' y2='70' stroke='#0f172a' stroke-width='1.8'/><rect x='265' y='70' width='50' height='26' rx='4' fill='#fefce8' stroke='#ca8a04' stroke-width='1.5'/><text x='290' y='87' text-anchor='middle' font-size='11' font-weight='700'>z⁻¹</text><line x1='290' y1='96' x2='290' y2='122' stroke='#0f172a' stroke-width='1.8'/><rect x='265' y='122' width='50' height='26' rx='4' fill='#fefce8' stroke='#ca8a04' stroke-width='1.5'/><text x='290' y='139' text-anchor='middle' font-size='11' font-weight='700'>z⁻¹</text><line x1='290' y1='109' x2='115' y2='109' stroke='#dc2626' stroke-width='1.5'/><line x1='115' y1='109' x2='115' y2='58' stroke='#dc2626' stroke-width='1.5' marker-end='url(#arr4)'/><text x='200' y='104' font-size='10.5' fill='#dc2626' font-weight='700'>−a₁</text><line x1='290' y1='158' x2='115' y2='158' stroke='#dc2626' stroke-width='1.5'/><line x1='290' y1='148' x2='290' y2='158' stroke='#dc2626' stroke-width='1.5'/><line x1='115' y1='158' x2='115' y2='109' stroke='#dc2626' stroke-width='1.5'/><text x='200' y='153' font-size='10.5' fill='#dc2626' font-weight='700'>−a₂</text><line x1='290' y1='109' x2='460' y2='109' stroke='#0d9488' stroke-width='1.5'/><line x1='460' y1='109' x2='460' y2='58' stroke='#0d9488' stroke-width='1.5' marker-end='url(#arr4)'/><text x='380' y='104' font-size='10.5' fill='#0d9488' font-weight='700'>b₁</text><line x1='290' y1='158' x2='460' y2='158' stroke='#0d9488' stroke-width='1.5'/><line x1='460' y1='158' x2='460' y2='109' stroke='#0d9488' stroke-width='1.5'/><text x='380' y='153' font-size='10.5' fill='#0d9488' font-weight='700'>b₂</text></svg>"}, {"type": "compare", "title": "Direct Form-I vs. Direct Form-II (pp. 187–188)", "headers": ["Feature", "Direct Form-I", "Direct Form-II"], "rows": [["Structure", "Separate input & output delay lines", "Shared delay line via w[n]"], ["Delay Elements (2nd order)", "3 delays ([2021 Q7c]) / 4 delays ([2023 Q7c])", "2 delays (50% reduction in [2023 Q7c])"], ["Memory Requirement", "Higher", "Lower"]]}, {"type": "note", "title": "Coefficient Note in PDF (p. 185)", "text": "In <strong>[2016 – Q8(a)]</strong>, the PDF uses coefficients 25 and 50 exactly as printed, while noting they may have been intended as 2cos(ω₀) and 1."}], "recall": [{"q": "[2023 – Q7(c)] How many delay elements does Direct Form-II save compared to Direct Form-I for a full 2nd-order IIR filter?", "a": "Direct Form-I needs 4 delay elements (2 input + 2 output), whereas Direct Form-II uses a shared delay line with only 2 delay elements — saving 2 delays (50% memory reduction). (pp. 187–188)"}]}, {"id": "L3", "title": "L3. Designing Digital Filters from Analog Filters", "pages": "pp. 189–190", "asked": 2, "refs": ["[2014 – Q8(b)]", "[2016 – Q8(c)]"], "keyPoints": ["Impulse Invariance: h[n] = T h_a(nT) (preserves impulse response, but aliasing may occur).", "Bilinear Transformation: s = (2/T) (1 − z⁻¹)/(1 + z⁻¹) (avoids aliasing, maps stable analog filter to stable digital filter, introduces frequency warping).", "[2016 – Q8(c)] h_a(t) = 0.5e^{-2t}, fs=1kHz (T=0.001s) ⇒ H(z) = 0.0005 / (1 − 0.998002 z⁻¹)."], "blocks": [{"type": "formula", "title": "Analog-to-Digital Filter Transformations (pp. 189–190)", "math": "Impulse Invariance: h[n] = T h<sub>a</sub>(nT)<br>Bilinear Transform: s = (2/T) · (1 − z<sup>−1</sup>) / (1 + z<sup>−1</sup>)", "note": "<strong>PDF Print Note (p. 189):</strong> The Bilinear formula box on p. 189 prints <code>21−z⁻¹ / T1+z⁻¹</code> without spacing; it denotes <code>(2/T)(1−z⁻¹)/(1+z⁻¹)</code>."}], "recall": [{"q": "[2016 – Q8(c)] Find H(z) for h_a(t) = 0.5e^{-2t} at fs = 1 kHz using Impulse Invariance.", "a": "T = 1/1000 = 0.001 s. h[n] = T h_a(nT) = 0.0005 e^{-0.002n}. Z-transform gives H(z) = 0.0005 / (1 - 0.998002 z⁻¹). (p. 190)"}]}]}, {"id": "M", "code": "Topic M", "title": "Adaptive Filters & Applications", "pages": "pp. 191–202", "questionCount": 12, "summary": "Adaptive filter structure, LMS algorithm & Gradient Descent cost minimization, Noise Cancellation & System Identification, and Time-Frequency Analysis / STFT time-frequency trade-off.", "branches": [{"id": "M1", "title": "M1. Adaptive Filter: Definition, Block Diagram & Structure", "pages": "pp. 191–193", "asked": 4, "refs": ["[2015 – Q8(b)]", "[2019 – Q8(b)]", "[2024 – Q7(c)]", "[2023 – Q8(a)]"], "keyPoints": ["Automatically adjusts filter coefficients using e(n) = d(n) − y(n) to minimize error.", "LMS Adaptive Filter vs. Fixed Filter: coefficients adapt automatically using desired signal d(n) vs. constant predetermined coefficients."], "blocks": [{"type": "diagram", "title": "Block Diagram of an Adaptive Filter (pp. 191–192)", "svg": "<svg viewBox='0 0 600 180' class='dsp-svg' role='img' aria-label='Adaptive Filter Block Diagram'><defs><marker id='arr5' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,1 L7,4 L0,7 Z' fill='#0d9488'/></marker></defs><text x='35' y='50' font-size='12' font-weight='700' fill='#0f172a'>x(n)</text><line x1='65' y1='45' x2='150' y2='45' stroke='#0d9488' stroke-width='1.8' marker-end='url(#arr5)'/><rect x='154' y='22' width='160' height='46' rx='8' fill='#eff6ff' stroke='#2563eb' stroke-width='1.8'/><text x='234' y='43' text-anchor='middle' font-size='11.5' font-weight='700' fill='#1e3a8a'>Adaptive FIR Filter</text><text x='234' y='58' text-anchor='middle' font-size='10' fill='#334155'>y(n) = wᵀ(n)x(n)</text><line x1='314' y1='45' x2='405' y2='45' stroke='#0d9488' stroke-width='1.8' marker-end='url(#arr5)'/><text x='355' y='35' font-size='11' font-weight='700'>y(n)</text><circle cx='425' cy='45' r='16' fill='#fef2f2' stroke='#dc2626' stroke-width='1.8'/><text x='425' y='50' text-anchor='middle' font-size='14' font-weight='700'>Σ</text><text x='425' y='16' text-anchor='middle' font-size='11' font-weight='700' fill='#0f172a'>d(n) (+)</text><line x1='425' y1='20' x2='425' y2='28' stroke='#0d9488' stroke-width='1.8'/><line x1='441' y1='45' x2='550' y2='45' stroke='#0d9488' stroke-width='1.8' marker-end='url(#arr5)'/><text x='495' y='35' font-size='11' font-weight='700' fill='#dc2626'>e(n) = d(n)−y(n)</text><line x1='495' y1='45' x2='495' y2='130' stroke='#dc2626' stroke-width='1.5'/><line x1='495' y1='130' x2='320' y2='130' stroke='#dc2626' stroke-width='1.5' marker-end='url(#arr5)'/><rect x='154' y='107' width='162' height='46' rx='8' fill='#f0fdfa' stroke='#0d9488' stroke-width='1.8'/><text x='235' y='128' text-anchor='middle' font-size='11.5' font-weight='700' fill='#0f766e'>LMS Algorithm</text><text x='235' y='143' text-anchor='middle' font-size='9.5' fill='#334155'>w(n+1) = w(n) + μe(n)x(n)</text><line x1='234' y1='107' x2='234' y2='70' stroke='#0d9488' stroke-width='1.8' stroke-dasharray='4,3' marker-end='url(#arr5)'/></svg>"}], "recall": [{"q": "[2023 – Q8(a)] How does an LMS adaptive filter differ from a fixed filter?", "a": "An LMS adaptive filter automatically updates its coefficients using e(n)=d(n)-y(n) and a desired signal d(n) to adapt to changing conditions; a fixed filter uses constant predetermined coefficients and needs no desired signal during operation. (pp. 192–193)"}]}, {"id": "M2", "title": "M2. LMS Algorithm & Gradient Descent", "pages": "pp. 193–196", "asked": 3, "refs": ["[2016 – Q8(b)]", "[2022 (Even) – Q8(b)]", "[2023 – Q8(c)]"], "keyPoints": ["Cost function: Mean Square Error J = E[e²(n)].", "Gradient Descent update: w_k(n+1) = w_k(n) − μ (∂J / ∂w_k).", "LMS uses instantaneous squared error e²(n): w_k(n+1) = w_k(n) + μ e(n) x(n−k).", "Learning rate μ: small μ = slower but stable; large μ = faster but may overshoot/become unstable."], "blocks": [{"type": "formula", "title": "Gradient Descent & LMS Update Equations (pp. 194–196)", "math": "J = E[e²(n)]<br>Gradient Descent: w<sub>k</sub>(n+1) = w<sub>k</sub>(n) − μ (∂J / ∂w<sub>k</sub>)<br>LMS Update: w<sub>k</sub>(n+1) = w<sub>k</sub>(n) + μ e(n) x(n − k)"}], "recall": [{"q": "[2023 – Q8(c)] What is the principle of gradient descent, and what is the role of learning rate μ?", "a": "Gradient descent minimizes cost J=E[e²(n)] by updating parameters opposite to the gradient (-μ ∂J/∂wk). Small μ gives slower, more stable convergence; large μ is faster but can overshoot or become unstable. (pp. 195–196)"}]}, {"id": "M3", "title": "M3. Applications: Noise Cancellation & System Identification", "pages": "pp. 196–200", "asked": 3, "refs": ["[2022 (Even) – Q8(a)]", "[2023 – Q8(b)]", "[2024 – Q8(a)]"], "keyPoints": ["Noise Cancellation: primary input d(n) = s(n) + v(n); reference input x(n) correlated with noise v(n); filter estimates y(n) ≈ v(n), so e(n) = d(n) − y(n) ≈ s(n).", "System Identification: same x(n) fed to Unknown System (producing d(n)) and Adaptive Filter (producing y(n)); LMS minimizes e(n) = d(n) − y(n)."], "blocks": [{"type": "example", "title": "Noise Cancellation vs. System Identification (pp. 196–200)", "text": "• <strong>Adaptive Noise Canceller [2024 – Q8(a)]:</strong> Primary input d(n)=s(n)+v(n), reference x(n) correlated with v(n). Filter outputs y(n)≈v(n), subtractor yields cleaned signal <code>e(n) = d(n)−y(n) ≈ s(n)</code>.<br>• <strong>System Identification [2023 – Q8(b)]:</strong> Input x(n) drives both unknown system (output d(n)) and adaptive filter (output y(n)). LMS minimizes e(n)=d(n)−y(n) until the filter approximates the unknown system."}], "recall": [{"q": "[2024 – Q8(a)] In an adaptive noise canceller with d(n)=s(n)+v(n) and reference x(n), what is the cleaned output and LMS cost function?", "a": "The cleaned signal estimate is e(n) = d(n) - y(n) ≈ s(n). The LMS cost function is MSE: J = E[e²(n)] = E[(d(n) - y(n))²]. (pp. 199–200)"}]}, {"id": "M4", "title": "M4. Time-Frequency Analysis & STFT", "pages": "pp. 200–202", "asked": 2, "refs": ["[2022 (Even) – Q8(c)]", "[2024 – Q8(b)]"], "keyPoints": ["STFT: X(m, ω) = ∑_{n=-∞}^{∞} x[n] w[n−m] e^{-jωn}.", "Used instead of standard FT for non-stationary signals (e.g., speech) whose frequency content changes over time.", "Time-frequency trade-off: short window = high time resolution, low freq resolution; long window = low time resolution, high freq resolution (Δf = fs/N)."], "blocks": [{"type": "compare", "title": "Standard FT vs. STFT & Window Length Trade-Off (pp. 201–202)", "headers": ["Window / Transform", "Time Resolution", "Frequency Resolution", "Best For"], "rows": [["Standard Fourier Transform", "None (entire signal)", "High", "Stationary signals"], ["STFT — Short Window", "High (detects rapid changes)", "Low", "Transient / fast-changing events"], ["STFT — Long Window", "Low", "High (Δf = fs/N)", "Closely spaced frequencies"]]}], "recall": [{"q": "[2024 – Q8(b)] Why is STFT used instead of standard FT, and how does window length affect resolution?", "a": "STFT shows how frequency content changes over time for non-stationary signals (like speech). Short windows give high time resolution but poor frequency resolution; long windows give high frequency resolution (smaller Δf=fs/N) but poor time resolution. (pp. 201–202)"}]}]}], "mcqs": [{"q": "Which block in a DSP system removes high-frequency components before sampling to prevent aliasing?", "opts": ["Reconstruction Filter", "Anti-aliasing Filter", "DAC", "Digital Signal Processor"], "ans": 1, "exp": "An anti-aliasing low-pass filter removes high-frequency components before the ADC sampler to prevent aliasing.", "ref": "Topic A3 (p. 7)"}, {"q": "What does SNR = 0 dB mean for a signal and noise?", "opts": ["Signal power is zero", "Noise power is zero", "Signal power equals noise power (Ps = Pn)", "Signal power is 10 times noise power"], "ans": 2, "exp": "SNR(dB) = 10 log10(Ps/Pn) = 0 implies Ps/Pn = 1, so Ps = Pn.", "ref": "Topic B1 (p. 11)"}, {"q": "How is a discrete-time signal different from a digital signal?", "opts": ["Discrete-time has continuous time", "Discrete-time may have continuous amplitude, whereas digital is quantized in amplitude", "Digital has continuous amplitude", "There is no difference"], "ans": 1, "exp": "A discrete-time signal is discrete in time (amplitude may be continuous), while a digital signal is discrete in both time and quantized amplitude.", "ref": "Topic B1 (pp. 8–9)"}, {"q": "For x[n] = {2, 1, 3} at n = 0, 1, 2, what is its unit impulse representation?", "opts": ["2δ[n] + δ[n+1] + 3δ[n+2]", "2δ[n] + δ[n−1] + 3δ[n−2]", "δ[n] + 2δ[n−1] + 3δ[n−2]", "2u[n] + u[n−1] + 3u[n−2]"], "ans": 1, "exp": "Using x[n] = ∑ x[k]δ[n−k] gives 2δ[n] + δ[n−1] + 3δ[n−2].", "ref": "Topic B2 (p. 14)"}, {"q": "The unit step sequence x(n) = u(n) has E = ∞ and P = 1/2. It is classified as:", "opts": ["An energy signal", "A power signal", "Both energy and power signal", "Neither energy nor power signal"], "ans": 1, "exp": "Since 0 < P = 1/2 < ∞ and E = ∞, u(n) is a power signal.", "ref": "Topic B4 (pp. 15–16)"}, {"q": "For x(n) = 2ⁿu(n), 0 ≤ n ≤ 6, what is y(n) = x(2n)?", "opts": ["{1, 2, 4, 8}", "{1, 4, 16, 64}", "{2, 8, 32}", "{64, 16, 4, 1}"], "ans": 1, "exp": "Time compression by 2 keeps indices 2n ∈ {0,2,4,6}, giving {1, 4, 16, 64} for 0 ≤ n ≤ 3.", "ref": "Topic B5 (pp. 18–19)"}, {"q": "An 8-bit ADC can represent how many distinct quantization levels?", "opts": ["64", "128", "256", "512"], "ans": 2, "exp": "For an n-bit ADC, L = 2ⁿ = 2⁸ = 256 levels.", "ref": "Topic C1 (p. 22)"}, {"q": "According to the Sampling Theorem, if f_max = 4 kHz, what is the minimum sampling rate (Nyquist rate)?", "opts": ["2 kHz", "4 kHz", "8 kHz", "16 kHz"], "ans": 2, "exp": "Nyquist rate = 2 f_max = 2 × 4 kHz = 8 kHz (8,000 samples/sec).", "ref": "Topic C2 (p. 23)"}, {"q": "What are the 4 basic steps of computing the discrete convolution sum?", "opts": ["Sample → Quantize → Encode → Sum", "Flip → Shift → Multiply → Sum", "Shift → Multiply → Flip → Integrate", "Multiply → Add → Reverse → Normalize"], "ans": 1, "exp": "Convolution sum follows Flip (Fold) → Shift → Multiply → Sum.", "ref": "Topic E1 (pp. 28–29)"}, {"q": "If x1(n) has length 3 and x2(n) has length 5, what is the length of their linear convolution y(n)?", "opts": ["5", "7", "8", "15"], "ans": 1, "exp": "Output length L_y = L_x + L_h − 1 = 3 + 5 − 1 = 7 samples.", "ref": "Topic E2 (p. 31)"}, {"q": "For h[n] = δ[n] − δ[n−1] and x[n] = {1, 2, 3, 4}, what is y[n] = x[n] * h[n]?", "opts": ["{1, 1, 1, 1, −4}", "{1, 3, 5, 7, 4}", "{1, 1, 1, 1}", "{0, 1, 1, 1}"], "ans": 0, "exp": "y[n] = x[n] − x[n−1] computes the first difference: {1, 1, 1, 1, −4}.", "ref": "Topic E3 (pp. 33–34)"}, {"q": "In ATC radar distance measurement, why is d = cΔt / 2 divided by 2?", "opts": ["Because radar uses half the speed of light", "Because the signal travels round-trip to the aircraft and back", "Because of Nyquist sampling", "To normalize the correlation"], "ans": 1, "exp": "The electromagnetic wave covers twice the distance (station → aircraft → station).", "ref": "Topic F1 (p. 40)"}, {"q": "Where does the autocorrelation R_xx[m] of a finite-energy signal always achieve its maximum?", "opts": ["At m = 1", "At m = −1", "At zero lag (m = 0)", "At m = N"], "ans": 2, "exp": "At zero lag m = 0, R_xx[0] = ∑|x[n]|² equals the signal's total energy, which is its maximum.", "ref": "Topic F3 (pp. 44–46)"}, {"q": "What condition must hold for the Z-transform X(z) to reduce to the DTFT X(e^{jω})?", "opts": ["z = 1 must be a pole", "The unit circle |z| = 1 must lie within the ROC", "The signal must be anti-causal", "The ROC must be empty"], "ans": 1, "exp": "The DTFT is X(z) evaluated at z = e^{jω}, which requires |z| = 1 to lie inside the ROC.", "ref": "Topic G1 (pp. 49–50)"}, {"q": "For a right-sided (causal) signal x(n) = aⁿu(n), what is the ROC of its Z-transform?", "opts": ["|z| < |a|", "|z| > |a|", "0 < |z| < |a|", "Entire z-plane"], "ans": 1, "exp": "A right-sided signal's ROC lies outside the outermost pole: |z| > |a|.", "ref": "Topic G2 (pp. 52–57)"}, {"q": "What is the Z-transform and ROC of x(n) = (1/3)ⁿ u(−n)?", "opts": ["1/(1−3z), |z| < 1/3", "1/(1−(1/3)z⁻¹), |z| > 1/3", "z/(z−3), |z| > 3", "1/(1+3z), |z| < 3"], "ans": 0, "exp": "Left-sided geometric series ∑_{n=-∞}^{0} (1/3)ⁿz⁻ⁿ = ∑_{k=0}^{∞} (3z)^k = 1/(1−3z) for |z| < 1/3.", "ref": "Topic G3 (pp. 64–65)"}, {"q": "What is the Fourier Transform of the continuous-time unit impulse δ(t)?", "opts": ["0", "1", "2π", "1/(jω)"], "ans": 1, "exp": "By the sifting property, ∫δ(t)e^{-jωt}dt = e^0 = 1 (flat magnitude 1, phase 0).", "ref": "Topic H3 (pp. 80–81)"}, {"q": "For a 3-point moving average system y(n) = 1/3[x(n+1)+x(n)+x(n-1)], at what frequencies in [−π, π] is |H(ω)| zero?", "opts": ["ω = ±π/2", "ω = ±2π/3", "ω = 0", "ω = ±π/3"], "ans": 1, "exp": "H(ω) = (1+2cosω)/3 = 0 when cosω = −1/2, i.e., ω = ±2π/3.", "ref": "Topic H4 (pp. 85–86)"}, {"q": "For an N-point DFT with sampling frequency f_s = 1000 Hz and N = 10, what is the k-th analysis frequency f_k?", "opts": ["10k Hz", "100k Hz", "500k Hz", "1000k Hz"], "ans": 1, "exp": "f_k = k f_s / N = k(1000)/10 = 100k Hz.", "ref": "Topic I1 (pp. 90–91)"}, {"q": "For a real-valued sequence x(n), what does the DFT conjugate symmetry property state?", "opts": ["X(N−k) = −X(k)", "X(N−k) = X*(k)", "X(k+N) = −X(k)", "X(N−k) = jX(k)"], "ans": 1, "exp": "For real x(n), X(N−k) = X*(k), so magnitude is even symmetric and imaginary part is odd symmetric.", "ref": "Topic I2 (pp. 94, 96)"}, {"q": "What is the 4-point DFT of x(n) = {1, 1, 1, 1}?", "opts": ["{1, 1, 1, 1}", "{4, 0, 0, 0}", "{0, 4, 0, 0}", "{4, 4, 4, 4}"], "ans": 1, "exp": "All energy of a constant sequence is concentrated at the DC bin k=0: X[0]=4, X[1]=X[2]=X[3]=0.", "ref": "Topic I3 (pp. 107, 120)"}, {"q": "Which window has a first side-lobe level of approximately −43 dB (compared to −13 dB for Rectangular)?", "opts": ["Rectangular Window", "Hamming Window", "Dirichlet Window", "Unit Step Window"], "ans": 1, "exp": "Hamming window's first side lobe is about −43 dB below the main-lobe peak, greatly reducing spectral leakage.", "ref": "Topic I5 (pp. 125–127)"}, {"q": "How does zero-padding a signal before computing its DFT affect frequency resolution?", "opts": ["Improves true ability to separate closely spaced tones", "Reduces bin spacing Δf = fs/N for a smoother spectrum, without improving true resolution", "Increases bin spacing Δf", "Removes all spectral leakage"], "ans": 1, "exp": "Zero-padding reduces Δf = fs/N and helps estimate peak locations, but adds no new signal information.", "ref": "Topic I6 (pp. 131–132)"}, {"q": "For N = 512, approximately how many computations does Radix-2 FFT require compared to direct DFT?", "opts": ["4,608 vs 262,144 (≈56.89× faster)", "262,144 vs 4,608", "512 vs 512²", "1,024 vs 262,144"], "ans": 0, "exp": "DFT ≈ N² = 262,144; FFT ≈ N log2 N = 512 × 9 = 4,608; Speed factor ≈ 56.89.", "ref": "Topic J1 (pp. 134–135)"}, {"q": "What are the values of W₄⁰ and W₄¹ for a 4-point DFT?", "opts": ["1 and j", "1 and −j", "−1 and j", "0 and −1"], "ans": 1, "exp": "W₄⁰ = e^0 = 1, and W₄¹ = e^{-jπ/2} = −j.", "ref": "Topic J2 (pp. 139–140)"}, {"q": "In a standard Radix-2 DIT-FFT, how are the inputs and outputs ordered?", "opts": ["Input natural, output natural", "Input bit-reversed, output natural", "Input natural, output bit-reversed", "Both bit-reversed"], "ans": 1, "exp": "In DIT-FFT, the input is arranged in bit-reversed order and the output appears in natural order (reverse is true for DIF-FFT).", "ref": "Topic J3 (pp. 144–145)"}, {"q": "Which statement correctly distinguishes FIR and IIR filters?", "opts": ["FIR filters always use feedback", "FIR transfer function has only a numerator polynomial and is always BIBO stable for finite coefficients", "IIR filters have finite impulse response", "FIR filters suffer from limit-cycle oscillations"], "ans": 1, "exp": "FIR filters have no feedback, a numerator-only polynomial H(z), and are always BIBO stable for finite coefficients.", "ref": "Topic K1–K2 (pp. 165, 169)"}, {"q": "What type of filter is y[n] = x[n] + x[n−3], as flagged in the PDF?", "opts": ["Standard Butterworth low-pass filter", "FIR comb filter (not a conventional low-pass filter)", "High-pass IIR filter", "All-pass filter"], "ans": 1, "exp": "|H(e^{jω})| = 2|cos(3ω/2)| has zeros at π/3 and π and rises again, so it is an FIR comb filter.", "ref": "Topic K3 (pp. 178–179)"}, {"q": "Why does Direct Form-II require fewer delay elements than Direct Form-I for a 2nd-order IIR filter?", "opts": ["It removes the feedback path", "It uses a single shared delay line for intermediate signal w[n]", "It converts IIR to FIR", "It doubles the sampling rate"], "ans": 1, "exp": "Direct Form-II shares the delay line between feedback and feedforward paths (e.g., 2 delays instead of 4 = 50% reduction).", "ref": "Topic L2 (pp. 186–188)"}, {"q": "In an LMS adaptive filter, what is the cost function minimized by the algorithm?", "opts": ["Mean Square Error J = E[e²(n)]", "Total Signal Energy", "Zero-lag Autocorrelation", "Sampling Frequency"], "ans": 0, "exp": "LMS minimizes the Mean Square Error (MSE) J = E[e²(n)] using instantaneous squared error e²(n).", "ref": "Topic M2–M3 (pp. 195, 200)"}, {"q": "In STFT, how does a short window affect time and frequency resolution?", "opts": ["High time resolution, low frequency resolution", "Low time resolution, high frequency resolution", "High resolution in both time and frequency", "Low resolution in both"], "ans": 0, "exp": "Short windows localize rapid changes in time (high time resolution) but widen Δf = fs/N (low frequency resolution).", "ref": "Topic M4 (p. 202)"}]};
+
+const STORAGE_KEY = "dsp_revision_hub_v1";
+let state = {
+  mode: "mindmap",
+  activeTopicId: "A",
+  expandedBranches: {},
+  statusFilter: "all",
+  statuses: {},       // branchId -> "known" | "revision" | "unknown"
+  recallFilter: "all",
+  quiz: {
+    topicFilter: "all",
+    randomize: true,
+    questions: [],
+    index: 0,
+    score: 0,
+    answered: false,
+    selectedOpt: null,
+    finished: false
+  },
+  bestQuiz: null,
+  focusBranchId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.statuses) state.statuses = parsed.statuses;
+      if (parsed.bestQuiz) state.bestQuiz = parsed.bestQuiz;
+      if (parsed.activeTopicId) state.activeTopicId = parsed.activeTopicId;
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      statuses: state.statuses,
+      bestQuiz: state.bestQuiz,
+      activeTopicId: state.activeTopicId
+    }));
+  } catch (e) {}
+}
+
+function allBranches() {
+  const list = [];
+  APP_DATA.topics.forEach(t => t.branches.forEach(b => list.push({ topic: t, branch: b })));
+  return list;
+}
+
+function findBranch(branchId) {
+  for (const t of APP_DATA.topics) {
+    for (const b of t.branches) {
+      if (b.id === branchId) return { topic: t, branch: b };
+    }
+  }
+  return null;
+}
+
+function getStatusLabel(st) {
+  if (st === "known") return { text: "Known", cls: "pill-known" };
+  if (st === "revision") return { text: "Need Revision", cls: "pill-revision" };
+  if (st === "unknown") return { text: "Not Understood", cls: "pill-unknown" };
+  return { text: "Unreviewed", cls: "pill-none" };
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  nav.innerHTML = APP_DATA.topics.map(t => {
+    const total = t.branches.length;
+    const known = t.branches.filter(b => state.statuses[b.id] === "known").length;
+    const pct = total ? Math.round((known / total) * 100) : 0;
+    const isActive = state.activeTopicId === t.id && state.mode === "mindmap";
+    return `
+      <button class="topic-nav-btn ${isActive ? "active" : ""}" data-topic="${t.id}">
+        <div class="topic-nav-top">
+          <span class="topic-code">${t.code}</span>
+          <span class="topic-qcount">${t.questionCount} Qs • ${known}/${total}</span>
+        </div>
+        <div class="topic-nav-title">${t.title}</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+      </button>
+    `;
+  }).join("");
+
+  nav.querySelectorAll(".topic-nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeTopicId = btn.dataset.topic;
+      state.mode = "mindmap";
+      saveState();
+      closeMobileSidebar();
+      syncModeTabs();
+      renderAll();
+    });
+  });
+}
+
+function renderBlock(blk) {
+  if (blk.type === "def") {
+    return `<div class="v-block v-def"><div class="v-block-title">Definition — ${blk.title}</div><div>${blk.text}</div></div>`;
+  }
+  if (blk.type === "formula") {
+    return `<div class="v-block v-formula"><div class="v-block-title">Formula — ${blk.title}</div><div class="math-box">${blk.math}</div>${blk.note ? `<div class="formula-note">${blk.note}</div>` : ""}</div>`;
+  }
+  if (blk.type === "example") {
+    return `<div class="v-block v-example"><div class="v-block-title">Example / Solved — ${blk.title}</div><div>${blk.text}</div></div>`;
+  }
+  if (blk.type === "note") {
+    return `<div class="v-block v-note"><div class="v-block-title">Important Note / PDF Flag — ${blk.title}</div><div>${blk.text}</div></div>`;
+  }
+  if (blk.type === "process") {
+    return `<div class="v-block v-process"><div class="v-block-title">Process / Steps — ${blk.title}</div><div class="process-steps">${blk.steps.map(s => `<div class="process-step">${s}</div>`).join("")}</div></div>`;
+  }
+  if (blk.type === "diagram") {
+    return `<div class="v-block v-diagram"><div class="v-block-title">Diagram — ${blk.title}</div>${blk.svg}</div>`;
+  }
+  if (blk.type === "compare") {
+    return `
+      <div class="v-block v-compare">
+        <div class="v-block-title">Comparison — ${blk.title}</div>
+        <div class="table-wrap">
+          <table class="cmp-table">
+            <thead><tr>${blk.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+            <tbody>${blk.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+  return "";
+}
+
+function renderAssessBar(branchId) {
+  const cur = state.statuses[branchId] || "";
+  return `
+    <div class="assess-bar">
+      <span class="assess-label">Self-Assessment:</span>
+      <button class="assess-btn ${cur === "known" ? "active-known" : ""}" data-assess="known" data-id="${branchId}">✓ Known</button>
+      <button class="assess-btn ${cur === "revision" ? "active-revision" : ""}" data-assess="revision" data-id="${branchId}">↻ Need Revision</button>
+      <button class="assess-btn ${cur === "unknown" ? "active-unknown" : ""}" data-assess="unknown" data-id="${branchId}">? Not Understood</button>
+    </div>
+  `;
+}
+
+function renderMindMap() {
+  const topic = APP_DATA.topics.find(t => t.id === state.activeTopicId) || APP_DATA.topics[0];
+  const filtered = topic.branches.filter(b => {
+    if (state.statusFilter === "all") return true;
+    const st = state.statuses[b.id] || "unreviewed";
+    return st === state.statusFilter;
+  });
+
+  const main = document.getElementById("mainContent");
+  main.innerHTML = `
+    <section class="central-panel">
+      <div class="central-top">
+        <div class="central-badges">
+          <span class="badge-pill">${topic.code}</span>
+          <span class="badge-pill">${topic.pages}</span>
+          <span class="badge-pill">${topic.questionCount} Exam Questions</span>
+          <span class="badge-pill">${topic.branches.length} Branches</span>
+        </div>
+      </div>
+      <h2>${topic.title}</h2>
+      <p>${topic.summary}</p>
+    </section>
+
+    <div class="branch-toolbar">
+      <div class="filter-group">
+        <button class="filter-chip ${state.statusFilter === "all" ? "active" : ""}" data-filter="all">All (${topic.branches.length})</button>
+        <button class="filter-chip ${state.statusFilter === "known" ? "active" : ""}" data-filter="known">Known</button>
+        <button class="filter-chip ${state.statusFilter === "revision" ? "active" : ""}" data-filter="revision">Need Revision</button>
+        <button class="filter-chip ${state.statusFilter === "unknown" ? "active" : ""}" data-filter="unknown">Not Understood</button>
+      </div>
+      <div class="filter-group">
+        <button id="expandAllBtn" class="icon-btn">Expand All</button>
+        <button id="collapseAllBtn" class="icon-btn">Collapse All</button>
+      </div>
+    </div>
+
+    <div class="branch-grid">
+      ${filtered.length === 0 ? `<div class="recall-card">No branches match the selected filter in ${topic.code}.</div>` : filtered.map(b => {
+        const isExp = !!state.expandedBranches[b.id];
+        const st = state.statuses[b.id] || "";
+        const stInfo = getStatusLabel(st);
+        const stClass = st ? `status-${st}` : "";
+        return `
+          <article class="branch-card ${stClass} ${isExp ? "expanded" : ""}" id="card-${b.id}">
+            <div class="branch-head" data-toggle="${b.id}">
+              <div class="branch-head-row">
+                <h3 class="branch-title">${b.title}</h3>
+                <div class="branch-actions">
+                  <button class="mini-btn focus-btn" data-focus="${b.id}" title="Open Full Focus View">⤢ Focus</button>
+                  <button class="mini-btn" data-toggle-btn="${b.id}">${isExp ? "▲" : "▼"}</button>
+                </div>
+              </div>
+              <div class="branch-meta">
+                <span class="meta-tag">${b.pages}</span>
+                <span class="meta-tag">Asked ${b.asked}×</span>
+                <span class="status-pill ${stInfo.cls}">${stInfo.text}</span>
+              </div>
+              <ul class="kp-preview">
+                ${b.keyPoints.map(kp => `<li>${kp}</li>`).join("")}
+              </ul>
+            </div>
+            <div class="branch-body">
+              <div class="branch-meta" style="margin-bottom:10px;">
+                <span><strong>Refs:</strong> ${b.refs.join(", ")}</span>
+              </div>
+              ${b.blocks.map(renderBlock).join("")}
+              ${b.recall ? b.recall.map((r, i) => `
+                <div class="v-block" style="background:#f8fafc;border:1px solid var(--border);margin-top:10px;">
+                  <div class="v-block-title" style="color:var(--navy);">Revision Check</div>
+                  <div style="font-weight:700;margin-bottom:8px;">${r.q}</div>
+                  <button class="mini-btn" data-inline-reveal="${b.id}-${i}">Reveal Answer</button>
+                  <div class="recall-ans" id="ans-${b.id}-${i}">${r.a}</div>
+                </div>
+              `).join("") : ""}
+              ${renderAssessBar(b.id)}
+            </div>
+          </article>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  main.querySelectorAll("[data-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.statusFilter = btn.dataset.filter;
+      renderMindMap();
+    });
+  });
+
+  document.getElementById("expandAllBtn").addEventListener("click", () => {
+    topic.branches.forEach(b => state.expandedBranches[b.id] = true);
+    renderMindMap();
+  });
+
+  document.getElementById("collapseAllBtn").addEventListener("click", () => {
+    topic.branches.forEach(b => state.expandedBranches[b.id] = false);
+    renderMindMap();
+  });
+
+  main.querySelectorAll("[data-focus]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openFocusMode(btn.dataset.focus);
+    });
+  });
+
+  main.querySelectorAll("[data-toggle]").forEach(head => {
+    head.addEventListener("click", (e) => {
+      if (e.target.closest("[data-focus]")) return;
+      const id = head.dataset.toggle;
+      state.expandedBranches[id] = !state.expandedBranches[id];
+      renderMindMap();
+    });
+  });
+
+  main.querySelectorAll("[data-inline-reveal]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const box = document.getElementById("ans-" + btn.dataset.inlineReveal);
+      if (box) {
+        box.classList.toggle("shown");
+        btn.textContent = box.classList.contains("shown") ? "Hide Answer" : "Reveal Answer";
+      }
+    });
+  });
+
+  bindAssessButtons(main);
+}
+
+function bindAssessButtons(container) {
+  container.querySelectorAll("[data-assess]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      const val = btn.dataset.assess;
+      if (state.statuses[id] === val) delete state.statuses[id];
+      else state.statuses[id] = val;
+      saveState();
+      renderSidebar();
+      if (state.focusBranchId === id) renderFocusContent();
+      if (state.mode === "mindmap") renderMindMap();
+      else if (state.mode === "recall") renderRecall();
+      else if (state.mode === "progress") renderProgress();
+    });
+  });
+}
+
+function openFocusMode(branchId) {
+  state.focusBranchId = branchId;
+  renderFocusContent();
+  document.getElementById("focusOverlay").classList.add("open");
+}
+
+function closeFocusMode() {
+  state.focusBranchId = null;
+  document.getElementById("focusOverlay").classList.remove("open");
+}
+
+function renderFocusContent() {
+  const flat = allBranches();
+  const idx = flat.findIndex(item => item.branch.id === state.focusBranchId);
+  if (idx === -1) return;
+  const { topic, branch } = flat[idx];
+
+  document.getElementById("focusTitle").textContent = branch.title;
+  document.getElementById("focusMeta").textContent = `${topic.code}: ${topic.title} • ${branch.pages} • Asked ${branch.asked}× • Card ${idx + 1} of ${flat.length}`;
+
+  const body = document.getElementById("focusBody");
+  body.innerHTML = `
+    <div style="margin-bottom:14px;">
+      <strong>Exam References:</strong> ${branch.refs.join(", ")}
+    </div>
+    <div class="v-block" style="background:var(--surface-alt);border:1px solid var(--border);">
+      <div class="v-block-title" style="color:var(--navy);">Key Takeaways</div>
+      <ul style="margin:0;padding-left:20px;">${branch.keyPoints.map(k => `<li>${k}</li>`).join("")}</ul>
+    </div>
+    ${branch.blocks.map(renderBlock).join("")}
+    ${branch.recall ? branch.recall.map((r, i) => `
+      <div class="v-block" style="background:#f8fafc;border:1px solid var(--border);">
+        <div class="v-block-title" style="color:var(--navy);">Active Recall Check</div>
+        <div style="font-weight:700;margin-bottom:8px;">${r.q}</div>
+        <button class="mini-btn" data-focus-reveal="${i}">Reveal Answer</button>
+        <div class="recall-ans" id="focus-ans-${i}">${r.a}</div>
+      </div>
+    `).join("") : ""}
+  `;
+  body.scrollTop = 0;
+
+  body.querySelectorAll("[data-focus-reveal]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ans = document.getElementById("focus-ans-" + btn.dataset.focusReveal);
+      ans.classList.toggle("shown");
+      btn.textContent = ans.classList.contains("shown") ? "Hide Answer" : "Reveal Answer";
+    });
+  });
+
+  const footer = document.getElementById("focusFooter");
+  footer.innerHTML = renderAssessBar(branch.id) + `<span style="font-size:0.8rem;color:var(--muted);">Keyboard: ← / → to navigate, Esc to close</span>`;
+  bindAssessButtons(footer);
+
+  document.getElementById("focusPrevBtn").disabled = idx === 0;
+  document.getElementById("focusNextBtn").disabled = idx === flat.length - 1;
+}
+
+function stepFocus(delta) {
+  const flat = allBranches();
+  const idx = flat.findIndex(item => item.branch.id === state.focusBranchId);
+  if (idx === -1) return;
+  const next = idx + delta;
+  if (next >= 0 && next < flat.length) {
+    state.focusBranchId = flat[next].branch.id;
+    renderFocusContent();
+  }
+}
+
+function renderRecall() {
+  const main = document.getElementById("mainContent");
+  const flat = allBranches().filter(item => state.recallFilter === "all" || item.topic.id === state.recallFilter);
+
+  main.innerHTML = `
+    <div class="view-panel">
+      <div class="central-panel" style="padding:16px 20px;">
+        <h2 style="margin-top:0;">Active Recall Mode</h2>
+        <p>Test your memory before revealing answers. Rate each subtopic to track what needs revision.</p>
+      </div>
+      <div class="branch-toolbar">
+        <div class="filter-group">
+          <label for="recallTopicSel" style="font-weight:700;font-size:0.86rem;">Filter Topic:</label>
+          <select id="recallTopicSel" class="icon-btn" style="font-weight:500;">
+            <option value="all">All Topics (A–M)</option>
+            ${APP_DATA.topics.map(t => `<option value="${t.id}" ${state.recallFilter === t.id ? "selected" : ""}>${t.code}: ${t.title}</option>`).join("")}
+          </select>
+        </div>
+        <button id="revealAllRecall" class="icon-btn">Reveal All</button>
+      </div>
+      ${flat.map(({ topic, branch }) => {
+        const items = branch.recall || [];
+        return items.map((r, i) => `
+          <div class="recall-card">
+            <div class="branch-meta" style="margin-bottom:6px;">
+              <span class="meta-tag">${topic.code} • ${branch.id}</span>
+              <span class="meta-tag">${branch.pages}</span>
+            </div>
+            <div class="recall-q">${r.q}</div>
+            <button class="icon-btn primary" data-rec-btn="${branch.id}-${i}">Reveal Answer</button>
+            <div class="recall-ans" id="rec-ans-${branch.id}-${i}">${r.a}</div>
+            ${renderAssessBar(branch.id)}
+          </div>
+        `).join("");
+      }).join("")}
+    </div>
+  `;
+
+  document.getElementById("recallTopicSel").addEventListener("change", (e) => {
+    state.recallFilter = e.target.value;
+    renderRecall();
+  });
+
+  document.getElementById("revealAllRecall").addEventListener("click", () => {
+    main.querySelectorAll(".recall-ans").forEach(a => a.classList.add("shown"));
+  });
+
+  main.querySelectorAll("[data-rec-btn]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const box = document.getElementById("rec-ans-" + btn.dataset.recBtn);
+      box.classList.toggle("shown");
+      btn.textContent = box.classList.contains("shown") ? "Hide Answer" : "Reveal Answer";
+    });
+  });
+
+  bindAssessButtons(main);
+}
+
+function startQuiz() {
+  let pool = [...APP_DATA.mcqs];
+  if (state.quiz.topicFilter !== "all") {
+    pool = pool.filter(m => m.ref.startsWith("Topic " + state.quiz.topicFilter));
+  }
+  if (state.quiz.randomize) {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  }
+  state.quiz.questions = pool;
+  state.quiz.index = 0;
+  state.quiz.score = 0;
+  state.quiz.answered = false;
+  state.quiz.selectedOpt = null;
+  state.quiz.finished = false;
+}
+
+function renderQuiz() {
+  if (state.quiz.questions.length === 0 && !state.quiz.finished) startQuiz();
+  const main = document.getElementById("mainContent");
+  const qz = state.quiz;
+
+  if (qz.finished) {
+    const pct = qz.questions.length ? Math.round((qz.score / qz.questions.length) * 100) : 0;
+    if (!state.bestQuiz || pct > state.bestQuiz.pct) {
+      state.bestQuiz = { score: qz.score, total: qz.questions.length, pct };
+      saveState();
+    }
+    main.innerHTML = `
+      <div class="view-panel">
+        <div class="quiz-box" style="text-align:center;">
+          <h2>Quiz Complete!</h2>
+          <div class="stat-val" style="color:var(--teal);margin:10px 0;">${qz.score} / ${qz.questions.length} (${pct}%)</div>
+          <p>Best Recorded Score: ${state.bestQuiz.score}/${state.bestQuiz.total} (${state.bestQuiz.pct}%)</p>
+          <button id="restartQuizBtn" class="icon-btn primary">Restart Quiz</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("restartQuizBtn").addEventListener("click", () => { startQuiz(); renderQuiz(); });
+    return;
+  }
+
+  const cur = qz.questions[qz.index];
+  main.innerHTML = `
+    <div class="view-panel">
+      <div class="branch-toolbar">
+        <div class="filter-group">
+          <select id="quizTopicFilter" class="icon-btn" style="font-weight:500;">
+            <option value="all">All Topics (${APP_DATA.mcqs.length} MCQs)</option>
+            ${APP_DATA.topics.map(t => `<option value="${t.id}" ${qz.topicFilter === t.id ? "selected" : ""}>${t.code}: ${t.title}</option>`).join("")}
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:600;">
+            <input type="checkbox" id="quizRandChk" ${qz.randomize ? "checked" : ""}> Randomize Order
+          </label>
+        </div>
+        <div style="font-weight:700;color:var(--navy);">Question ${qz.index + 1} / ${qz.questions.length} • Score: ${qz.score}</div>
+      </div>
+
+      ${!cur ? `<div class="quiz-box">No MCQs match this topic filter. Try selecting All Topics.</div>` : `
+        <div class="quiz-box">
+          <div class="branch-meta" style="margin-bottom:10px;">
+            <span class="meta-tag">${cur.ref}</span>
+          </div>
+          <h3 style="margin:0 0 14px;color:var(--navy);font-size:1.12rem;">${cur.q}</h3>
+          <div>
+            ${cur.opts.map((opt, idx) => {
+              let cls = "quiz-opt";
+              if (qz.answered) {
+                if (idx === cur.ans) cls += " correct";
+                else if (idx === qz.selectedOpt) cls += " wrong";
+              }
+              return `<button class="${cls}" data-opt="${idx}" ${qz.answered ? "disabled" : ""}>${String.fromCharCode(65 + idx)}. ${opt}</button>`;
+            }).join("")}
+          </div>
+          ${qz.answered ? `
+            <div class="v-block v-def" style="margin-top:12px;">
+              <div class="v-block-title">${qz.selectedOpt === cur.ans ? "✓ Correct" : "✕ Incorrect"} — ${cur.ref}</div>
+              <div>${cur.exp}</div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+              <button id="nextQuizBtn" class="icon-btn primary">${qz.index + 1 < qz.questions.length ? "Next Question →" : "Finish Quiz"}</button>
+            </div>
+          ` : ""}
+        </div>
+      `}
+    </div>
+  `;
+
+  document.getElementById("quizTopicFilter").addEventListener("change", (e) => {
+    qz.topicFilter = e.target.value;
+    startQuiz();
+    renderQuiz();
+  });
+  document.getElementById("quizRandChk").addEventListener("change", (e) => {
+    qz.randomize = e.target.checked;
+    startQuiz();
+    renderQuiz();
+  });
+  main.querySelectorAll("[data-opt]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const picked = Number(btn.dataset.opt);
+      qz.answered = true;
+      qz.selectedOpt = picked;
+      if (picked === cur.ans) qz.score++;
+      renderQuiz();
+    });
+  });
+  const nxt = document.getElementById("nextQuizBtn");
+  if (nxt) {
+    nxt.addEventListener("click", () => {
+      if (qz.index + 1 < qz.questions.length) {
+        qz.index++; qz.answered = false; qz.selectedOpt = null;
+      } else {
+        qz.finished = true;
+      }
+      renderQuiz();
+    });
+  }
+}
+
+function renderProgress() {
+  const flat = allBranches();
+  const totalB = flat.length;
+  const known = flat.filter(x => state.statuses[x.branch.id] === "known").length;
+  const rev = flat.filter(x => state.statuses[x.branch.id] === "revision").length;
+  const unk = flat.filter(x => state.statuses[x.branch.id] === "unknown").length;
+  const completedTopics = APP_DATA.topics.filter(t => t.branches.every(b => state.statuses[b.id] === "known")).length;
+
+  const main = document.getElementById("mainContent");
+  main.innerHTML = `
+    <div class="view-panel">
+      <div class="branch-toolbar">
+        <h2 style="margin:0;color:var(--navy);">Revision Progress Dashboard</h2>
+        <button id="resetProgressBtn" class="icon-btn" style="color:var(--rose);border-color:#fecdd3;">Reset Progress</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val">${completedTopics} / ${APP_DATA.topics.length}</div><div class="stat-lbl">Completed Topics</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--green);">${known} / ${totalB}</div><div class="stat-lbl">Known Subtopics</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--amber);">${rev}</div><div class="stat-lbl">Need Revision</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--rose);">${unk}</div><div class="stat-lbl">Not Understood</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--blue);">${state.bestQuiz ? state.bestQuiz.pct + "%" : "—"}</div><div class="stat-lbl">Best Quiz Score</div></div>
+      </div>
+
+      <div class="branch-grid">
+        ${APP_DATA.topics.map(t => {
+          const tKnown = t.branches.filter(b => state.statuses[b.id] === "known").length;
+          const pct = Math.round((tKnown / t.branches.length) * 100);
+          return `
+            <div class="recall-card" style="cursor:pointer;" data-jump-topic="${t.id}">
+              <div class="topic-nav-top">
+                <span class="topic-code">${t.code}</span>
+                <span class="topic-qcount">${tKnown}/${t.branches.length} Known (${pct}%)</span>
+              </div>
+              <div style="font-weight:700;color:var(--navy);margin:6px 0;">${t.title}</div>
+              <div class="mini-bar" style="height:7px;"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("resetProgressBtn").addEventListener("click", () => {
+    document.getElementById("confirmModal").classList.add("open");
+  });
+
+  main.querySelectorAll("[data-jump-topic]").forEach(card => {
+    card.addEventListener("click", () => {
+      state.activeTopicId = card.dataset.jumpTopic;
+      state.mode = "mindmap";
+      saveState();
+      syncModeTabs();
+      renderAll();
+    });
+  });
+}
+
+function setupSearch() {
+  const input = document.getElementById("searchInput");
+  const clearBtn = document.getElementById("searchClear");
+  const dd = document.getElementById("searchDropdown");
+
+  function runSearch() {
+    const q = input.value.trim().toLowerCase();
+    clearBtn.classList.toggle("visible", q.length > 0);
+    if (q.length < 2) { dd.classList.remove("open"); dd.innerHTML = ""; return; }
+
+    const hits = [];
+    for (const t of APP_DATA.topics) {
+      for (const b of t.branches) {
+        const hay = [
+          t.title, b.title, b.pages, b.refs.join(" "),
+          b.keyPoints.join(" "),
+          b.blocks.map(x => (x.title || "") + " " + (x.text || "") + " " + (x.math || "") + " " + (x.note || "")).join(" "),
+          (b.recall || []).map(r => r.q + " " + r.a).join(" ")
+        ].join(" ").replace(/<[^>]+>/g, " ").toLowerCase();
+
+        if (hay.includes(q)) {
+          hits.push({ topic: t, branch: b, snip: b.keyPoints[0] || "" });
+        }
+      }
+    }
+
+    if (hits.length === 0) {
+      dd.innerHTML = `<div class="search-item"><div class="search-item-title">No matches for "${input.value}"</div></div>`;
+    } else {
+      dd.innerHTML = hits.slice(0, 14).map(h => `
+        <button class="search-item" data-hit-topic="${h.topic.id}" data-hit-branch="${h.branch.id}">
+          <div class="search-item-title">${h.branch.title}</div>
+          <div class="search-item-meta">${h.topic.code}: ${h.topic.title} • ${h.branch.pages}</div>
+          <div class="search-item-snip">${h.snip}</div>
+        </button>
+      `).join("");
+    }
+    dd.classList.add("open");
+
+    dd.querySelectorAll("[data-hit-branch]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTopicId = btn.dataset.hitTopic;
+        state.mode = "mindmap";
+        state.expandedBranches[btn.dataset.hitBranch] = true;
+        dd.classList.remove("open");
+        syncModeTabs();
+        renderAll();
+        setTimeout(() => {
+          const el = document.getElementById("card-" + btn.dataset.hitBranch);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 40);
+      });
+    });
+  }
+
+  input.addEventListener("input", runSearch);
+  clearBtn.addEventListener("click", () => { input.value = ""; runSearch(); input.focus(); });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-wrap")) dd.classList.remove("open");
+  });
+}
+
+function syncModeTabs() {
+  document.querySelectorAll(".mode-tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.mode === state.mode);
+  });
+}
+
+function closeMobileSidebar() {
+  document.getElementById("sidebar").classList.remove("mobile-open");
+  document.getElementById("sidebarBackdrop").classList.remove("open");
+}
+
+function renderAll() {
+  renderSidebar();
+  if (state.mode === "mindmap") renderMindMap();
+  else if (state.mode === "recall") renderRecall();
+  else if (state.mode === "quiz") renderQuiz();
+  else if (state.mode === "progress") renderProgress();
+}
+
+// Init & Global Listeners
+loadState();
+setupSearch();
+syncModeTabs();
+renderAll();
+
+document.querySelectorAll(".mode-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    state.mode = tab.dataset.mode;
+    syncModeTabs();
+    renderAll();
+  });
+});
+
+document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
+  const sb = document.getElementById("sidebar");
+  if (window.innerWidth <= 860) {
+    sb.classList.toggle("mobile-open");
+    document.getElementById("sidebarBackdrop").classList.toggle("open");
+  } else {
+    sb.classList.toggle("collapsed");
+  }
+});
+
+document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+document.getElementById("focusCloseBtn").addEventListener("click", closeFocusMode);
+document.getElementById("focusPrevBtn").addEventListener("click", () => stepFocus(-1));
+document.getElementById("focusNextBtn").addEventListener("click", () => stepFocus(1));
+document.getElementById("focusOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "focusOverlay") closeFocusMode();
+});
+
+document.getElementById("modalCancelBtn").addEventListener("click", () => {
+  document.getElementById("confirmModal").classList.remove("open");
+});
+document.getElementById("modalConfirmBtn").addEventListener("click", () => {
+  state.statuses = {};
+  state.bestQuiz = null;
+  saveState();
+  document.getElementById("confirmModal").classList.remove("open");
+  renderAll();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (state.focusBranchId) {
+    if (e.key === "Escape") closeFocusMode();
+    else if (e.key === "ArrowLeft") stepFocus(-1);
+    else if (e.key === "ArrowRight") stepFocus(1);
+    return;
+  }
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  }
+});
+</script>
+</body>
+</html>
