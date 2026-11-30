@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Computer Networks Study Tracker — Module 1.1–1.8</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      backdrop-filter: blur(12px);
+    }
+    .video-aspect {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: #020617;
+    }
+    .video-aspect iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/30">
+            <i data-lucide="network" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">
+              Computer Networks — Video Tracker
+            </h1>
+            <p class="text-xs text-slate-400">
+              Module 1.1 – 1.8 সিলেবাস ট্র্যাকার (Bangla &amp; Hindi)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5">
+            <span class="text-xs text-slate-400">সম্পন্ন:</span>
+            <span id="headerCount" class="text-sm font-semibold text-white">0 / 30</span>
+            <span id="headerPercent" class="rounded-md bg-indigo-500/20 px-2 py-0.5 text-xs font-bold text-indigo-300">0%</span>
+          </div>
+          <button
+            id="btnNextUnwatched"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500 active:scale-[0.98]"
+          >
+            <i data-lucide="play-circle" class="h-3.5 w-3.5"></i>
+            <span>পরবর্তী বাকি ভিডিও</span>
+          </button>
+          <button
+            id="btnOpenReset"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-500/50 hover:text-rose-300"
+            title="সব টিক রিসেট করুন"
+          >
+            <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+            <span class="hidden sm:inline">রিসেট</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="mt-3">
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+          <div
+            id="overallProgressBar"
+            class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-400 transition-all duration-500"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left / Top on Mobile: Embedded Video Theater -->
+      <section class="lg:col-span-5 lg:order-2">
+        <div class="lg:sticky lg:top-28 space-y-4">
+          <div class="glass-card overflow-hidden rounded-2xl shadow-2xl">
+            <!-- Player Header -->
+            <div class="flex items-center justify-between border-b border-slate-800/80 px-4 py-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-flex h-2 w-2 shrink-0 rounded-full bg-rose-500"></span>
+                <span class="truncate text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  ইন-সাইট ভিডিও প্লেয়ার
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="btnToggleEmbedHost"
+                  type="button"
+                  title="Embed সার্ভার পরিবর্তন করুন (youtube / youtube-nocookie)"
+                  class="inline-flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/70 px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:border-indigo-500/50 hover:text-white"
+                >
+                  <i data-lucide="refresh-cw" class="h-3 w-3"></i>
+                  <span id="embedHostLabel">NoCookie</span>
+                </button>
+                <a
+                  id="playerExternalLink"
+                  href="https://www.youtube.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/70 px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:text-white"
+                >
+                  <span>YouTube-এ খুলুন</span>
+                  <i data-lucide="external-link" class="h-3 w-3"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Video Frame / Placeholder -->
+            <div class="video-aspect">
+              <div
+                id="playerEmptyState"
+                class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900 to-slate-950"
+              >
+                <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/30">
+                  <i data-lucide="play" class="h-7 w-7 ml-0.5"></i>
+                </div>
+                <p class="text-sm font-semibold text-white">যেকোনো ভিডিওতে ক্লিক করুন</p>
+                <p class="mt-1 max-w-xs text-xs text-slate-400">
+                  লিস্ট থেকে ভিডিও সিলেক্ট করলে এখানেই প্লে হবে—নতুন ট্যাব খুলতে হবে না।
+                </p>
+              </div>
+              <iframe
+                id="ytIframe"
+                class="hidden"
+                src=""
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+
+            <!-- Active Video Info & Quick Complete -->
+            <div id="embedHintBanner" class="hidden border-t border-amber-500/20 bg-amber-500/10 px-4 py-2 text-[11px] leading-relaxed text-amber-200/90">
+              ভিডিওতে <span class="font-semibold">Error 153</span> দেখালে: ডানদিকের <span class="font-semibold">YouTube-এ খুলুন</span> ব্যবহার করুন অথবা <code class="rounded bg-slate-900/80 px-1 py-0.5 text-[10px]">index.html</code> ডাউনলোড করে <code class="rounded bg-slate-900/80 px-1 py-0.5 text-[10px]">python3 -m http.server</code> / Live Server দিয়ে চালালে ইন-সাইট প্লেয়ার কাজ করবে।
+            </div>
+            <div id="playerControls" class="hidden border-t border-slate-800/80 p-4 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="activeModuleBadge" class="rounded-md bg-indigo-500/15 px-2 py-0.5 text-[11px] font-semibold text-indigo-300"></span>
+                <span id="activeLangBadge" class="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300"></span>
+              </div>
+              <h2 id="activeVideoTitle" class="text-sm font-bold leading-snug text-white sm:text-base"></h2>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  id="btnToggleActiveComplete"
+                  type="button"
+                  class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition active:scale-[0.98]"
+                >
+                  <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+                  <span id="btnToggleActiveText">সম্পন্ন হিসেবে টিক দিন</span>
+                </button>
+                <button
+                  id="btnPlayerNext"
+                  type="button"
+                  class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+                >
+                  <span>পরবর্তী</span>
+                  <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
+
+              <!-- Per-video Quick Note -->
+              <div class="pt-2">
+                <label for="videoNoteInput" class="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-400">
+                  <span class="flex items-center gap-1.5">
+                    <i data-lucide="sticky-note" class="h-3.5 w-3.5 text-amber-400"></i>
+                    এই ভিডিওর নোট (অটো-সেভ)
+                  </span>
+                  <span id="noteSavedHint" class="text-[11px] text-emerald-400 opacity-0 transition-opacity">সেভ হয়েছে</span>
+                </label>
+                <textarea
+                  id="videoNoteInput"
+                  rows="2"
+                  placeholder="গুরুত্বপূর্ণ ফর্মুলা, টাইমস্ট্যাম্প বা পয়েন্ট লিখে রাখুন..."
+                  class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Summary Card -->
+          <div class="glass-card rounded-2xl p-4">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">সারসংক্ষেপ</h3>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+                <div id="statDone" class="text-lg font-bold text-emerald-400">0</div>
+                <div class="text-[11px] text-slate-400">শেষ হয়েছে</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+                <div id="statLeft" class="text-lg font-bold text-amber-400">30</div>
+                <div class="text-[11px] text-slate-400">বাকি আছে</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+                <div id="statModulesDone" class="text-lg font-bold text-indigo-400">0 / 7</div>
+                <div class="text-[11px] text-slate-400">মডিউল শেষ</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right / Bottom on Mobile: Filters & Module List -->
+      <section class="lg:col-span-7 lg:order-1 space-y-4">
+        <!-- Search & Filter Bar -->
+        <div class="glass-card rounded-2xl p-3.5 space-y-3">
+          <div class="relative">
+            <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="টপিক বা মডিউল খুঁজুন (যেমন: OSI, ALOHA, CRC, Switch)..."
+              class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 py-2 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Status Filter -->
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Status Filter">
+              <button type="button" data-status="all" class="status-btn rounded-lg px-2.5 py-1 text-xs font-semibold transition bg-indigo-600 text-white">
+                সবগুলো
+              </button>
+              <button type="button" data-status="pending" class="status-btn rounded-lg px-2.5 py-1 text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                বাকি আছে
+              </button>
+              <button type="button" data-status="completed" class="status-btn rounded-lg px-2.5 py-1 text-xs font-medium transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                শেষ হয়েছে
+              </button>
+            </div>
+
+            <!-- Language Filter -->
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Language Filter">
+              <button type="button" data-lang="all" class="lang-btn rounded-lg px-2.5 py-1 text-xs font-semibold transition bg-slate-700 text-white">
+                সব ভাষা
+              </button>
+              <button type="button" data-lang="Bangla" class="lang-btn rounded-lg px-2.5 py-1 text-xs font-medium transition bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+                Bangla
+              </button>
+              <button type="button" data-lang="Hindi" class="lang-btn rounded-lg px-2.5 py-1 text-xs font-medium transition bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+                Hindi
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 1.1 PDF Reading Note (Checkable Reminder) -->
+        <div
+          id="pdfReminderCard"
+          class="glass-card flex items-start gap-3 rounded-2xl border-l-4 border-l-amber-400 p-4 transition"
+        >
+          <button
+            id="btnTogglePdfTask"
+            type="button"
+            aria-label="Toggle PDF reading task"
+            class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-600 bg-slate-900 transition hover:border-amber-400"
+          >
+            <i data-lucide="check" class="hidden h-3.5 w-3.5 text-slate-950 stroke-[3]"></i>
+          </button>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
+                PDF Reading (১ম PDF)
+              </span>
+              <span class="text-xs font-semibold text-slate-200">
+                Module 1.1: Bangladesh Internet Infrastructure
+              </span>
+            </div>
+            <p id="pdfTaskText" class="mt-1 text-xs leading-relaxed text-slate-400">
+              NIX, IIG, SEA-ME-WE 4/5, Starlink NGSO এবং BdREN অংশটি প্রথম PDF থেকে সরাসরি পড়ে নিলেই পুরো সিলেবাস ১০০% কমপ্লিট হবে।
+            </p>
+          </div>
+        </div>
+
+        <!-- Modules Container -->
+        <div id="modulesContainer" class="space-y-4"></div>
+
+        <!-- Empty Filter State -->
+        <div id="emptyFilterState" class="hidden glass-card rounded-2xl p-8 text-center">
+          <i data-lucide="filter-x" class="mx-auto h-8 w-8 text-slate-500"></i>
+          <p class="mt-2 text-sm font-semibold text-slate-300">কোনো ভিডিও পাওয়া যায়নি</p>
+          <p class="mt-1 text-xs text-slate-400">সার্চ বা ফিল্টার পরিবর্তন করে আবার দেখুন।</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- In-Page Reset Confirmation Modal -->
+  <div
+    id="resetModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="glass-card w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center gap-3 text-rose-400">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15">
+          <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+        </div>
+        <h3 class="text-base font-bold text-white">সব প্রোগ্রেস রিসেট করবেন?</h3>
+      </div>
+      <p class="mt-3 text-xs leading-relaxed text-slate-300">
+        এটি করলে আপনার সব টিক চিহ্ন এবং PDF রিডিং স্ট্যাটাস মুছে যাবে (ভিডিও নোটগুলো থাকবে)।
+      </p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button
+          id="btnCancelReset"
+          type="button"
+          class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700"
+        >
+          বাতিল
+        </button>
+        <button
+          id="btnConfirmReset"
+          type="button"
+          class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-500"
+        >
+          হ্যাঁ, রিসেট করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-300"
+  >
+    <div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-2.5 text-xs font-medium text-white shadow-xl">
+      <i data-lucide="check-circle" class="h-4 w-4 text-emerald-400"></i>
+      <span id="toastText">আপডেট হয়েছে</span>
+    </div>
+  </div>
+
+  <script>
+    const MODULES = [
+      {
+        id: 'm1_1_2',
+        code: 'Module 1.1 – 1.2',
+        title: 'Basics, Topologies & Casting',
+        videos: [
+          {
+            id: 'WWsOwDiJk00',
+            title: 'Types of Networks (PAN, LAN, MAN, WAN)',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'GmO7erSexb4',
+            title: 'Network Topologies (Part 1)',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'ITCSqjHfsJc',
+            title: 'Network Topologies (Part 2)',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'COHHGmw5rgI',
+            title: 'Unicast, Broadcast & Multicast',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          }
+        ]
+      },
+      {
+        id: 'm1_3',
+        code: 'Module 1.3',
+        title: 'OSI Model, TCP/IP Model & PDU',
+        videos: [
+          {
+            id: '4D55Cmj2t-A',
+            title: 'OSI 7-Layer Model (Layers & Functions)',
+            lang: 'Hindi',
+            channel: 'Gate Smashers'
+          },
+          {
+            id: 'GfaHdjApnhU',
+            title: 'TCP/IP Model, OSI vs TCP/IP & PDU',
+            lang: 'Hindi',
+            channel: 'Gate Smashers'
+          },
+          {
+            id: 'BzpMtyG_4cA',
+            title: 'TCP vs OSI',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          }
+        ]
+      },
+      {
+        id: 'm1_4',
+        code: 'Module 1.4',
+        title: 'Switching, Transmission Modes & X.25',
+        videos: [
+          {
+            id: 'yffY6YvJo3c',
+            title: 'Half-Duplex vs Full-Duplex',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'r7T-oiHnA4U',
+            title: 'Circuit Switching',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'UcjqYxWAAJc',
+            title: 'Packet Switching',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'dT9NE-w55VA',
+            title: 'X.25 Protocol, DTE, DCE & Layers',
+            lang: 'Hindi',
+            channel: 'Hindi Tutorial'
+          }
+        ]
+      },
+      {
+        id: 'm1_5',
+        code: 'Module 1.5',
+        title: 'Network Devices & Mobile Generations (1G–5G)',
+        videos: [
+          {
+            id: 'u0_bScxIs9M',
+            title: 'Network Devices: Hub',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'DvNMxeU2t4s',
+            title: 'Network Devices: Switch',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'c8Qk_I7W-hM',
+            title: 'Network Devices: Router',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'kxOUCDjHg_Q',
+            title: '1G, 2G, 3G, 4G, 5G Generations',
+            lang: 'Hindi/English',
+            channel: 'Hindi/English Tutorial'
+          },
+          {
+            id: 'oBiGDhnRl8M',
+            title: 'GSM Architecture (MS, BTS, BSC, MSC, HLR, VLR)',
+            lang: 'Hindi',
+            channel: 'Hindi Tutorial'
+          }
+        ]
+      },
+      {
+        id: 'm1_6',
+        code: 'Module 1.6',
+        title: 'ALOHA & Multiple Access Protocols',
+        videos: [
+          {
+            id: 'WYM9nFYnYAg',
+            title: 'Pure ALOHA (Vulnerable Time & Throughput)',
+            lang: 'Hindi',
+            channel: 'Gate Smashers'
+          },
+          {
+            id: 'ggdeb2_z240',
+            title: 'Pure ALOHA vs Slotted ALOHA',
+            lang: 'Hindi',
+            channel: 'Gate Smashers'
+          },
+          {
+            id: '0TTugI2IKQ8',
+            title: 'CSMA/CD vs CSMA/CA',
+            lang: 'Hindi',
+            channel: 'Hindi Tutorial'
+          }
+        ]
+      },
+      {
+        id: 'm1_7',
+        code: 'Module 1.7',
+        title: 'Collision Domain & Broadcast Domain',
+        videos: [
+          {
+            id: 'DNKpSzMrbd4',
+            title: 'Collision Domain vs Broadcast Domain',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: '301XUVtn-6s',
+            title: 'Collision vs Broadcast Domain (Repeater, Hub, Bridge, Switch, Router)',
+            lang: 'Hindi',
+            channel: 'Gate Smashers'
+          }
+        ]
+      },
+      {
+        id: 'm1_8',
+        code: 'Module 1.8',
+        title: 'Framing, Error Control, ARQ & HDLC',
+        videos: [
+          {
+            id: '2U6kPu0dfqI',
+            title: 'Framing (Byte Stuffing vs Bit Stuffing)',
+            lang: 'Hindi',
+            channel: 'Gate Smashers'
+          },
+          {
+            id: 'Dy_lxE3lDrI',
+            title: 'Bit Stuffing',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'G8h3NCCL3SA',
+            title: 'Error Detection: Checksum',
+            lang: 'Hindi',
+            channel: 'Hindi Tutorial'
+          },
+          {
+            id: '5Q-Yv6_0Qcw',
+            title: 'Error Detection: CRC (Cyclic Redundancy Check)',
+            lang: 'Hindi',
+            channel: 'Hindi Tutorial'
+          },
+          {
+            id: 'V5Iu52tbZEQ',
+            title: 'Error Detection & Correction: Hamming Code',
+            lang: 'Hindi',
+            channel: 'Hindi Tutorial'
+          },
+          {
+            id: 'LNn3qqWkyjg',
+            title: 'Sliding Window ARQ: Stop & Wait ARQ',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'XlT-97AqR7Y',
+            title: 'Sliding Window ARQ: Go-Back-N ARQ',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'WzGp2HceBm8',
+            title: 'Sliding Window ARQ: Selective Repeat ARQ',
+            lang: 'Bangla',
+            channel: 'Bangla Tutorial'
+          },
+          {
+            id: 'HBw0_pa66OI',
+            title: 'HDLC Protocol (NRM, ABM, I/S/U Frames & Frame Format)',
+            lang: 'Hindi',
+            channel: 'Hindi Tutorial'
+          }
+        ]
+      }
+    ];
+
+    const ALL_VIDEOS = MODULES.flatMap((mod) =>
+      mod.videos.map((v) => ({
+        ...v,
+        moduleId: mod.id,
+        moduleCode: mod.code,
+        moduleTitle: mod.title
+      }))
+    );
+
+    const STORAGE_KEY = 'cn_video_tracker_v1';
+
+    let state = {
+      completed: {},
+      notes: {},
+      collapsed: {},
+      pdfDone: false,
+      activeVideoId: null,
+      statusFilter: 'all',
+      langFilter: 'all',
+      searchQuery: '',
+      useNoCookie: true
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.completed = parsed.completed || {};
+          state.notes = parsed.notes || {};
+          state.collapsed = parsed.collapsed || {};
+          state.pdfDone = Boolean(parsed.pdfDone);
+          if (parsed.activeVideoId && ALL_VIDEOS.some((v) => v.id === parsed.activeVideoId)) {
+            state.activeVideoId = parsed.activeVideoId;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            completed: state.completed,
+            notes: state.notes,
+            collapsed: state.collapsed,
+            pdfDone: state.pdfDone,
+            activeVideoId: state.activeVideoId
+          })
+        );
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = msg;
+      toast.classList.remove('translate-y-4', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2200);
+    }
+
+    function langBadgeClass(lang) {
+      if (lang === 'Bangla') return 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30';
+      if (lang === 'Hindi') return 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30';
+      return 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30';
+    }
+
+    function updateStats() {
+      const total = ALL_VIDEOS.length;
+      const done = ALL_VIDEOS.filter((v) => state.completed[v.id]).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('headerCount').textContent = `${done} / ${total}`;
+      document.getElementById('headerPercent').textContent = `${pct}%`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('statDone').textContent = done;
+      document.getElementById('statLeft').textContent = total - done;
+
+      const modulesDone = MODULES.filter((m) =>
+        m.videos.every((v) => state.completed[v.id])
+      ).length;
+      document.getElementById('statModulesDone').textContent = `${modulesDone} / ${MODULES.length}`;
+    }
+
+    function updatePdfTaskUI() {
+      const btn = document.getElementById('btnTogglePdfTask');
+      const checkIcon = btn.querySelector('svg, i');
+      const text = document.getElementById('pdfTaskText');
+      const card = document.getElementById('pdfReminderCard');
+
+      if (state.pdfDone) {
+        btn.classList.add('bg-emerald-400', 'border-emerald-400');
+        btn.classList.remove('bg-slate-900', 'border-slate-600');
+        if (checkIcon) checkIcon.classList.remove('hidden');
+        text.classList.add('line-through', 'text-slate-500');
+        card.classList.add('opacity-75');
+      } else {
+        btn.classList.remove('bg-emerald-400', 'border-emerald-400');
+        btn.classList.add('bg-slate-900', 'border-slate-600');
+        if (checkIcon) checkIcon.classList.add('hidden');
+        text.classList.remove('line-through', 'text-slate-500');
+        card.classList.remove('opacity-75');
+      }
+    }
+
+    function playVideo(videoId, shouldScroll = false) {
+      const video = ALL_VIDEOS.find((v) => v.id === videoId);
+      if (!video) return;
+
+      state.activeVideoId = videoId;
+      saveState();
+
+      const iframe = document.getElementById('ytIframe');
+      const emptyState = document.getElementById('playerEmptyState');
+      const controls = document.getElementById('playerControls');
+      const extLink = document.getElementById('playerExternalLink');
+
+      const host = state.useNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+      const embedUrl = `${host}/embed/${video.id}?autoplay=1&rel=0`;
+      const hintBanner = document.getElementById('embedHintBanner');
+      if (window.location.protocol === 'file:' || window.self !== window.top) {
+        hintBanner.classList.remove('hidden');
+      }
+      if (iframe.src !== embedUrl) {
+        iframe.src = embedUrl;
+      }
+      iframe.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      controls.classList.remove('hidden');
+
+      extLink.href = `https://www.youtube.com/watch?v=${video.id}`;
+      document.getElementById('activeModuleBadge').textContent = video.moduleCode;
+      const langBadge = document.getElementById('activeLangBadge');
+      langBadge.textContent = video.lang;
+      langBadge.className = `rounded-md px-2 py-0.5 text-[11px] font-semibold ${langBadgeClass(video.lang)}`;
+      document.getElementById('activeVideoTitle').textContent = video.title;
+      document.getElementById('videoNoteInput').value = state.notes[video.id] || '';
+
+      updateActiveCompleteButton();
+      renderModules();
+
+      if (shouldScroll && window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function updateActiveCompleteButton() {
+      if (!state.activeVideoId) return;
+      const isDone = Boolean(state.completed[state.activeVideoId]);
+      const btn = document.getElementById('btnToggleActiveComplete');
+      const txt = document.getElementById('btnToggleActiveText');
+
+      if (isDone) {
+        btn.className =
+          'flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40 px-4 py-2.5 text-xs font-semibold transition hover:bg-emerald-500/30 active:scale-[0.98]';
+        txt.textContent = 'সম্পন্ন হয়েছে ✓ (আনটিক করুন)';
+      } else {
+        btn.className =
+          'flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-2.5 text-xs font-semibold transition hover:bg-indigo-500 active:scale-[0.98]';
+        txt.textContent = 'সম্পন্ন হিসেবে টিক দিন';
+      }
+    }
+
+    function toggleVideoComplete(videoId) {
+      const wasDone = Boolean(state.completed[videoId]);
+      if (wasDone) {
+        delete state.completed[videoId];
+      } else {
+        state.completed[videoId] = true;
+      }
+      saveState();
+      updateStats();
+      updateActiveCompleteButton();
+      renderModules();
+
+      const doneCount = ALL_VIDEOS.filter((v) => state.completed[v.id]).length;
+      if (!wasDone && doneCount === ALL_VIDEOS.length) {
+        showToast('অভিনন্দন! সব ৩০টি ভিডিও সম্পন্ন হয়েছে!');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      } else {
+        showToast(wasDone ? 'বাকি তালিকায় ফেরত পাঠানো হয়েছে' : 'সম্পন্ন হিসেবে মার্ক করা হয়েছে ✓');
+      }
+    }
+
+    function playNextUnwatched() {
+      const currentIdx = state.activeVideoId
+        ? ALL_VIDEOS.findIndex((v) => v.id === state.activeVideoId)
+        : -1;
+
+      let next = ALL_VIDEOS.slice(currentIdx + 1).find((v) => !state.completed[v.id]);
+      if (!next) {
+        next = ALL_VIDEOS.find((v) => !state.completed[v.id]);
+      }
+      if (next) {
+        playVideo(next.id, true);
+      } else {
+        showToast('সবগুলো ভিডিও ইতোমধ্যে শেষ হয়েছে!');
+      }
+    }
+
+    function matchesFilters(video) {
+      const isDone = Boolean(state.completed[video.id]);
+      if (state.statusFilter === 'pending' && isDone) return false;
+      if (state.statusFilter === 'completed' && !isDone) return false;
+
+      if (state.langFilter !== 'all') {
+        if (state.langFilter === 'Hindi' && !video.lang.includes('Hindi')) return false;
+        if (state.langFilter === 'Bangla' && video.lang !== 'Bangla') return false;
+      }
+
+      if (state.searchQuery.trim() !== '') {
+        const q = state.searchQuery.trim().toLowerCase();
+        const hay = `${video.title} ${video.moduleCode} ${video.moduleTitle} ${video.channel} ${video.lang}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderModules() {
+      const container = document.getElementById('modulesContainer');
+      const emptyState = document.getElementById('emptyFilterState');
+      container.innerHTML = '';
+
+      let visibleModuleCount = 0;
+
+      MODULES.forEach((mod) => {
+        const filteredVideos = mod.videos.filter(matchesFilters);
+        if (filteredVideos.length === 0) return;
+
+        visibleModuleCount++;
+        const modTotal = mod.videos.length;
+        const modDone = mod.videos.filter((v) => state.completed[v.id]).length;
+        const modPct = Math.round((modDone / modTotal) * 100);
+        const isCollapsed = Boolean(state.collapsed[mod.id]);
+        const allModDone = modDone === modTotal;
+
+        const modCard = document.createElement('div');
+        modCard.className = 'glass-card overflow-hidden rounded-2xl transition';
+
+        const headerHtml = `
+          <div class="flex flex-col gap-2.5 border-b border-slate-800/80 bg-slate-900/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <button type="button" data-collapse="${mod.id}" class="flex flex-1 items-center gap-3 text-left min-w-0">
+              <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${allModDone ? 'bg-emerald-500/20 text-emerald-400' : 'bg-indigo-500/15 text-indigo-400'}">
+                <i data-lucide="${isCollapsed ? 'chevron-right' : 'chevron-down'}" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider ${allModDone ? 'text-emerald-400' : 'text-indigo-400'}">${mod.code}</span>
+                  <span class="text-[11px] font-medium text-slate-400">${modDone}/${modTotal} (${modPct}%)</span>
+                </div>
+                <h2 class="truncate text-sm font-bold text-white">${mod.title}</h2>
+              </div>
+            </button>
+            <div class="flex items-center gap-2.5 pl-10 sm:pl-0">
+              <div class="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
+                <div class="h-full rounded-full ${allModDone ? 'bg-emerald-400' : 'bg-indigo-500'} transition-all duration-300" style="width: ${modPct}%"></div>
+              </div>
+              <button
+                type="button"
+                data-mark-module="${mod.id}"
+                class="rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:text-white"
+              >
+                ${allModDone ? 'সব আনটিক' : 'সব শেষ'}
+              </button>
+            </div>
+          </div>
+        `;
+
+        let listHtml = '';
+        if (!isCollapsed) {
+          listHtml = `<div class="divide-y divide-slate-800/70">`;
+          filteredVideos.forEach((v) => {
+            const isDone = Boolean(state.completed[v.id]);
+            const isActive = state.activeVideoId === v.id;
+            const hasNote = Boolean(state.notes[v.id] && state.notes[v.id].trim().length > 0);
+            const thumbUrl = `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`;
+
+            listHtml += `
+              <div class="group flex items-center gap-3 px-4 py-3 transition ${isActive ? 'bg-indigo-500/10 ring-1 ring-inset ring-indigo-500/30' : 'hover:bg-slate-800/40'}">
+                <!-- Checkbox -->
+                <button
+                  type="button"
+                  data-toggle="${v.id}"
+                  aria-label="Toggle ${v.title}"
+                  class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                    isDone
+                      ? 'border-emerald-400 bg-emerald-400 text-slate-950'
+                      : 'border-slate-600 bg-slate-900 hover:border-indigo-400'
+                  }"
+                >
+                  ${isDone ? '<i data-lucide="check" class="h-3.5 w-3.5 stroke-[3]"></i>' : ''}
+                </button>
+
+                <!-- Thumbnail + Info (Click to play inside site) -->
+                <button
+                  type="button"
+                  data-play="${v.id}"
+                  class="flex flex-1 items-center gap-3 text-left min-w-0"
+                >
+                  <div class="relative hidden h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-900 ring-1 ring-slate-700/70 sm:block">
+                    <img src="${thumbUrl}" alt="" loading="lazy" onerror="this.style.display='none'" class="relative z-10 h-full w-full object-cover ${isDone ? 'opacity-60' : ''}" />
+                    <div class="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/35 transition ${isActive ? 'opacity-100 bg-indigo-950/45' : 'opacity-60 group-hover:opacity-100'}">
+                      <i data-lucide="${isActive ? 'volume-2' : 'play'}" class="h-4 w-4 text-white"></i>
+                    </div>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <p class="truncate text-sm font-medium ${isDone ? 'line-through text-slate-400' : 'text-slate-100 group-hover:text-white'}">
+                        ${v.title}
+                      </p>
+                      ${isActive ? '<span class="shrink-0 rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-bold text-indigo-300">চলছে</span>' : ''}
+                    </div>
+                    <div class="mt-1 flex flex-wrap items-center gap-2">
+                      <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${langBadgeClass(v.lang)}">${v.lang}</span>
+                      <span class="text-[11px] text-slate-400">${v.channel}</span>
+                      ${hasNote ? '<span class="inline-flex items-center gap-1 text-[10px] text-amber-300"><i data-lucide="sticky-note" class="h-3 w-3"></i>নোট আছে</span>' : ''}
+                    </div>
+                  </div>
+                </button>
+
+                <!-- Play CTA on mobile / quick action -->
+                <button
+                  type="button"
+                  data-play="${v.id}"
+                  class="shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                    isActive
+                      ? 'border-indigo-500/50 bg-indigo-500/20 text-indigo-200'
+                      : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-indigo-500/50 hover:text-white'
+                  }"
+                >
+                  <span class="hidden sm:inline">${isActive ? 'প্লে হচ্ছে' : 'দেখুন'}</span>
+                  <i data-lucide="play" class="h-3.5 w-3.5 sm:hidden"></i>
+                </button>
+              </div>
+            `;
+          });
+          listHtml += `</div>`;
+        }
+
+        modCard.innerHTML = headerHtml + listHtml;
+        container.appendChild(modCard);
+      });
+
+      emptyState.classList.toggle('hidden', visibleModuleCount > 0);
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    // Event Delegation for Modules Container
+    document.getElementById('modulesContainer').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-toggle]');
+      if (toggleBtn) {
+        toggleVideoComplete(toggleBtn.dataset.toggle);
+        return;
+      }
+
+      const playBtn = e.target.closest('[data-play]');
+      if (playBtn) {
+        playVideo(playBtn.dataset.play, true);
+        return;
+      }
+
+      const collapseBtn = e.target.closest('[data-collapse]');
+      if (collapseBtn) {
+        const modId = collapseBtn.dataset.collapse;
+        state.collapsed[modId] = !state.collapsed[modId];
+        saveState();
+        renderModules();
+        return;
+      }
+
+      const markModBtn = e.target.closest('[data-mark-module]');
+      if (markModBtn) {
+        const modId = markModBtn.dataset.markModule;
+        const mod = MODULES.find((m) => m.id === modId);
+        if (!mod) return;
+        const allDone = mod.videos.every((v) => state.completed[v.id]);
+        mod.videos.forEach((v) => {
+          if (allDone) {
+            delete state.completed[v.id];
+          } else {
+            state.completed[v.id] = true;
+          }
+        });
+        saveState();
+        updateStats();
+        updateActiveCompleteButton();
+        renderModules();
+        showToast(allDone ? `${mod.code} আনটিক করা হয়েছে` : `${mod.code} সম্পন্ন হয়েছে ✓`);
+      }
+    });
+
+    // Status Filter Buttons
+    document.querySelectorAll('.status-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.statusFilter = btn.dataset.status;
+        document.querySelectorAll('.status-btn').forEach((b) => {
+          const active = b.dataset.status === state.statusFilter;
+          b.className = `status-btn rounded-lg px-2.5 py-1 text-xs transition ${
+            active ? 'bg-indigo-600 font-semibold text-white' : 'bg-slate-800 font-medium text-slate-300 hover:bg-slate-700'
+          }`;
+        });
+        renderModules();
+      });
+    });
+
+    // Language Filter Buttons
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.langFilter = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach((b) => {
+          const active = b.dataset.lang === state.langFilter;
+          b.className = `lang-btn rounded-lg px-2.5 py-1 text-xs transition ${
+            active ? 'bg-slate-700 font-semibold text-white' : 'bg-slate-800/80 font-medium text-slate-300 hover:bg-slate-700'
+          }`;
+        });
+        renderModules();
+      });
+    });
+
+    // Search Input
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderModules();
+    });
+
+    // Player Controls
+    document.getElementById('btnToggleActiveComplete').addEventListener('click', () => {
+      if (state.activeVideoId) {
+        toggleVideoComplete(state.activeVideoId);
+      }
+    });
+    document.getElementById('btnPlayerNext').addEventListener('click', playNextUnwatched);
+    document.getElementById('btnToggleEmbedHost').addEventListener('click', () => {
+      state.useNoCookie = !state.useNoCookie;
+      document.getElementById('embedHostLabel').textContent = state.useNoCookie ? 'NoCookie' : 'Standard';
+      if (state.activeVideoId) {
+        playVideo(state.activeVideoId, false);
+      }
+      showToast(state.useNoCookie ? 'youtube-nocookie প্লেয়ার চালু হয়েছে' : 'Standard YouTube প্লেয়ার চালু হয়েছে');
+    });
+    document.getElementById('btnNextUnwatched').addEventListener('click', playNextUnwatched);
+
+    // Note Auto-save
+    let noteSaveTimer = null;
+    document.getElementById('videoNoteInput').addEventListener('input', (e) => {
+      if (!state.activeVideoId) return;
+      state.notes[state.activeVideoId] = e.target.value;
+      saveState();
+      const hint = document.getElementById('noteSavedHint');
+      hint.classList.remove('opacity-0');
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        hint.classList.add('opacity-0');
+        renderModules();
+      }, 900);
+    });
+
+    // PDF Task Toggle
+    document.getElementById('btnTogglePdfTask').addEventListener('click', () => {
+      state.pdfDone = !state.pdfDone;
+      saveState();
+      updatePdfTaskUI();
+      showToast(state.pdfDone ? 'PDF পড়া সম্পন্ন হয়েছে ✓' : 'PDF পড়া বাকি তালিকায়');
+    });
+
+    // Reset Modal
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('btnOpenReset').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('btnCancelReset').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('btnConfirmReset').addEventListener('click', () => {
+      state.completed = {};
+      state.pdfDone = false;
+      saveState();
+      updateStats();
+      updatePdfTaskUI();
+      updateActiveCompleteButton();
+      renderModules();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      showToast('সব প্রোগ্রেস রিসেট করা হয়েছে');
+    });
+
+    // Init
+    loadState();
+    updateStats();
+    updatePdfTaskUI();
+    renderModules();
+    if (state.activeVideoId) {
+      playVideo(state.activeVideoId, false);
+    }
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
