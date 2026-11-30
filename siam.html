@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132943">
+<title>CSE 3231 • Interactive Revision Studio</title>
+<style>
+:root{
+  --navy:#132943;
+  --navy2:#1e3b5d;
+  --ink:#1c2c40;
+  --muted:#63758a;
+  --line:#dce4ed;
+  --paper:#f4f7fb;
+  --white:#fff;
+  --teal:#168c88;
+  --tealbg:#e5f4f2;
+  --gold:#d69b31;
+  --coral:#d9685e;
+  --shadow:0 10px 28px rgba(22,42,66,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  line-height:1.5;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+
+/* Sticky Topbar */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:var(--navy);
+  color:white;
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  box-shadow:0 4px 16px rgba(10,22,38,.18);
+}
+.brand-group{display:flex;align-items:center;gap:10px;min-width:0}
+.menu-toggle{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  width:42px;
+  height:42px;
+  border:1px solid #45617e;
+  background:#203c5b;
+  color:#fff;
+  border-radius:11px;
+  font-size:18px;
+  flex:none;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:40px;height:40px;border-radius:12px;
+  background:#e4f3f1;color:var(--navy);
+  display:grid;place-items:center;font-weight:900;font-size:14px;flex:none;
+}
+.brand-text{min-width:0}
+.brand h1{font-size:16px;margin:0;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{font-size:11px;color:#b9c8d8;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.top-actions{display:flex;gap:6px;flex-wrap:nowrap}
+.mode-btn{
+  border:1px solid #45617e;
+  background:#203c5b;
+  color:#fff;
+  border-radius:10px;
+  padding:9px 13px;
+  font-size:12px;
+  font-weight:600;
+  min-height:40px;
+  white-space:nowrap;
+  transition:background .15s,color .15s;
+}
+.mode-btn:hover,.mode-btn.active{background:#e6f3f1;color:#14334c;border-color:#e6f3f1;font-weight:700}
+
+/* Layout & Desktop Sidebar */
+.layout{
+  max-width:1500px;
+  margin:auto;
+  padding:18px;
+  display:grid;
+  grid-template-columns:270px minmax(0,1fr);
+  gap:18px;
+}
+.drawer-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(13,27,44,.52);
+  backdrop-filter:blur(2px);
+  z-index:45;
+  opacity:0;
+  transition:opacity .2s ease;
+}
+.drawer-backdrop.open{display:block;opacity:1}
+
+.sidebar{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:15px;
+  height:fit-content;
+  position:sticky;
+  top:76px;
+  max-height:calc(100vh - 92px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.drawer-header{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:12px;
+  margin-bottom:12px;
+  border-bottom:1px solid var(--line);
+}
+.drawer-header strong{font-size:14px;color:var(--navy)}
+.drawer-close{
+  width:36px;height:36px;border-radius:9px;
+  border:1px solid var(--line);background:#f4f7fb;
+  color:var(--ink);font-size:16px;display:grid;place-items:center;
+}
+
+.side-label{font-size:10px;font-weight:800;letter-spacing:1px;color:#8292a4;margin:8px 6px 10px}
+.progress-box{padding:12px;background:#f0f6f8;border-radius:12px;margin-bottom:14px}
+.progress-row{display:flex;justify-content:space-between;font-size:11px;font-weight:700}
+.track{height:7px;background:#dbe5eb;border-radius:9px;margin-top:8px;overflow:hidden}
+.track span{display:block;height:100%;background:var(--teal);width:0;transition:width .25s ease}
+.nav-list{display:flex;flex-direction:column;gap:4px}
+.nav-item{
+  border:0;background:transparent;text-align:left;
+  padding:10px 10px;border-radius:10px;color:#44576c;
+  font-size:12.5px;line-height:1.35;
+  display:flex;gap:9px;align-items:flex-start;
+  min-height:42px;
+}
+.nav-item .num{font-size:11px;font-weight:800;color:#8b9bad;min-width:22px;padding-top:1px}
+.nav-item:hover{background:#f1f5f8}
+.nav-item.active{background:#e7f3f2;color:#0e6967;font-weight:700}
+.nav-item.active .num{color:#0e6967}
+
+/* Mobile Current Topic Bar */
+.mobile-topic-bar{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 12px;
+  margin-bottom:10px;
+}
+.mobile-topic-info{min-width:0;flex:1}
+.mobile-topic-info small{display:block;font-size:10px;font-weight:800;color:var(--teal);letter-spacing:.6px}
+.mobile-topic-info span{display:block;font-size:13px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mobile-topic-btn{
+  border:1px solid #cfe3df;background:#f2faf8;color:#155d5c;
+  border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;
+  white-space:nowrap;min-height:38px;
+}
+
+/* Main Content */
+.main{min-width:0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search-wrap{position:relative;flex:1;min-width:220px}
+.search-wrap input{
+  width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;
+  padding:11px 14px 11px 38px;outline:none;font-size:14px;min-height:44px;
+}
+.search-wrap input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #168c881c}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8191a2;font-size:16px;pointer-events:none}
+.toolbar-btns{display:flex;gap:8px}
+.action-btn{
+  border:1px solid var(--line);background:#fff;color:#33475d;
+  border-radius:11px;padding:10px 14px;font-size:12.5px;font-weight:700;
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.action-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.action-btn:hover{filter:brightness(.97)}
+.action-btn:disabled{opacity:.45;cursor:not-allowed}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.hero{padding:20px 22px;margin-bottom:14px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.eyebrow{font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:var(--teal);margin-bottom:6px}
+.hero h2{font-size:21px;line-height:1.25;margin:0 0 7px;color:var(--navy)}
+.hero p{font-size:13px;color:var(--muted);margin:0;max-width:760px;line-height:1.55}
+.central{border:1px solid #b7d7d3;background:#e8f4f2;border-radius:13px;padding:13px 18px;text-align:center;min-width:170px}
+.central small{display:block;font-size:9.5px;color:#4c7d7a;font-weight:800;letter-spacing:1px}
+.central strong{display:block;color:#155d5c;font-size:13.5px;margin-top:4px}
+
+.map-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 2px 10px;flex-wrap:wrap}
+.map-head h3{font-size:14px;margin:0;color:var(--navy)}
+.map-head span{font-size:11.5px;color:var(--muted)}
+
+.branch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.branch{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;min-width:0;transition:border-color .15s,box-shadow .15s}
+.branch.open{border-color:#a8d2ce;box-shadow:0 6px 18px rgba(22,140,136,.08)}
+.branch-head{
+  width:100%;border:0;background:#fff;text-align:left;
+  padding:14px;display:flex;align-items:center;gap:10px;min-height:60px;
+}
+.branch-head:hover{background:#fbfdfd}
+.branch-num{
+  width:28px;height:28px;border-radius:9px;background:#edf2f6;color:#486178;
+  display:grid;place-items:center;font-size:10.5px;font-weight:900;flex:none;
+}
+.branch-title{font-size:12px;line-height:1.35;font-weight:800;color:#263b52;flex:1}
+.branch-count{font-size:10.5px;color:#7b8da0;white-space:nowrap}
+.chev{font-size:16px;color:#8294a6;transition:transform .15s;flex:none}
+.branch.open .chev{transform:rotate(180deg)}
+
+.points{display:none;padding:0 11px 12px;border-top:1px solid #edf1f5}
+.branch.open .points{display:block}
+.point{margin-top:8px;border:1px solid #e5ebf1;border-radius:10px;overflow:hidden}
+.point-btn{
+  width:100%;border:0;background:#f9fbfd;text-align:left;
+  padding:11px 12px;display:flex;gap:9px;align-items:flex-start;
+  color:#33475c;font-size:12.5px;line-height:1.45;min-height:44px;
+}
+.point-btn:hover{background:#f1f7f8}
+.point-dot{width:6px;height:6px;background:var(--teal);border-radius:50%;margin-top:6px;flex:none}
+.point-summary{flex:1}
+.point-status{font-size:10px;font-weight:700;color:#8393a3;white-space:nowrap;padding-top:2px}
+.point-detail{
+  display:none;padding:12px;background:#fff;
+  font-size:13px;line-height:1.65;color:#394c60;border-top:1px solid #edf1f5;
+  word-break:break-word;
+}
+.point.expanded .point-detail{display:block}
+.point.expanded .point-btn{background:#eef7f6;color:#155e5c;font-weight:600}
+.point-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.know-btn{
+  border:1px solid #cfe3df;background:#f2faf8;color:#17716c;
+  border-radius:9px;padding:8px 12px;font-size:11.5px;font-weight:800;min-height:36px;
+}
+.know-btn.done{background:#168c88;color:white;border-color:#168c88}
+
+/* Prev / Next Page Footer Navigation */
+.page-pager{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:16px;
+}
+.pager-btn{
+  flex:1;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--navy);
+  border-radius:12px;
+  padding:12px 14px;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-height:54px;
+}
+.pager-btn.next{text-align:right;align-items:flex-end}
+.pager-btn small{font-size:10px;font-weight:800;color:var(--teal);letter-spacing:.5px}
+.pager-btn span{font-size:12.5px;font-weight:700;color:var(--ink);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.pager-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.notice{margin-top:15px;padding:14px 16px;border:1px solid #f0d9a8;background:#fff8e9;border-radius:12px;color:#73541d;font-size:12.5px;line-height:1.6}
+.notice strong{display:block;margin-bottom:4px}
+.footer-note{font-size:11px;color:#8795a4;text-align:center;margin:18px 0 28px}
+.hidden{display:none!important}
+
+/* Search Results */
+.results{margin:0 0 14px;padding:14px}
+.results h3{font-size:13.5px;margin:0 0 9px}
+.result-row{
+  display:block;width:100%;text-align:left;background:#f8fafc;
+  border:1px solid #e7edf3;border-radius:10px;padding:11px 12px;
+  margin-top:8px;font-size:12.5px;color:#33475c;min-height:46px;
+}
+.result-row small{display:block;color:#7b8da0;margin-top:4px;font-size:11px}
+
+/* Recall & Quiz Modes */
+.mode-panel{padding:20px}
+.mode-panel h2{margin:0 0 6px;font-size:20px;color:var(--navy)}
+.mode-panel .intro{font-size:13px;color:var(--muted);margin:0 0 17px;line-height:1.55}
+.quiz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#6b7d90;font-size:12px;font-weight:600;margin-bottom:12px}
+.quiz-question{font-size:17px;line-height:1.45;color:#203750;font-weight:750;margin:12px 0 16px}
+.option-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.option{
+  border:1px solid var(--line);background:#fbfcfe;border-radius:11px;
+  padding:13px 14px;text-align:left;color:#33475c;font-size:13.5px;
+  min-height:48px;line-height:1.4;
+}
+.option:hover{border-color:#9dcac5;background:#f0f8f7}
+.option.selected{border-color:var(--teal);background:#eaf6f4;color:#155d5b;font-weight:700}
+.option.correct{border-color:#36a47b;background:#e9f8f1;color:#14533c;font-weight:700}
+.option.wrong{border-color:#d96c63;background:#fff0ee;color:#7c241d}
+.feedback{margin-top:14px;padding:13px 14px;border-radius:11px;background:#f0f5f8;color:#40566d;font-size:13px;line-height:1.55}
+.quiz-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+
+.flashcard{
+  border:1px solid var(--line);background:#fbfcfe;border-radius:14px;
+  padding:24px 18px;min-height:190px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+}
+.flashcard .label{font-size:10.5px;color:var(--teal);font-weight:900;letter-spacing:1px}
+.flashcard h3{font-size:17px;color:var(--navy);margin:10px 0;line-height:1.4}
+.flashcard p{font-size:13.5px;color:#465b71;line-height:1.65;max-width:680px;margin:6px 0 0}
+.flash-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.score{font-size:32px;color:var(--teal);font-weight:900;margin:12px 0}
+.source-chip{display:inline-block;background:#f0f3f7;color:#718297;padding:5px 9px;border-radius:7px;font-size:10.5px;margin-top:10px}
+
+/* Tablet Breakpoint */
+@media(max-width:1100px){
+  .branch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Mobile Slide-Out Drawer & Compact Layout */
+@media(max-width:840px){
+  .topbar{padding:10px 12px;flex-wrap:wrap}
+  .menu-toggle{display:inline-flex}
+  .brand p{display:none}
+  .brand h1{font-size:15px}
+  .top-actions{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:6px;
+  }
+  .mode-btn{padding:8px 6px;font-size:12px;text-align:center}
+
+  .layout{grid-template-columns:1fr;padding:12px;gap:12px}
+  .mobile-topic-bar{display:flex}
+
+  /* Off-canvas drawer */
+  .sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    bottom:0;
+    width:min(84vw,320px);
+    max-height:100vh;
+    border-radius:0 18px 18px 0;
+    border:0;
+    z-index:50;
+    transform:translateX(-105%);
+    transition:transform .24s cubic-bezier(.22,1,.36,1);
+    box-shadow:8px 0 30px rgba(10,22,38,.25);
+    padding-bottom:calc(20px + env(safe-area-inset-bottom));
+  }
+  .sidebar.open{transform:translateX(0)}
+  .drawer-header{display:flex}
+
+  .toolbar{flex-direction:column;align-items:stretch}
+  .search-wrap input{font-size:16px} /* Prevents iOS auto-zoom on focus */
+  .toolbar-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .hero{padding:16px}
+  .hero h2{font-size:19px}
+  .central{width:100%}
+  .branch-grid{grid-template-columns:1fr}
+  .option-list{grid-template-columns:1fr}
+  .quiz-actions .action-btn,.flash-actions .action-btn{flex:1}
+  .mode-panel{padding:16px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand-group">
+    <button id="menuToggle" class="menu-toggle" type="button" aria-label="Open topic menu" aria-expanded="false">☰</button>
+    <div class="brand">
+      <div class="brand-mark">3231</div>
+      <div class="brand-text">
+        <h1>CSE 3231 • Revision Studio</h1>
+        <p>Microprocessor & Microcontroller · Offline study website</p>
+      </div>
+    </div>
+  </div>
+  <div class="top-actions" role="tablist">
+    <button id="mindBtn" class="mode-btn active" type="button">Mind Map</button>
+    <button id="recallBtn" class="mode-btn" type="button">Quick Recall</button>
+    <button id="quizBtn" class="mode-btn" type="button">Take a Quiz</button>
+  </div>
+</header>
+
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+<div class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="Topic navigation">
+    <div class="drawer-header">
+      <strong>All 20 Study Pages</strong>
+      <button id="drawerClose" class="drawer-close" type="button" aria-label="Close topic menu">✕</button>
+    </div>
+    <div class="progress-box">
+      <div class="progress-row"><span>REVISION PROGRESS</span><span id="progressText">0%</span></div>
+      <div class="track"><span id="progressBar"></span></div>
+      <div style="font-size:11px;color:#667a8c;margin-top:7px" id="progressCount">0 points marked as known</div>
+    </div>
+    <div class="side-label">TOPIC MAP · 20 STUDY PAGES</div>
+    <nav class="nav-list" id="topicNav"></nav>
+  </aside>
+
+  <main class="main">
+    <div class="mobile-topic-bar" id="mobileTopicBar">
+      <div class="mobile-topic-info">
+        <small id="mobilePageNum">PAGE 01 / 20</small>
+        <span id="mobilePageTitle">One map, 13 topic groups</span>
+      </div>
+      <button id="mobileTopicsBtn" class="mobile-topic-btn" type="button">Topics ▾</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search topic, register, formula, instruction..." aria-label="Search revision content">
+      </div>
+      <div class="toolbar-btns" id="branchControls">
+        <button class="action-btn" id="expandAllBtn" type="button">Expand all</button>
+        <button class="action-btn" id="collapseAllBtn" type="button">Collapse all</button>
+      </div>
+    </div>
+
+    <section id="searchResults" class="panel results hidden" aria-live="polite"></section>
+
+    <section id="studyView">
+      <div id="topicHero" class="panel hero"></div>
+      <div class="map-head"><h3>TOPIC BRANCHES</h3><span>Tap a branch → tap a point to reveal & mark known</span></div>
+      <div id="branchGrid" class="branch-grid"></div>
+      <div id="sourceNotice" class="notice hidden"></div>
+      <div class="page-pager" id="pagePager"></div>
+    </section>
+
+    <section id="recallView" class="panel mode-panel hidden">
+      <div class="eyebrow">ACTIVE RECALL</div>
+      <h2>Try to remember before revealing</h2>
+      <p class="intro">একটি key point দেখানো হবে। আগে নিজে মনে করার চেষ্টা করো, তারপর Reveal Answer চাপো।</p>
+      <div class="flashcard" id="flashcard">
+        <div class="label">RECALL PROMPT</div><h3 id="flashPrompt">Press “New card” to begin.</h3>
+        <p id="flashAnswer" class="hidden"></p>
+      </div>
+      <div class="flash-actions">
+        <button class="action-btn" id="revealFlash" type="button">Reveal answer</button>
+        <button class="action-btn primary" id="newFlash" type="button">New card</button>
+      </div>
+    </section>
+
+    <section id="quizView" class="panel mode-panel hidden">
+      <div class="eyebrow">SELF-ASSESSMENT</div>
+      <h2>Test what you remember</h2>
+      <p class="intro">প্রশ্নগুলো তোমার uploaded solution-এর তথ্য থেকে তৈরি। উত্তর নির্বাচন করে Check Answer চাপো।</p>
+      <div id="quizArea"></div>
+    </section>
+
+    <div class="footer-note">Content basis: Luba_M&M.pdf · 102 pages · Topic-wise revision summary · Works offline</div>
+  </main>
+</div>
+
+<script id="studyData" type="application/json">{"pages": [{"section": "START HERE • HOW TO REVISE", "title": "One map, 13 topic groups", "subtitle": "প্রথমে Central Concept দেখো; তারপর branch ধরে keywords, formula ও example recall করো।", "central": "CSE 3231 • COMPLETE REVISION", "source": "Source overview p.1", "cards": [{"title": "PART A • MICROPROCESSOR", "items": ["8086 / 8085 ভিত্তি, architecture, bus operation", "Registers & FLAGS → data, segment, pointer, status/control", "Memory → segmentation, physical address, banks, models", "Assembly → directives, MOV/XCHG, arithmetic, CMP/TEST, jumps", "DOS/BIOS, PSP, strings, assembly programs"]}, {"title": "PART B • MICROCONTROLLER", "items": ["MCU basics → microprocessor vs MCU, ARM vs x86, STM32", "Cortex-M3 → core registers, xPSR/APSR, shift/rotate", "LDR/STR, IT block, MOVT, bit counting", "STM32 → bit-band formula, RCC, clock, APB", "Peripherals → GPIO, NVIC, power, timers, SPI/USART"]}, {"title": "FAST NUMBERS", "items": ["8085: 8-bit data bus • 16-bit address bus • 64 KB", "8086: 16-bit data bus • 20-bit address bus • 1 MB", "8086 I/O address space: 64K ports", "8086 instruction queue: 6 bytes", "STM32F103x8: Cortex-M3 • 32-bit • max SYSCLK 72 MHz"]}, {"title": "CORE FORMULAS", "items": ["8086 physical address = Segment × 10H + Offset", "8-bit signed range: −128 to +127", "8-bit unsigned range: 0 to 255", "Bit-band alias = 0x42000000 + (byte offset × 32) + (bit × 4)", "Memory word: even address → 1 cycle; odd address → 2 cycles"]}, {"title": "EXAM PRIORITY", "items": ["★ = high-priority / repeated in source topic map", "Tables: compare 8085/8086, RISC/CISC, BIOS/DOS", "Diagrams: EU/BIU, multiplexing, memory banks, PSR", "Numericals: flags, segment:offset, bit-band address", "Programs: palindrome, average, bit manipulation"]}, {"title": "SOURCE LIMITS • CHECK", "items": ["Topic 9 (8255A / I/O decoding): detailed solution নেই", "Topic 6-এর procedure / interrupt subtopics 6.1–6.3 নেই", "2024 GPIO blink question-এ complete code নেই", "কিছু source answer-এ inconsistency আছে; marked correction দেখো", "Missing content invent না করে gap হিসেবে চিহ্নিত করা হয়েছে"]}]}, {"section": "01 • MICROPROCESSOR FUNDAMENTALS", "title": "Microprocessor Fundamentals", "subtitle": "Definition → functions → boot process → 8085/8086 → architecture concepts", "central": "MICROPROCESSOR", "source": "pp.2–10", "cards": [{"title": "DEFINITION & WORD SIZE", "items": ["Microprocessor = CPU implemented on a single IC chip.", "N-bit processor → word size is N bits; data path / operation size depends on architecture.", "8086 = 16-bit; 80386 = 32-bit; AMD Athlon 64 = 64-bit.", "16-bit ≠ total storage capacity; it describes the processor's word size."]}, {"title": "MAIN FUNCTIONS", "items": ["Data transfer → register, memory, I/O.", "Arithmetic → ADD, SUB, MUL, DIV.", "Logic → AND, OR, NOT, XOR, compare.", "Storage → temporary values in registers.", "Program control → jump, branch, call.", "I/O + timing/control → coordinate read/write operations."]}, {"title": "BOOT + COMMUNICATION FLOW", "items": ["Boot: Power ON → BIOS/UEFI → POST → hardware initialization.", "Boot device → bootloader → OS kernel → drivers/services → ready screen.", "Communication: address bus selects target; control bus says Read or Write.", "Decoder selects device; data bus transfers data; READY may add wait states."]}, {"title": "8085 vs 8086", "items": ["8085: 8-bit data • 16-bit address • 64 KB memory.", "8086: 16-bit data • 20-bit address • 1 MB memory.", "8086 has 6-byte prefetch queue; 8085 has no such queue.", "8086 supports Minimum / Maximum modes; 8085 is simpler.", "8086 uses BIU + EU for parallel work."]}, {"title": "ADDRESS / I/O CAPABILITY", "items": ["8086 memory: 2²⁰ = 1,048,576 bytes = 1 MB.", "I/O address space: 16-bit port address → 2¹⁶ = 64K ports.", "20-bit address bus ≠ 20-bit data transfer; data bus is 16-bit.", "Address width determines addressable locations; data width determines transfer size."]}, {"title": "RISC / CISC • ARCHITECTURE", "items": ["RISC: simple, usually fixed-length instructions; load/store; easier pipeline. Examples: ARM, RISC-V.", "CISC: larger/complex instructions; variable length; many addressing modes. Example: 8086/x86.", "8086 = Von Neumann: shared instruction/data memory space and external data bus.", "6-byte queue improves prefetching; it does not make 8086 Harvard.", "CS paths → software / AI / cybersecurity; CE paths → hardware / embedded / firmware / robotics; both share core computing courses."]}]}, {"section": "02 • 8086 ARCHITECTURE & BUS", "title": "8086 Architecture, Pins & Bus Operation", "subtitle": "BIU fetches / communicates; EU decodes / executes. Multiplexing saves pins.", "central": "8086 • BIU + EU", "source": "pp.11–15", "cards": [{"title": "BIU • BUS INTERFACE UNIT", "items": ["Memory / I/O communication; instruction fetch; data read/write.", "CS, DS, SS, ES = four 16-bit segment registers.", "IP = offset of next instruction; address generator creates physical address.", "6-byte queue → BIU fetches while EU executes.", "Physical address = Segment × 10H + Offset."]}, {"title": "EU • EXECUTION UNIT", "items": ["Instruction decoder + control circuit.", "ALU → arithmetic, logic, compare.", "AX/BX/CX/DX → general-purpose registers.", "SP/BP/SI/DI → stack, base, source, destination addressing.", "FLAGS → operation status + control."]}, {"title": "MULTIPLEXING • WHY?", "items": ["Same physical pins carry address and data at different times → fewer pins.", "AD0–AD15: lower address during T1; data during T2–T4.", "A16/S3–A19/S6: upper address during T1; status later.", "BHE̅/S7: high-byte enable during T1; status later."]}, {"title": "DEMULTIPLEXING • ALE", "items": ["T1: address appears on multiplexed lines; ALE goes HIGH.", "External latch captures address.", "ALE LOW → latch holds address output.", "T2–T4: AD lines become data lines; latched address stays available.", "Memory can now use address and data separately."]}, {"title": "IMPORTANT SIGNALS", "items": ["RD̅ / WR̅ → memory or I/O read/write; M/IO̅ → memory vs I/O.", "DT/R̅ + DEN̅ → control external data-bus transceiver.", "INTR = maskable interrupt; NMI = non-maskable interrupt.", "READY LOW → wait states; RESET initializes CPU; CLK provides timing.", "HOLD / HLDA → bus request / acknowledgement; MN/MX selects mode.", "TEST works with WAIT; QS1/QS0 show queue status; LOCK prevents other bus masters."]}, {"title": "BUS CYCLE • QUICK FLOW", "items": ["T1 → address + ALE capture.", "T2 → bus direction / control setup.", "T3 → data transfer; READY may add wait state(s).", "T4 → cycle completes; bus returns to idle / next cycle.", "One bus cycle = one basic bus transaction, not necessarily one instruction."]}]}, {"section": "03 • REGISTERS & FLAGS", "title": "8086 Registers & FLAGS", "subtitle": "Remember registers by job; remember flags by condition.", "central": "8086 • REGISTERS + FLAGS", "source": "pp.15–29", "cards": [{"title": "DATA REGISTERS", "items": ["AX (Accumulator) → arithmetic, logic, MUL/DIV, I/O.", "BX (Base) → data + base addressing.", "CX (Count) → LOOP, REP, shift count via CL.", "DX (Data) → MUL/DIV high half; variable I/O port.", "Each 16-bit register splits into H/L bytes: AH/AL, BH/BL, CH/CL, DH/DL."]}, {"title": "SEGMENT + POINTER", "items": ["CS:IP → next instruction; DS:offset → data.", "SS:SP or SS:BP → stack.", "ES:DI → string destination (common use).", "SI = Source Index; DI = Destination Index.", "IP = next instruction offset; jump/call/interrupt can change it."]}, {"title": "6 STATUS FLAGS", "items": ["CF → carry out / borrow (unsigned).", "PF → even number of 1s in lower 8 result bits.", "AF → carry/borrow between bit 3 and bit 4; BCD.", "ZF → result is zero.", "SF → copies MSB; 1 means negative in signed form.", "OF → signed result outside representable range."]}, {"title": "3 CONTROL FLAGS", "items": ["TF → single-step debugging.", "IF → enables maskable interrupts when set.", "DF → string direction: 0 increment; 1 decrement.", "8086 FLAGS register = 16 bits; 9 active flags = 6 status + 3 control."]}, {"title": "SIGNED vs UNSIGNED", "items": ["8-bit signed: −128 to +127; unsigned: 0 to 255.", "Signed overflow → OF = 1 when signed range exceeded.", "Unsigned carry/borrow → CF indicates carry out / borrow.", "+127 + 1 → 80H; OF=1 (signed overflow).", "255 + 1 → 00H; CF=1 (unsigned carry)."]}, {"title": "FLAG NUMERICAL • CORRECTED", "items": ["SUB AX,BX: 8000H − 0001H = 7FFFH.", "CF=0, PF=1, AF=1, ZF=0, SF=0, OF=1.", "PF correction: 7FFFH lower byte = FFH = eight 1s → even parity → PF=1.", "ADD FFFFH + FFFFH → AX=FFFEH; CF=1, PF=0, AF=1, ZF=0, SF=1, OF=0.", "PUSHF → stack; POP AX → saved FLAGS copied into AX."]}]}, {"section": "04 • MEMORY ORGANIZATION", "title": "Memory Segmentation & Physical Address", "subtitle": "Segment = base area; Offset = position inside that segment.", "central": "SEGMENT : OFFSET", "source": "pp.29–36", "cards": [{"title": "MEMORY SEGMENTATION", "items": ["8086 has 1 MB address space; divided logically into segments.", "Each segment can be up to 64 KB.", "Separates code, data, stack and extra data.", "Different segments may overlap in physical memory.", "Registers: CS, DS, SS, ES."]}, {"title": "PHYSICAL ADDRESS FORMULA", "items": ["Physical Address = Segment × 10H + Offset.", "×10H = shift segment left by 4 bits (append one hex 0).", "Example: 2000H:1000H → 20000H + 01000H = 21000H.", "20-bit result goes to the address bus."]}, {"title": "SEGMENT REGISTER MAP", "items": ["CS → code; works with IP.", "DS → variables / data; common offset SI or direct address.", "SS → stack; works with SP / BP.", "ES → extra segment; often destination in string operation with DI."]}, {"title": "REVERSE NUMERICAL", "items": ["Given Physical = 1256AH.", "Segment 1256H → base 12560H; offset = 000AH.", "Segment 1240H → base 12400H; offset = 016AH.", "Both 1256:000A and 1240:016A point to 1256AH.", "Check: segment base + offset must equal physical address."]}, {"title": "VALIDITY CHECK", "items": ["Given Physical 80FBDH and Offset BFD2H → no valid segment.", "Reason: segment × 10H always ends in hex 0; physical low nibble must equal offset low nibble.", "80FBD ends D; BFD2 ends 2 → mismatch.", "Do not force an invalid segment value; flag likely question typo."]}, {"title": "MEMORY MODELS", "items": ["Tiny → one shared code/data segment.", "Small → 1 code + 1 data.", "Medium → multiple code + 1 data.", "Compact → 1 code + multiple data.", "Large → multiple code + multiple data; Huge → large data objects via special handling."]}]}, {"section": "04 • MEMORY ORGANIZATION", "title": "8086 Memory Banks & Byte / Word Access", "subtitle": "16-bit data bus is split into two 8-bit banks; alignment decides cycle count.", "central": "EVEN BANK + ODD BANK", "source": "pp.36–40", "cards": [{"title": "TWO MEMORY BANKS", "items": ["Even / lower bank → even addresses; connected to D0–D7.", "Odd / upper bank → odd addresses; connected to D8–D15.", "Each bank = 8 bits; together = 16-bit data path.", "A0 and active-low BHE̅ select bank(s)."]}, {"title": "BANK SELECT", "items": ["A0=0, BHE̅=0 → both banks enabled (even-address word).", "A0=0, BHE̅=1 → odd bank only.", "A0=1, BHE̅=0 → even bank only.", "A0=1, BHE̅=1 → neither bank selected.", "0 = active for BHE̅."]}, {"title": "BYTE ACCESS", "items": ["Byte at even address → lower bank D0–D7; 1 cycle.", "Byte at odd address → upper bank D8–D15; 1 cycle.", "A byte is only 8 bits, so one bank is enough."]}, {"title": "WORD AT EVEN ADDRESS", "items": ["Example: word starts at 2000H.", "Low byte 2000H → D0–D7.", "High byte 2001H → D8–D15.", "Both banks work simultaneously → 1 bus cycle."]}, {"title": "WORD AT ODD ADDRESS", "items": ["Example: word starts at 2001H.", "Cycle 1: low byte at 2001H through D8–D15.", "Cycle 2: high byte at 2002H through D0–D7.", "Bytes lie across aligned word boundaries → 2 bus cycles."]}, {"title": "ONE-LOOK REVISION", "items": ["Byte + even → 1 cycle; Byte + odd → 1 cycle.", "Word + even → 1 cycle; Word + odd → 2 cycles.", "16-bit bus can transfer 16 bits at once only when both banks align.", "Memory banking improves transfer efficiency; it does not make every word one-cycle."]}]}, {"section": "05 • ASSEMBLY LANGUAGE & INSTRUCTION SET", "title": "Assembler Directives, MOV / XCHG & Arithmetic", "subtitle": "Directive = assembler instruction; machine instruction = CPU action.", "central": "8086 • INSTRUCTION SET", "source": "pp.41–47", "cards": [{"title": "PSEUDO-OP / DIRECTIVE", "items": ["Controls assembly; not executed by CPU as a machine instruction.", "DB / DW / DD → define byte / word / doubleword.", "EQU → symbolic constant; DUP → repeat / reserve values.", "SEGMENT / ENDS; PROC / ENDP; ASSUME; ORG; END.", ".DATA / .CODE / .STACK → organize program sections and stack."]}, {"title": "QUICK DIRECTIVE EXAMPLES", "items": ["MAX EQU 100 → MAX is constant 100.", "NUM DB 10 → one byte initialized to 10.", "ARR DB 5 DUP(0) → five zero bytes.", ".STACK 100H → reserves 256 bytes for stack.", "LEA SI, ARRAY → loads effective offset address into SI (instruction, not directive)."]}, {"title": "MOV • COPY", "items": ["MOV destination, source → copy source to destination; source unchanged.", "Example: MOV AX,BX.", "No memory-to-memory MOV.", "Operands must have same size.", "Immediate cannot be moved directly into segment register; CS and IP cannot be destination."]}, {"title": "XCHG • SWAP", "items": ["XCHG destination, source → exchange two values.", "AX=10, BX=20 → XCHG AX,BX → AX=20, BX=10.", "No memory-to-memory XCHG; same operand size required.", "Immediate data and segment registers are not allowed."]}, {"title": "ARITHMETIC", "items": ["ADD D,S → D = D + S; SUB D,S → D = D − S.", "INC D → D+1; DEC D → D−1.", "INC / DEC do not change CF.", "DIV r/m8: AX ÷ operand → AL quotient, AH remainder.", "DIV r/m16: DX:AX ÷ operand → AX quotient, DX remainder."]}, {"title": "DIV EXAMPLE", "items": ["DX=0000H; AX=000FH; BX=0002H.", "DIV BX → 15 ÷ 2 = quotient 7, remainder 1.", "AX=0007H; DX=0001H; BX unchanged.", "For 16-bit DIV, dividend is the combined DX:AX value."]}]}, {"section": "05 • ASSEMBLY LANGUAGE & INSTRUCTION SET", "title": "Compare, Test, Clear & Conditional Jumps", "subtitle": "CMP / TEST update flags without saving a result; jump reads the flags.", "central": "FLAGS → DECISION → JUMP", "source": "pp.48–51", "cards": [{"title": "SUB vs CMP", "items": ["SUB AX,BX → subtracts and stores result in AX.", "CMP AX,BX → performs subtraction internally; stores no result.", "Both update flags.", "CMP is normally followed by a conditional jump."]}, {"title": "AND vs TEST", "items": ["AND D,S → bitwise AND; stores result in D.", "TEST D,S → bitwise AND for checking; stores no result.", "TEST updates flags without changing original operands.", "TEST AL,01H; JZ EVEN → LSB=0 means even."]}, {"title": "CLEAR A REGISTER", "items": ["MOV AX,0000H", "XOR AX,AX", "SUB AX,AX", "AND AX,0000H", "Any method makes AX = 0; XOR AX,AX is a common compact pattern."]}, {"title": "JCXZ", "items": ["Jump if CX is Zero.", "Checks CX directly; does not depend on status flags.", "MOV CX,0; JCXZ EXIT → jump because CX=0.", "Useful before LOOP when zero iterations are required."]}, {"title": "CONDITIONAL JUMP FLOW", "items": ["1. Previous instruction (e.g., CMP) sets flags.", "2. JZ / JNZ / JC / JNC etc. checks condition.", "3. True → update IP to target; false → next instruction.", "CMP AX,5; JZ EQUAL → ZF=1 when equal."]}, {"title": "RANGE PROBLEM", "items": ["8086 short conditional jump uses signed 8-bit displacement: −128 to +127 bytes.", "Far target outside range → assembler range error.", "Solution: opposite condition + near/far unconditional JMP.", "Example: CMP AX,BX; JNZ NEXT; JMP FAR_LABEL; NEXT:"]}]}, {"section": "06 • PROCEDURES, INTERRUPTS & DOS / BIOS", "title": "DOS, BIOS, INT 21H & PSP", "subtitle": "Function number selects service; parameters go into the required registers.", "central": "SOFTWARE INTERRUPTS", "source": "pp.51–57 (source only contains 6.4–6.6)", "cards": [{"title": "DOS • INT 21H", "items": ["INT 21H requests services from MS-DOS.", "Place service/function number in AH, then execute INT 21H.", "01H → keyboard input with echo; character returned in AL.", "02H → display character in DL.", "09H → display $-terminated string; 4CH → terminate program."]}, {"title": "DOS MINI PATTERNS", "items": ["Input: MOV AH,01H / INT 21H → AL receives character.", "Output: MOV AH,02H / MOV DL,'A' / INT 21H.", "String: MOV AH,09H / MOV DX,OFFSET MSG / INT 21H.", "MSG DB 'Hello$'.", "Exit: MOV AH,4CH / INT 21H → return control to DOS."]}, {"title": "BIOS INTERRUPTS", "items": ["BIOS = low-level firmware services for hardware.", "INT 10H → video / screen; INT 16H → keyboard.", "INT 13H → disk; INT 1AH → RTC / timer.", "Set function + parameters in registers; call corresponding INT; read returned values."]}, {"title": "BIOS vs DOS", "items": ["BIOS → hardware-oriented, firmware services, e.g. INT 10H / 16H / 13H.", "DOS → operating-system services, e.g. INT 21H.", "BIOS example: AH=0EH, AL='A', INT 10H.", "DOS example: AH=02H, DL='A', INT 21H."]}, {"title": "PSP • PROGRAM SEGMENT PREFIX", "items": ["DOS creates PSP before program execution.", "Size = 256 bytes = 100H.", "Stores command-line parameters, environment pointer, default DTA information and termination data.", "In a .COM program, PSP is immediately before program code."]}, {"title": "SOURCE GAP • DO NOT ASSUME", "items": ["Topic heading says Procedures, Interrupts & DOS/BIOS (34 Q).", "But detailed pages 51–57 show only INT 21H, BIOS/DOS and PSP (6.4–6.6).", "Procedure / CALL / RET and general interrupt details (6.1–6.3) are absent from this source file.", "Revise those from lecture notes / another solution set."]}]}, {"section": "07–08 • STRING INSTRUCTIONS & ASSEMBLY PROGRAMS", "title": "String Direction + Common 8086 Program Patterns", "subtitle": "DF controls string scan direction; program answers follow Input → Process → Output.", "central": "STRING + PROGRAM FLOW", "source": "pp.57–64", "cards": [{"title": "DIRECTION FLAG • DF", "items": ["DF controls automatic SI / DI update in string instructions.", "DF=0 → increment; scan low address to high address.", "DF=1 → decrement; scan high address to low address.", "CLD sets DF=0; STD sets DF=1."]}, {"title": "STRING SCAN PATTERNS", "items": ["Forward: CLD; LEA SI,STRING; MOV CX,5; REP LODSB.", "Backward: STD; LEA SI,STRING; ADD SI,4; MOV CX,5; REP LODSB.", "LODSB reads DS:[SI] into AL; SI changes by +1 or −1.", "REP repeats using CX; it does not load the whole string at once."]}, {"title": "READ y / Y, OTHERWISE EXIT", "items": ["Input: AH=01H; INT 21H → character in AL.", "CMP AL,'y'; JE DISPLAY; CMP AL,'Y'; JE DISPLAY.", "Otherwise JMP EXIT.", "DISPLAY: MOV DL,AL; AH=02H; INT 21H.", "Exit: AH=4CH; INT 21H. Input AH=01H echoes typed character."]}, {"title": "AVERAGE OF FIVE WORDS", "items": ["Initialize DS; LEA SI,NUM; CX=5; AX=0.", "SUM loop: ADD AX,[SI]; ADD SI,2; LOOP SUM.", "DX=0; BX=5; DIV BX.", "AX = quotient / average; DX = remainder.", "Store AX in AVG; example values average to 3000."]}, {"title": "PALINDROME • FLOW", "items": ["Palindrome reads same forward and backward (MADAM, LEVEL).", "Read characters until Enter (0DH); count length in CX.", "SI → first; DI → last (start + length − 1).", "Compare [SI] and [DI]; mismatch → NOTPAL.", "Match → SI++, DI--; repeat half length; display result with AH=09H."]}, {"title": "REGISTER / EXAM CHECK", "items": ["SI = source pointer; DI = destination / right-side pointer.", "CX = loop or string count; AX/AL = result / character.", "Word array pointer step = 2 bytes; byte string step = 1 byte.", "Initialize DS before accessing variables; terminate with AH=4CH / INT 21H.", "Memory hook: Start → Process → Branch → Output → Exit."]}]}, {"section": "08 • ASSEMBLY PROGRAMMING EXERCISES", "title": "Bit Manipulation & Small Logic Tasks", "subtitle": "Use masks to inspect bits; preserve the original value by working on a copy.", "central": "BIT MASK • TEST • SHIFT", "source": "pp.64–66; corrected even-bit loop", "cards": [{"title": "CLEAR REGISTER", "items": ["MOV AX,0000H → load zero.", "XOR AX,AX → self-XOR gives zero.", "SUB AX,AX → value minus itself.", "AND AX,0000H → all bits cleared."]}, {"title": "ODD / EVEN TEST", "items": ["LSB decides parity: bit0=0 → even; bit0=1 → odd.", "TEST AX,1; JZ EVEN → no data change.", "Alternative: copy AX to BX; AND BX,1; JZ EVEN.", "Alternative: DIV by 2; remainder 0 → even."]}, {"title": "ASCII CASE CONVERSION", "items": ["Upper/lower English letters differ by 20H.", "XOR AL,20H → toggle letter case.", "AND AL,0DFH → lowercase to uppercase.", "OR AL,20H → uppercase to lowercase.", "Assume AL contains an English alphabetic character."]}, {"title": "COUNT 1 BITS • 16-BIT", "items": ["Copy AX → BX to preserve original AX.", "CX=16; DX=0 (counter).", "SHR BX,1 → shifted-out bit enters CF.", "JNC NEXT; if CF=1 then INC DX.", "LOOP 16 times → DX contains number of 1s."]}, {"title": "COUNT 1 BITS • 32-BIT ARM", "items": ["R0 contains 32-bit value; R2=0; R1=32.", "LSRS R0,R0,#1 → old LSB goes to Carry.", "ADC R2,R2,#0 → add Carry to count.", "SUBS R1,R1,#1; BNE LOOP.", "Source code shifts R0; copy it first if original must remain unchanged."]}, {"title": "EVEN BIT POSITIONS • CORRECTION", "items": ["Even positions = 0,2,4,…,30 (16 bits).", "Correct order: LSRS once → count Carry → LSRS again to discard odd bit.", "Then repeat 16 times.", "Source p.84 counts after two shifts, which counts bit1,3,5… instead.", "This is a source-code correction, not a new topic."]}]}, {"section": "09 • I/O INTERFACING & ADDRESS DECODING", "title": "Topic 9 • Source Coverage Warning", "subtitle": "এই topic index-এ আছে, কিন্তু uploaded solution-এ বিস্তারিত answer pages পাওয়া যায়নি।", "central": "SOURCE GAP • 8255A / I/O", "source": "Topic index p.1; detailed solution absent", "cards": [{"title": "WHAT THE INDEX SAYS", "items": ["Topic 9: I/O Interfacing & Address Decoding (8085 / 8255A).", "Question count in topic index: 12.", "This is a listed exam topic, so do not skip it only because the solution file is silent."]}, {"title": "WHAT IS MISSING", "items": ["8255A Programmable Peripheral Interface explanation.", "8255A modes / control word / port configuration.", "Absolute vs partial address decoding.", "Address decoder diagrams and chip-select logic.", "8085 I/O interfacing examples."]}, {"title": "REVISION ACTION", "items": ["Use lecture slides / lab manual / another solved question set.", "Add a separate page for 8255A block diagram + modes.", "Add one table for absolute vs partial decoding.", "Add one worked address-range / chip-select example."]}, {"title": "DO NOT MIX UP", "items": ["Memory-mapped I/O → device registers occupy memory address space.", "Isolated I/O → separate I/O address space / I/O instructions.", "8086 has 64K I/O port addresses (16-bit port address).", "This quick reminder is conceptual; the detailed source answer is absent."]}, {"title": "SOURCE CONTROL", "items": ["This page is deliberately a coverage warning, not an invented exam answer.", "No detailed 8255A facts or diagrams were present in Luba_M&M.pdf.", "Verify mode names, control-word format and address ranges from teacher material."]}, {"title": "CHECK BEFORE EXAM", "items": ["□ 8255A architecture + ports A/B/C", "□ Mode 0 / Mode 1 / Mode 2 and BSR", "□ Address decoding diagram", "□ Full vs partial decoding comparison", "□ One 8085 interface example"]}]}, {"section": "10 • MICROCONTROLLER BASICS", "title": "Microcontroller, ARM vs x86 & STM32", "subtitle": "MCU = CPU + memory + I/O on one chip; designed for specific embedded control tasks.", "central": "MICROCONTROLLER • STM32", "source": "pp.67–70", "cards": [{"title": "MCU • DEFINITION", "items": ["A Microcontroller (MCU) is a small programmable computer integrated into a single chip.", "It contains CPU, memory (RAM and ROM/Flash), and I/O ports.", "It is designed to control specific tasks in embedded systems.", "Examples: 8051, PIC, AVR, ARM-based microcontrollers."]}, {"title": "MCU CATEGORIES • WORD LENGTH", "items": ["4-bit → simple applications such as calculators and basic electronic devices.", "8-bit → small embedded systems; examples: 8051, ATmega328.", "16-bit → more complex control applications; example: MSP430.", "32-bit → higher speed and processing power; example: ARM Cortex-M series."]}, {"title": "MCU CATEGORIES • ARCHITECTURE", "items": ["Von Neumann → single memory space for program instructions and data.", "Harvard → separate memory spaces for program instructions and data; simultaneous access is possible.", "CISC → large set of complex instructions; source example: 8051.", "RISC → smaller set of simple instructions; source example: ARM Cortex-M."]}, {"title": "MICROPROCESSOR vs MCU", "items": ["Microprocessor → CPU on a single chip; requires external RAM, ROM and I/O devices.", "Microcontroller → CPU, memory and I/O ports on a single chip.", "Microprocessor → mainly general-purpose computing; higher processing power and more external components.", "MCU → specific control applications; generally lower power and lower overall system cost.", "Examples: Intel Core i5 / 8086 vs 8051 / PIC / ATmega328."]}, {"title": "ARM vs x86 • ARM ADVANTAGES", "items": ["Low power consumption → suitable for battery-powered devices.", "Less heat generation → less cooling requirement.", "High energy efficiency → good performance with less energy.", "Simpler RISC architecture; smaller systems and lower overall cost.", "Longer battery life; suitable for smartphones, tablets, IoT and embedded systems."]}, {"title": "STM32 • HAL • DEVELOPER", "items": ["STM32 is a family of 32-bit microcontrollers developed by STMicroelectronics, based on ARM Cortex-M cores.", "CPU, RAM, Flash and peripherals include GPIO, UART, SPI, I2C, ADC and timers.", "HAL provides high-level functions without directly handling low-level hardware registers; supports reuse and easier maintenance.", "STM32 developer tasks: firmware, hardware interfacing, peripheral configuration, interrupts, communication, debugging, power management and RTOS.", "HAL example: HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET)."]}]}, {"section": "11 • ARM CORTEX-M3 CORE & INSTRUCTIONS", "title": "Cortex-M3 Core Registers & PSR", "subtitle": "R0–R12 store data; SP/LR/PC manage execution; xPSR tracks processor status.", "central": "CORTEX-M3 CORE", "source": "pp.70–75", "cards": [{"title": "CORE FEATURES", "items": ["32-bit ARMv7-M core; RISC architecture.", "Thumb-2 instruction set; 3-stage pipeline: Fetch → Decode → Execute.", "Harvard-style separate instruction/data interfaces.", "Low interrupt latency; NVIC; optional MPU; debug support.", "Designed for embedded and real-time applications."]}, {"title": "REGISTER MAP", "items": ["R0–R12 → 13 general-purpose registers.", "R13 = SP → stack; MSP / PSP.", "R14 = LR → return address.", "R15 = PC → program execution address.", "xPSR → processor status / execution state."]}, {"title": "R0–R12 GROUPS", "items": ["R0–R3 → arguments / temporary values; return values commonly in R0.", "R4–R7 → local data / temporary storage.", "R8–R12 → additional general-purpose storage.", "R13, R14, R15 are special-purpose, not general-purpose."]}, {"title": "SPECIAL CONTROL REGISTERS", "items": ["MSP = Main Stack Pointer; PSP = Process Stack Pointer.", "PRIMASK → masks configurable-priority interrupts.", "FAULTMASK → masks all except NMI.", "BASEPRI → masks interrupts at / below a priority threshold.", "CONTROL → privilege level + stack selection."]}, {"title": "xPSR = APSR + IPSR + EPSR", "items": ["APSR → arithmetic condition flags.", "IPSR → current exception number.", "EPSR → execution state information.", "Together → combined xPSR view."]}, {"title": "APSR FLAGS • N Z C V Q", "items": ["N → Negative; result MSB indicates negative.", "Z → Zero; result = 0.", "C → Carry in addition / borrow-related condition in subtraction.", "V → signed overflow.", "Q → saturation / DSP overflow condition.", "Memory hook: N–Z–C–V–Q."]}]}, {"section": "11 • ARM CORTEX-M3 CORE & INSTRUCTIONS", "title": "ARM Instructions • Shift, Load/Store & Conditional", "subtitle": "Know where bits go; know whether data moves between register and memory.", "central": "ARM • DATA OPERATIONS", "source": "pp.75–83", "cards": [{"title": "SHIFT / ROTATE", "items": ["ASR #n → right shift; fill left with sign bit.", "LSR #n → right shift; fill left with 0.", "LSL #n → left shift; fill right with 0; shifted-out bits lost.", "ROR #n → rotate right; shifted-out bits return at left.", "RRX → rotate right by 1 through Carry flag."]}, {"title": "QUICK DIFFERENCES", "items": ["ASR preserves sign; LSR inserts zeros.", "LSL multiplies unsigned value by 2ⁿ if no overflow.", "LSR divides unsigned value by 2ⁿ.", "ROR wraps bits inside register; RRX uses Carry as an extra bit.", "Source question counts differ; understand operation, then apply requested shift amount."]}, {"title": "LDR • LOAD", "items": ["LDR Rd,[Rn] → memory → register.", "Rn holds address; Rd receives the data stored at that address.", "Example: LDR R0,[R1].", "If R1=0x20000000 and memory there =25 → R0=25."]}, {"title": "STR • STORE", "items": ["STR Rd,[Rn] → register → memory.", "Rd holds data; Rn holds destination address.", "Example: MOV R0,#50; LDR R1,=0x20000000; STR R0,[R1].", "Memory[0x20000000] becomes 50."]}, {"title": "IT / CONDITIONAL EXECUTION", "items": ["CMP R0,R1 → compare; update N,Z,C,V; no result stored.", "ITT GT → next two instructions conditionally execute if GT.", "CMPGT R2,R3 updates flags again.", "MOVGT R4,R5 depends on the second CMP result.", "Thus both comparisons must be true for the final move."]}, {"title": "MOVW / MOVT", "items": ["MOVW Rd,#imm16 → loads lower 16 bits; upper half cleared.", "MOVT Rd,#imm16 → loads upper 16 bits; lower half preserved.", "MOV R0,#0x1234; MOVT R0,#0xABCD → R0=0xABCD1234.", "MOVT = Move Top; MOVW = Move Wide."]}]}, {"section": "12 • STM32 MEMORY MAP / BIT-BANDING / CLOCK", "title": "Bit-Banding • Alias Address Calculation", "subtitle": "A single 32-bit alias word maps to one original peripheral bit.", "central": "BIT-BAND ALIAS", "source": "pp.87–90", "cards": [{"title": "WHAT BIT-BANDING DOES", "items": ["Maps one bit in bit-band region to one word in alias region.", "Write 0 to alias → original bit cleared.", "Write any non-zero value → original bit set.", "Other bits in the original register remain unchanged."]}, {"title": "PERIPHERAL REGION BASES", "items": ["Peripheral bit-band region base = 0x40000000.", "Peripheral alias region base = 0x42000000.", "Original peripheral addresses supported: 0x40000000–0x400FFFFF.", "Alias addresses: 0x42000000–0x43FFFFFF."]}, {"title": "FORMULA", "items": ["byte_offset = register_address − 0x40000000.", "alias = 0x42000000 + (byte_offset × 32) + (bit_number × 4).", "Why ×32? Each original byte has 8 bits; each bit maps to 4-byte alias word.", "Why bit ×4? Each alias entry is 32 bits = 4 bytes."]}, {"title": "EXAMPLE 1 • RCC_CR BIT 0", "items": ["Register = 0x40021000; bit = 0.", "Offset = 0x21000.", "Alias = 0x42000000 + (0x21000×20H) + 0.", "Final alias = 0x42420000."]}, {"title": "EXAMPLE 2 • APB2ENR BIT 6", "items": ["Register = 0x40021018; bit = 6.", "Offset = 0x21018; offset×32 = 0x420300.", "bit×4 = 0x18.", "Alias = 0x42000000 + 0x420300 + 0x18 = 0x42420318."]}, {"title": "STR TO ALIAS", "items": ["R4 = 0x42420000 points to RCC_CR bit 0 alias.", "STR R3,[R4]: R3=0xFF / 0x21 / 0x10 → non-zero → bit SET.", "R3=0x00 → bit CLEARED.", "0x43000000 is inside alias range; maps to original 0x40080000, bit 0.", "Check original peripheral address is implemented before assuming hardware effect."]}]}, {"section": "12 • STM32 MEMORY MAP / BIT-BANDING / CLOCK", "title": "RCC, Clock Sources & APB", "subtitle": "RCC creates/selects clocks and gates peripheral clocks; APB connects peripherals.", "central": "CLOCK TREE • RCC", "source": "pp.91–95", "cards": [{"title": "RCC • MAIN JOBS", "items": ["RCC = Reset and Clock Control.", "Selects HSI / HSE / PLL and generates SYSCLK.", "Prescalers control clock frequency for buses / peripherals.", "Enables/disables peripheral clocks; controls peripheral reset.", "Clock security / low-power clock management."]}, {"title": "CLOCK SOURCES", "items": ["HSI → internal 8 MHz RC; default SYSCLK after reset.", "HSE → external crystal / clock; better accuracy.", "PLL → multiplies HSI/2 or HSE input; SYSCLK up to 72 MHz on F103x8.", "LSI → internal ~40 kHz; IWDG / RTC use.", "LSE → external 32.768 kHz; RTC use."]}, {"title": "HSE CODE FLOW", "items": ["RCC->CR |= RCC_CR_HSEON; → set HSEON bit 16.", "External high-speed oscillator is requested ON.", "while (!(RCC->CR & RCC_CR_HSERDY)); → wait while Ready bit 17 is 0.", "When HSERDY=1, loop ends; oscillator is stable.", "Real code should use timeout, not wait forever."]}, {"title": "RCC_APB2ENR", "items": ["32-bit APB2 Peripheral Clock Enable Register.", "Set bit=1 → enable peripheral clock; clear bit=0 → disable.", "IOPAEN bit2; IOPBEN bit3; IOPCEN bit4; IOPDEN bit5; IOPEEN bit6.", "ADC1 bit9; ADC2 bit10; TIM1 bit11; SPI1 bit12; USART1 bit14.", "Example: RCC->APB2ENR |= RCC_APB2ENR_IOPCEN; enables GPIOC clock."]}, {"title": "APB BUS", "items": ["APB = simple, low-cost, low-power peripheral bus.", "APB1 max 36 MHz; APB2 max 72 MHz on STM32F103x8.", "APB1: USART2/3, SPI2, I2C1/2, TIM2–TIM7.", "APB2: USART1, SPI1, ADC1/2, TIM1, GPIO ports.", "Clock enable controlled by RCC registers."]}, {"title": "APB SIGNALS / FLOW", "items": ["PCLK → peripheral bus clock.", "PADDR → peripheral address; PWRITE → read/write direction.", "PSEL → selects peripheral; PENABLE → enables access phase.", "Synchronous bus; processor communicates with selected peripheral.", "APB is optimized for simpler peripheral transfers, not high-throughput memory."]}]}, {"section": "13 • STM32 PERIPHERALS", "title": "GPIO, NVIC & Low-Power Modes", "subtitle": "GPIO connects hardware; NVIC prioritizes interrupts; power modes trade function for energy.", "central": "STM32 • CONTROL", "source": "pp.95–99", "cards": [{"title": "GPIO • WHAT / WHY", "items": ["General-Purpose Input/Output pin connects MCU to external hardware.", "Input → read button / switch / sensor; HIGH=1, LOW=0.", "Output → drive LED / relay / control signal HIGH or LOW.", "Alternate function → UART, SPI, I2C, timer signals."]}, {"title": "GPIOC REGISTER MAP", "items": ["RCC_APB2ENR → enable GPIOC clock (IOPCEN bit 4).", "GPIOC_CRH → configures PC8–PC15; 4 bits per pin.", "PC13 uses bits 23–20.", "GPIOC_BSRR → set/reset pin atomically; GPIOC_BRR → reset pin.", "GPIOC_CRH &= ~(0xF<<20) clears PC13 config bits only; it does not finish configuring mode."]}, {"title": "GPIO BLINK FLOW", "items": ["1. Enable GPIOC clock via RCC_APB2ENR.", "2. Configure PC13 using GPIOC_CRH.", "3. Set pin using GPIOC_BSRR.", "4. Delay loop makes visible pause.", "5. Reset pin using GPIOC_BRR; repeat.", "Source question lists registers but does not provide complete code."]}, {"title": "NVIC", "items": ["Nested Vectored Interrupt Controller manages interrupts / exceptions.", "Priority → important interrupt handled first.", "Nesting → higher-priority ISR can interrupt lower-priority ISR.", "Enable/disable individual interrupts; vector table identifies ISR.", "Automatic stacking supports fast response."]}, {"title": "THREE LOW-POWER MODES", "items": ["Sleep → CPU clock stopped; peripheral clocks continue; wake by interrupt/event.", "Stop → CPU + most peripheral clocks stopped; SRAM/registers preserved; lower power.", "Standby → lowest power; main regulator off; SRAM lost; wake from selected sources / reset.", "Power: Sleep < Stop < Standby (increasing savings)."]}, {"title": "WAKE / MEMORY SUMMARY", "items": ["Sleep: fastest wake; peripherals may keep running.", "Stop: memory retained; clocks need restoration after wake.", "Standby: application restarts; SRAM contents lost.", "Choose based on required wake time, memory retention and power target."]}]}, {"section": "13 • STM32 PERIPHERALS", "title": "Timers, RTC, Watchdog, SPI & USART", "subtitle": "Learn each peripheral by its one-line job, key features and application.", "central": "PERIPHERALS • QUICK MAP", "source": "pp.99–102", "cards": [{"title": "RTC • REAL-TIME CLOCK", "items": ["Maintains time/date: seconds, minutes, hours, date.", "Can use 32.768 kHz LSE; backup supply preserves time.", "Alarms + periodic interrupts.", "Use: clock, calendar, data logging."]}, {"title": "TIM1 • ADVANCED TIMER", "items": ["16-bit timer + 16-bit prescaler.", "PWM, input capture, complementary PWM.", "Dead-time insertion + break input for motor safety.", "Use: motor control, power converters, precise PWM."]}, {"title": "GENERAL TIMERS • TIMx", "items": ["Timing, counting and signal measurement.", "Prescaler + auto-reload; up/down modes (timer-dependent).", "Input capture, output compare, PWM; interrupts / DMA (depending on timer).", "Use: delays, frequency measurement, event counting."]}, {"title": "WATCHDOG + SYSTICK", "items": ["Watchdog detects software hang; resets MCU if not refreshed in time.", "IWDG → independent LSI clock; WWDG → APB1 clock / refresh window.", "SysTick → 24-bit down-counter in Cortex-M3.", "Periodic interrupt; common 1 ms system tick for RTOS / delay."]}, {"title": "SPI", "items": ["Synchronous; clock line required; full duplex.", "Master controls one or more slaves.", "MOSI: master→slave; MISO: slave→master.", "SCK = clock; SS/CS = slave select.", "Fast; use with sensors, displays, memory, ADC/DAC."]}, {"title": "USART", "items": ["Universal Synchronous/Asynchronous Receiver Transmitter.", "Supports synchronous + asynchronous; full duplex.", "TX transmits; RX receives; baud rate configurable.", "Data bits, parity, stop bits; interrupt / DMA support.", "Use: PC, GPS, Bluetooth and MCU-to-MCU communication."]}]}, {"section": "FINAL • SOURCE AUDIT & LAST-MINUTE RECALL", "title": "What to memorize + what to verify", "subtitle": "এই পৃষ্ঠা revision-এর আগে source gap ও correction মনে করিয়ে দেবে।", "central": "FINAL CHECK", "source": "Audit of Luba_M&M.pdf, pp.1–102", "cards": [{"title": "TOP FORMULAS", "items": ["8086 physical = Segment×10H + Offset.", "8086 memory = 2²⁰ = 1 MB; I/O ports = 2¹⁶ = 64K.", "Signed 8-bit: −128…+127; unsigned: 0…255.", "Bit-band alias = 0x42000000 + (offset×32) + (bit×4).", "Even word = 1 cycle; odd word = 2 cycles."]}, {"title": "HIGH-VALUE DIAGRAMS", "items": ["8086 EU / BIU block diagram.", "Multiplexing + ALE + external latch.", "Even / odd memory banks and word access.", "8086 FLAGS: 6 status + 3 control.", "Cortex-M3 register map + xPSR / APSR.", "Bit-band alias and STM32 clock / APB flow."]}, {"title": "COMMON CONFUSIONS", "items": ["CF = unsigned carry/borrow; OF = signed overflow.", "CMP compares without storing; SUB stores result.", "TEST checks bits without changing data; AND stores result.", "LDR = memory→register; STR = register→memory.", "MOV copies; XCHG swaps.", "DF=0 increment; DF=1 decrement."]}, {"title": "CORRECTIONS TO SOURCE", "items": ["p.27 SUB AX,BX: PF should be 1 because FFH has 8 set bits (even parity); source table shows 0.", "pp.84–85 even-bit counter: count Carry after first shift, then shift again to skip odd bit; source order counts odd positions.", "Shift question's counts and answer's #3 illustration differ; follow the actual requested shift count.", "Do not confuse a 16-bit data bus with a 16-bit address bus."]}, {"title": "MISSING SOLUTIONS", "items": ["Topic 9: 8255A / I/O interfacing / address decoding detailed answers absent.", "Topic 6: procedures and interrupt details 6.1–6.3 absent; only 6.4–6.6 present.", "GPIO blink (2024 Q8b): complete code absent; only register roles are listed.", "Use lecture slides / teacher notes to fill these gaps."]}, {"title": "30-SECOND REVISION ROUTINE", "items": ["1. Read the central topic name.", "2. Recall each branch without looking.", "3. Check formulas / flags / register mapping.", "4. Redraw one diagram from memory.", "5. Solve one numerical or trace one code pattern.", "If a branch is missing, mark it for separate study—do not guess."]}]}], "quiz": [{"q": "8086-এর address bus কত bit?", "opts": ["8-bit", "16-bit", "20-bit", "32-bit"], "a": 2, "why": "Source অনুযায়ী 8086-এর 20-bit address bus; তাই 1 MB memory address করতে পারে।"}, {"q": "8086-এর maximum memory capacity কত?", "opts": ["64 KB", "256 KB", "1 MB", "4 GB"], "a": 2, "why": "20-bit address bus → 2²⁰ byte = 1 MB।"}, {"q": "8086 instruction queue-এর size কত?", "opts": ["4 bytes", "6 bytes", "8 bytes", "16 bytes"], "a": 1, "why": "8086 BIU একটি 6-byte instruction queue ব্যবহার করে।"}, {"q": "Physical address-এর formula কোনটি?", "opts": ["Segment + Offset", "Segment × 10H + Offset", "Segment × Offset", "Offset × 10H + Segment"], "a": 1, "why": "8086-এ segment address চার bit left shift করে offset যোগ করা হয়।"}, {"q": "CS register কোনটি locate করতে সাহায্য করে?", "opts": ["Stack data", "Program instructions", "I/O port", "Extra data only"], "a": 1, "why": "CS = Code Segment; এটি IP-এর সঙ্গে instruction address নির্ধারণ করে।"}, {"q": "8086-এর CX register প্রধানত কী কাজে লাগে?", "opts": ["Loop/count", "Stack top", "Code segment", "Interrupt vector"], "a": 0, "why": "CX loop, REP এবং shift/rotate count-এর কাজে ব্যবহৃত হয়।"}, {"q": "Unsigned arithmetic-এ carry/borrow নির্দেশ করে কোন flag?", "opts": ["OF", "SF", "CF", "ZF"], "a": 2, "why": "CF = Carry Flag; carry out বা subtraction borrow হলে set হয়।"}, {"q": "Signed overflow নির্দেশ করে কোন flag?", "opts": ["CF", "OF", "PF", "AF"], "a": 1, "why": "OF signed result representable range-এর বাইরে গেলে set হয়।"}, {"q": "PF কখন 1 হয়?", "opts": ["Result zero হলে", "Lower 8 bits-এ even number of 1s থাকলে", "Carry হলে", "MSB 1 হলে"], "a": 1, "why": "Parity Flag lower 8 result bits-এ even number of 1s হলে set হয়।"}, {"q": "FLAGS register-এর content AX-এ নেওয়ার sequence কোনটি?", "opts": ["PUSH AX / POPF", "PUSHF / POP AX", "MOV AX,FLAGS", "XCHG AX,FLAGS"], "a": 1, "why": "PUSHF flags stack-এ রাখে; POP AX তা AX-এ নেয়।"}, {"q": "Even address-এ শুরু হওয়া 16-bit word transfer সাধারণত কয়টি bus cycle নেয়?", "opts": ["1", "2", "3", "4"], "a": 0, "why": "Even address-এ lower ও upper bank একসঙ্গে কাজ করতে পারে।"}, {"q": "Odd address-এ শুরু হওয়া 16-bit word transfer কয়টি cycle নেয়?", "opts": ["1", "2", "4", "কোনোটিই নয়"], "a": 1, "why": "Word-এর দুই byte দুই aligned word boundary-তে পড়ে; তাই 2 cycle লাগে।"}, {"q": "CMP instruction-এর কাজ কী?", "opts": ["Result destination-এ store করে", "Compare করে flags update করে, result store করে না", "Register clear করে", "Memory write করে"], "a": 1, "why": "CMP internal subtraction করে flags update করে; result destination-এ রাখে না।"}, {"q": "TEST instruction সাধারণত কী কাজে ব্যবহৃত হয়?", "opts": ["দুটি value swap", "Bit pattern check", "Program terminate", "Stack push"], "a": 1, "why": "TEST bitwise AND করে flags update করে, কিন্তু operand পরিবর্তন করে না।"}, {"q": "DOS INT 21H-এ AH=09H কী করে?", "opts": ["Single character input", "Single character output", "$-terminated string output", "Program terminate"], "a": 2, "why": "AH=09H একটি $-terminated string display করে।"}, {"q": "BIOS INT 10H কোন service-এর জন্য?", "opts": ["Video/screen", "Keyboard", "Disk", "RTC"], "a": 0, "why": "Source-এ INT 10H-কে video/screen service বলা হয়েছে।"}, {"q": "DF=0 হলে string index register কী করে?", "opts": ["Decrement", "Increment", "অপরিবর্তিত থাকে", "Reset হয়"], "a": 1, "why": "DF=0 হলে SI/DI increment হয়; CLD DF clear করে।"}, {"q": "MCU-তে সাধারণত কোন কোন অংশ একই chip-এ থাকে?", "opts": ["শুধু CPU", "CPU, memory ও I/O", "শুধু RAM ও ROM", "শুধু I/O"], "a": 1, "why": "Source অনুযায়ী MCU-তে CPU, RAM/ROM বা Flash এবং I/O ports থাকে।"}, {"q": "Cortex-M3-এ R13 কোন register?", "opts": ["LR", "PC", "SP", "xPSR"], "a": 2, "why": "R13 হলো Stack Pointer; MSP ও PSP দুই stack pointer support করে।"}, {"q": "xPSR কোন তিনটি অংশ নিয়ে গঠিত?", "opts": ["R0, R1, R2", "APSR, IPSR, EPSR", "MSP, PSP, LR", "N, Z, C"], "a": 1, "why": "xPSR হলো APSR + IPSR + EPSR-এর combined view।"}, {"q": "LDR R0, [R1] কী করে?", "opts": ["R0 থেকে memory-তে data পাঠায়", "R1 address থেকে data R0-তে আনে", "R0 ও R1 swap করে", "R1 clear করে"], "a": 1, "why": "LDR memory থেকে register-এ data load করে।"}, {"q": "STR R0, [R1] কী করে?", "opts": ["Memory থেকে R0-তে load", "R0-এর data R1-এ থাকা address-এ store", "R0 clear", "R1 increment"], "a": 1, "why": "STR register-এর data memory-তে store করে।"}, {"q": "MOVT কোন অংশে 16-bit immediate value load করে?", "opts": ["Lower 16 bits", "Upper 16 bits", "সব 32 bits", "শুধু Carry flag"], "a": 1, "why": "MOVT upper 16 bits-এ value বসায় এবং lower 16 bits preserve করে।"}, {"q": "Peripheral bit-band alias region-এর base address কোনটি?", "opts": ["0x40000000", "0x41000000", "0x42000000", "0x43000000"], "a": 2, "why": "Source formula-তে peripheral alias region base 0x42000000।"}, {"q": "RCC_APB2ENR-এর IOPCEN bit কোন bit position-এ?", "opts": ["2", "3", "4", "5"], "a": 2, "why": "IOPCEN bit 4; এটি GPIOC clock enable করে।"}, {"q": "STM32F103x8-এ APB1 ও APB2-এর maximum frequency কত?", "opts": ["18 / 36 MHz", "36 / 72 MHz", "72 / 72 MHz", "8 / 16 MHz"], "a": 1, "why": "Source অনুযায়ী APB1 max 36 MHz এবং APB2 max 72 MHz।"}, {"q": "GPIOC_CRH-এর কোন bit-গুলো PC13 configure করে?", "opts": ["19–16", "23–20", "27–24", "31–28"], "a": 1, "why": "GPIOC_CRH-এ PC13-এর configuration bits হলো 23–20।"}, {"q": "NVIC-এর একটি প্রধান কাজ কী?", "opts": ["Memory segmentation", "Interrupt priority ও nesting manage করা", "Clock multiply করা", "Data bus multiplex করা"], "a": 1, "why": "NVIC interrupt priority, nesting, enable/disable এবং vector handling manage করে।"}, {"q": "STM32 Stop mode-এ SRAM content কী হয়?", "opts": ["হারিয়ে যায়", "Preserved থাকে", "Flash-এ copy হয়", "সবসময় reset হয়"], "a": 1, "why": "Source অনুযায়ী Stop mode-এ SRAM ও registers preserved থাকে।"}, {"q": "SPI-এর চারটি signal-এর মধ্যে Master Out Slave In কোনটি?", "opts": ["MISO", "MOSI", "SCK", "SS"], "a": 1, "why": "MOSI = Master Out Slave In; master থেকে slave-এ data পাঠায়।"}]}</script>
+<script>
+(function(){
+const root=document;
+const DATA=JSON.parse(root.getElementById('studyData').textContent);
+const pages=DATA.pages, questions=DATA.quiz;
+const nav=root.getElementById('topicNav'), hero=root.getElementById('topicHero'), grid=root.getElementById('branchGrid');
+const studyView=root.getElementById('studyView'), recallView=root.getElementById('recallView'), quizView=root.getElementById('quizView');
+const searchInput=root.getElementById('searchInput'), searchResults=root.getElementById('searchResults');
+const sidebar=root.getElementById('sidebar'), backdrop=root.getElementById('drawerBackdrop'), menuToggle=root.getElementById('menuToggle');
+const branchControls=root.getElementById('branchControls'), mobileTopicBar=root.getElementById('mobileTopicBar');
+
+let activePage=0, mode='mind', quizOrder=[], quizIndex=0, score=0, chosen=null, checked=false, currentFlash=null;
+const PROGRESS_KEY='cse3231_revision_known_v1';
+
+function openDrawer(){
+  sidebar.classList.add('open');
+  backdrop.classList.add('open');
+  menuToggle.setAttribute('aria-expanded','true');
+  document.body.style.overflow='hidden';
+}
+function closeDrawer(){
+  sidebar.classList.remove('open');
+  backdrop.classList.remove('open');
+  menuToggle.setAttribute('aria-expanded','false');
+  document.body.style.overflow='';
+}
+menuToggle.addEventListener('click',()=>sidebar.classList.contains('open')?closeDrawer():openDrawer());
+root.getElementById('drawerClose').addEventListener('click',closeDrawer);
+root.getElementById('mobileTopicsBtn').addEventListener('click',openDrawer);
+backdrop.addEventListener('click',closeDrawer);
+
+function loadKnown(){try{return new Set(JSON.parse(localStorage.getItem(PROGRESS_KEY)||'[]'))}catch(e){return new Set()}}
+let known=loadKnown();
+function saveKnown(){try{localStorage.setItem(PROGRESS_KEY,JSON.stringify([...known]))}catch(e){} updateProgress()}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function pointId(p,c,i){return p+'-'+c+'-'+i}
+function allPoints(){let a=[];pages.forEach((p,pi)=>p.cards.forEach((c,ci)=>c.items.forEach((it,ii)=>a.push({page:pi,card:ci,item:ii,text:it,title:c.title,id:pointId(pi,ci,ii)}))));return a}
+const points=allPoints();
+
+function updateProgress(){
+  const done=known.size, total=points.length, pct=total?Math.round(done/total*100):0;
+  root.getElementById('progressText').textContent=pct+'%';
+  root.getElementById('progressBar').style.width=pct+'%';
+  root.getElementById('progressCount').textContent=done+' / '+total+' key points marked as known';
+}
+
+function renderNav(){
+  nav.innerHTML=pages.map((p,i)=>`<button type="button" class="nav-item ${i===activePage?'active':''}" data-page="${i}"><span class="num">${String(i+1).padStart(2,'0')}</span><span>${esc(p.title)}</span></button>`).join('');
+  nav.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+    goPage(Number(b.dataset.page));
+    closeDrawer();
+  }));
+}
+
+function shortText(s){
+  const clean=s.replace(/\s+/g,' ').trim();
+  if(clean.length<=82)return clean;
+  const cut=clean.slice(0,78); const idx=cut.lastIndexOf(' ');
+  return (idx>48?cut.slice(0,idx):cut)+'…';
+}
+
+function renderPager(){
+  const pager=root.getElementById('pagePager');
+  const prev=activePage>0?pages[activePage-1]:null;
+  const next=activePage<pages.length-1?pages[activePage+1]:null;
+  pager.innerHTML=`
+    <button type="button" class="pager-btn prev" id="prevPageBtn" ${prev?'':'disabled'}>
+      <small>← PREVIOUS TOPIC</small>
+      <span>${prev?esc(prev.title):'Start of guide'}</span>
+    </button>
+    <button type="button" class="pager-btn next" id="nextPageBtn" ${next?'':'disabled'}>
+      <small>NEXT TOPIC →</small>
+      <span>${next?esc(next.title):'End of guide'}</span>
+    </button>`;
+  if(prev) root.getElementById('prevPageBtn').addEventListener('click',()=>goPage(activePage-1));
+  if(next) root.getElementById('nextPageBtn').addEventListener('click',()=>goPage(activePage+1));
+}
+
+function renderPage(){
+  const p=pages[activePage];
+  root.getElementById('mobilePageNum').textContent=`PAGE ${String(activePage+1).padStart(2,'0')} / ${pages.length}`;
+  root.getElementById('mobilePageTitle').textContent=p.title;
+
+  hero.innerHTML=`<div><div class="eyebrow">${esc(p.section)}</div><h2>${esc(p.title)}</h2><p>${esc(p.subtitle)}</p><span class="source-chip">Source: ${esc(p.source)}</span></div><div class="central"><small>CENTRAL CONCEPT</small><strong>${esc(p.central)}</strong></div>`;
+  grid.innerHTML=p.cards.map((card,ci)=>`
+  <article class="branch" data-card="${ci}">
+    <button class="branch-head" type="button" aria-expanded="false">
+      <span class="branch-num">${String(ci+1).padStart(2,'0')}</span>
+      <span class="branch-title">${esc(card.title)}</span>
+      <span class="branch-count">${card.items.length} pts</span>
+      <span class="chev">⌄</span>
+    </button>
+    <div class="points">${card.items.map((it,ii)=>{
+      const id=pointId(activePage,ci,ii), done=known.has(id);
+      return `<div class="point" data-point="${ii}">
+        <button class="point-btn" type="button" aria-expanded="false">
+          <span class="point-dot"></span><span class="point-summary">${esc(shortText(it))}</span>
+          <span class="point-status">${done?'✓ Known':'View'}</span>
+        </button>
+        <div class="point-detail"><div>${esc(it)}</div><div class="point-actions"><button class="know-btn ${done?'done':''}" data-known="${id}" type="button">${done?'✓ I know this':'Mark as known'}</button></div></div>
+      </div>`;
+    }).join('')}</div>
+  </article>`).join('');
+
+  grid.querySelectorAll('.branch-head').forEach(btn=>btn.addEventListener('click',()=>{
+    const card=btn.closest('.branch'); card.classList.toggle('open');
+    btn.setAttribute('aria-expanded',card.classList.contains('open')?'true':'false');
+  }));
+  grid.querySelectorAll('.point-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    const point=btn.closest('.point'); point.classList.toggle('expanded');
+    btn.setAttribute('aria-expanded',point.classList.contains('expanded')?'true':'false');
+  }));
+  grid.querySelectorAll('[data-known]').forEach(btn=>btn.addEventListener('click',()=>{
+    const id=btn.dataset.known;
+    if(known.has(id))known.delete(id);else known.add(id);
+    saveKnown(); renderPage();
+    const cardIndex=Number(id.split('-')[1]), itemIndex=Number(id.split('-')[2]);
+    const card=grid.querySelector(`[data-card="${cardIndex}"]`);
+    if(card){card.classList.add('open');const pt=card.querySelectorAll('.point')[itemIndex];if(pt){pt.classList.add('expanded');pt.querySelector('.point-btn').setAttribute('aria-expanded','true')}}
+  }));
+
+  const notice=root.getElementById('sourceNotice');
+  if(p.title.includes('Source Coverage')||p.title.includes('verify')){
+    notice.classList.remove('hidden');
+    notice.innerHTML='<strong>Source coverage note</strong>এই uploaded solution-এ Topic 9-এর detailed 8255A / I/O interfacing answers নেই। Procedures ও general interrupt-এর Topic 6.1–6.3 অংশও পাওয়া যায়নি। GPIO blink প্রশ্নে complete code নেই। এগুলো আলাদা lecture slide বা teacher material থেকে পূরণ করতে হবে।';
+  }else{notice.classList.add('hidden');notice.innerHTML=''}
+
+  renderPager();
+  renderNav();
+  updateProgress();
+}
+
+function goPage(i){
+  activePage=Math.max(0,Math.min(pages.length-1,i));
+  mode='mind';
+  setModeButtons();
+  showMode();
+  renderPage();
+  searchResults.classList.add('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setModeButtons(){
+  root.getElementById('mindBtn').classList.toggle('active',mode==='mind');
+  root.getElementById('recallBtn').classList.toggle('active',mode==='recall');
+  root.getElementById('quizBtn').classList.toggle('active',mode==='quiz');
+}
+
+function showMode(){
+  const isMind=mode==='mind';
+  studyView.classList.toggle('hidden',!isMind);
+  branchControls.classList.toggle('hidden',!isMind);
+  mobileTopicBar.style.display=isMind?'':'none';
+  recallView.classList.toggle('hidden',mode!=='recall');
+  quizView.classList.toggle('hidden',mode!=='quiz');
+  searchResults.classList.add('hidden');
+}
+
+root.getElementById('mindBtn').addEventListener('click',()=>{mode='mind';setModeButtons();showMode();renderPage()});
+root.getElementById('recallBtn').addEventListener('click',()=>{mode='recall';setModeButtons();showMode();newFlash()});
+root.getElementById('quizBtn').addEventListener('click',()=>{mode='quiz';setModeButtons();showMode();startQuiz()});
+root.getElementById('expandAllBtn').addEventListener('click',()=>grid.querySelectorAll('.branch').forEach(c=>{c.classList.add('open');c.querySelector('.branch-head').setAttribute('aria-expanded','true')}));
+root.getElementById('collapseAllBtn').addEventListener('click',()=>grid.querySelectorAll('.branch').forEach(c=>{c.classList.remove('open');c.querySelector('.branch-head').setAttribute('aria-expanded','false')}));
+
+searchInput.addEventListener('input',()=>{
+  const q=searchInput.value.trim().toLowerCase();
+  if(!q){searchResults.classList.add('hidden');return}
+  const matches=[];
+  pages.forEach((p,pi)=>p.cards.forEach((c,ci)=>c.items.forEach((it,ii)=>{
+    if((p.title+' '+p.section+' '+p.central+' '+c.title+' '+it).toLowerCase().includes(q))matches.push({pi,ci,ii,p,c,it});
+  })));
+  searchResults.classList.remove('hidden');
+  searchResults.innerHTML=`<h3>Search results · ${matches.length} match${matches.length===1?'':'es'}</h3>`+(matches.length?matches.slice(0,45).map(m=>`<button class="result-row" data-go="${m.pi}" data-card="${m.ci}" data-item="${m.ii}">${esc(shortText(m.it))}<small>${esc(m.p.title)} → ${esc(m.c.title)}</small></button>`).join(''):'<p style="font-size:12.5px;color:#75879a">No matching key point found.</p>');
+  searchResults.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+    goPage(Number(b.dataset.go));
+    const card=grid.querySelector(`[data-card="${b.dataset.card}"]`);
+    if(card){
+      card.classList.add('open');
+      const pt=card.querySelectorAll('.point')[Number(b.dataset.item)];
+      if(pt){
+        pt.classList.add('expanded');
+        pt.querySelector('.point-btn').setAttribute('aria-expanded','true');
+        setTimeout(()=>pt.scrollIntoView({behavior:'smooth',block:'center'}),120);
+      }
+    }
+    searchInput.value='';
+    searchResults.classList.add('hidden');
+  }));
+});
+
+function newFlash(){
+  currentFlash=points[Math.floor(Math.random()*points.length)];
+  root.getElementById('flashPrompt').textContent=currentFlash.title+' · '+shortText(currentFlash.text);
+  const ans=root.getElementById('flashAnswer');ans.textContent=currentFlash.text;ans.classList.add('hidden');
+  root.getElementById('revealFlash').textContent='Reveal answer';
+}
+root.getElementById('newFlash').addEventListener('click',newFlash);
+root.getElementById('revealFlash').addEventListener('click',()=>{
+  const ans=root.getElementById('flashAnswer');ans.classList.toggle('hidden');
+  root.getElementById('revealFlash').textContent=ans.classList.contains('hidden')?'Reveal answer':'Hide answer';
+});
+
+function startQuiz(){
+  quizOrder=questions.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,10);
+  quizIndex=0;score=0;chosen=null;checked=false;renderQuestion();
+}
+function renderQuestion(){
+  const area=root.getElementById('quizArea');
+  if(quizIndex>=quizOrder.length){
+    area.innerHTML=`<div style="text-align:center;padding:25px 10px"><div class="eyebrow">QUIZ COMPLETE</div><div class="score">${score} / ${quizOrder.length}</div><h3 style="margin:0;color:#203750">Your result</h3><p style="font-size:13px;color:#718397">ভুল হওয়া প্রশ্নগুলো Mind Map থেকে আবার revise করো।</p><button class="action-btn primary" id="restartQuiz" type="button">Try another 10 questions</button></div>`;
+    root.getElementById('restartQuiz').addEventListener('click',startQuiz);return;
+  }
+  const q=questions[quizOrder[quizIndex]];
+  area.innerHTML=`<div class="quiz-top"><span>QUESTION ${quizIndex+1} / ${quizOrder.length}</span><span>Current score: ${score}</span></div>
+  <div class="quiz-question">${esc(q.q)}</div>
+  <div class="option-list">${q.opts.map((o,i)=>`<button type="button" class="option" data-option="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')}</div>
+  <div id="quizFeedback"></div>
+  <div class="quiz-actions"><button type="button" class="action-btn" id="checkAnswer" disabled>Check answer</button><button type="button" class="action-btn primary hidden" id="nextQuestion">Next question →</button></div>`;
+  chosen=null;checked=false;
+  area.querySelectorAll('[data-option]').forEach(b=>b.addEventListener('click',()=>{
+    if(checked)return;chosen=Number(b.dataset.option);
+    area.querySelectorAll('.option').forEach(x=>x.classList.toggle('selected',x===b));
+    root.getElementById('checkAnswer').disabled=false;
+  }));
+  root.getElementById('checkAnswer').addEventListener('click',()=>{
+    if(chosen===null||checked)return;checked=true;
+    const correct=chosen===q.a;if(correct)score++;
+    area.querySelectorAll('[data-option]').forEach(b=>{
+      const n=Number(b.dataset.option);
+      if(n===q.a)b.classList.add('correct');else if(n===chosen)b.classList.add('wrong');
+    });
+    root.getElementById('quizFeedback').innerHTML=`<div class="feedback"><strong>${correct?'Correct ✓':'Not quite ✕'}</strong><br>${esc(q.why)}</div>`;
+    root.getElementById('checkAnswer').classList.add('hidden');
+    root.getElementById('nextQuestion').classList.remove('hidden');
+  });
+  root.getElementById('nextQuestion').addEventListener('click',()=>{quizIndex++;renderQuestion()});
+}
+
+renderNav();renderPage();updateProgress();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Networks Interactive Simulation Lab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      background-color: #090e1a;
+      color: #e2e8f0;
+    }
+    code, .mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.12));
+      border-left: 3px solid #22d3ee;
+      color: #67e8f9;
+    }
+    .hex-cell { cursor: pointer; transition: transform 0.18s ease, filter 0.18s ease; }
+    .hex-cell:hover { filter: brightness(1.2); }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45); }
+      50% { box-shadow: 0 0 16px 4px rgba(34, 211, 238, 0.35); }
+    }
+    .glow-active { animation: pulseGlow 1.6s infinite; }
+    .zoom-lg #moduleContent { font-size: 1.08rem; line-height: 1.7; }
+    .zoom-xl #moduleContent { font-size: 1.18rem; line-height: 1.8; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <button id="sidebarToggleBtn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700" title="সাইডবার অন/অফ করো" aria-label="Toggle Sidebar">
+        <i data-lucide="panel-left" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <i data-lucide="network" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight">CN Visual Simulation Lab</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">সাইডবার লুকিয়ে বা লেখা বড় করে ল্যাপটপে ম্যাক্সিমাম ভিউতে শেখো</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Readability Zoom Controls -->
+      <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-xs">
+        <button id="zoomNormalBtn" class="px-2 py-1 rounded bg-cyan-600 text-white font-semibold" title="Normal Text">A</button>
+        <button id="zoomLgBtn" class="px-2 py-1 rounded text-slate-300 hover:text-white font-semibold" title="Large Text">A+</button>
+        <button id="zoomXlBtn" class="px-2 py-1 rounded text-slate-300 hover:text-white font-semibold" title="Extra Large Text">A++</button>
+      </div>
+      <span id="moduleBadge" class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-medium">1 / 19</span>
+      <button id="prevModBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 flex items-center gap-1">
+        <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Prev
+      </button>
+      <button id="nextModBtn" class="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-medium text-white flex items-center gap-1">
+        Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 relative">
+    <!-- Sidebar Navigation (Toggleable on Desktop & Mobile) -->
+    <aside id="sidebar" class="fixed lg:sticky top-[57px] left-0 z-20 w-72 h-[calc(100vh-57px)] bg-slate-950/95 lg:bg-slate-950/70 border-r border-slate-800 overflow-y-auto transition-all duration-200 p-3 space-y-4 shrink-0">
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 z-10 hidden lg:hidden"></div>
+
+    <!-- Main Simulation Stage -->
+    <main id="mainStage" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6 transition-all">
+      <div id="stageHeader" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div>
+          <span id="stageCategory" class="text-xs font-semibold uppercase tracking-wider text-cyan-400"></span>
+          <h2 id="stageTitle" class="text-xl sm:text-2xl font-bold text-white mt-0.5"></h2>
+          <p id="stageSubtitle" class="text-sm text-slate-400 mt-1"></p>
+        </div>
+      </div>
+
+      <!-- Dynamic Module Container -->
+      <div id="moduleContent" class="space-y-6"></div>
+    </main>
+  </div>
+
+  <script>
+    const MODULES = [
+      { id: 'osi', cat: 'Models & Architectures', title: '1. OSI 7-Layer Model & Data Movement', subtitle: 'সাতটি লেয়ারের প্রোটোকল এবং Encapsulation / Decapsulation-এর মাধ্যমে ডেটা মুভমেন্ট', icon: 'layers' },
+      { id: 'tcpip', cat: 'Models & Architectures', title: '2. TCP/IP, Handshake & TCP vs UDP', subtitle: 'OSI বনাম TCP/IP, 3-Way Handshake, Duplicate SYN, Symmetric Close ও TCP vs UDP সিমুলেশন', icon: 'git-compare' },
+      { id: 'arpanet', cat: 'Models & Architectures', title: '3. ARPANET Model (IMP & Host)', subtitle: 'Host-to-IMP এবং IMP-to-IMP Store-and-Forward কমিউনিকেশন', icon: 'server' },
+      { id: 'switching', cat: 'Switching & Routing', title: '4. Circuit vs Packet Switching', subtitle: 'Dedicated Path vs Dynamic Store-and-Forward প্যাকেট ট্রান্সমিশন', icon: 'git-fork' },
+      { id: 'ethernet', cat: 'Switching & Routing', title: '5. Ethernet: Hub → Switch → Router', subtitle: 'Layer 1 Broadcast, Layer 2 MAC Table এবং Layer 3 IP Routing', icon: 'router' },
+      { id: 'arp', cat: 'Network & Addressing', title: '6. 28-Byte ARP Packet Format', subtitle: '২৮ বাইটের ARP প্যাকেট স্ট্রাকচার এবং IP থেকে MAC Address খুঁজে বের করার প্রক্রিয়া', icon: 'search' },
+      { id: 'ipv4_vlsm', cat: 'Network & Addressing', title: '7. IPv4 Classes, Subnetting & VLSM', subtitle: 'IPv4 ক্লাস (A–E), Bitwise ANDing, ইউজার অনুযায়ী Subnetting এবং ধাপে ধাপে VLSM অ্যালোকেশন', icon: 'calculator' },
+      { id: 'ipv6', cat: 'Network & Addressing', title: '8. IPv4 vs IPv6, Compression & Subnetting', subtitle: 'IPv4 ও IPv6 অ্যাড্রেস লেখার নিয়ম, Bit Structure এবং লাইভ IPv6 Compression', icon: 'globe' },
+      { id: 'routing', cat: 'Switching & Routing', title: '9. Routing (DV, LS, PV) & Count-to-Infinity', subtitle: 'RIP (DV), OSPF ও IS-IS (LS), BGP (PV) এবং Count-to-Infinity সমস্যার সমাধান', icon: 'route' },
+      { id: 'bitstuffing', cat: 'Data Link & Error Control', title: '10. Bit Stuffing & HDLC Frame', subtitle: 'পাঁচটি 1-এর পর 0 যোগ করা, রিয়েল-ওয়ার্ল্ড ব্যবহার এবং HDLC ফ্রেম আর্কিটেকচার', icon: 'binary' },
+      { id: 'arq', cat: 'Data Link & Error Control', title: '11. ARQ (Stop-and-Wait, GBN, SR)', subtitle: 'Frame Lost বা ACK Lost হলে কীভাবে Retransmission হয়', icon: 'repeat' },
+      { id: 'aloha', cat: 'Data Link & Error Control', title: '12. Pure ALOHA vs Slotted ALOHA', subtitle: 'Random Access Collision, Vulnerable Time ও Throughput তুলনা', icon: 'radio' },
+      { id: 'x25', cat: 'WAN & Tunneling', title: '13. X.25 Protocol Architecture', subtitle: 'DTE, DCE এবং Packet Switched Network-এ Virtual Circuit কমিউনিকেশন', icon: 'cable' },
+      { id: 'vpn', cat: 'WAN & Tunneling', title: '14. VPN Tunneling (Branch ↔ HQ)', subtitle: 'পাবলিক ইন্টারনেটকে কীভাবে Encrypted Private Network-এ রূপান্তর করা হয়', icon: 'shield-check' },
+      { id: 'presentation_sec', cat: 'Presentation, Security & App', title: '15. Compression, SSL/TLS & SCTP 4-Way', subtitle: 'RLE, DPCM, LZ77, LZW, Lossy/Predictive GSM, SSL/TLS এবং SCTP 4-Way Cookie Handshake', icon: 'lock' },
+      { id: 'dhcp_dns_proxy', cat: 'Presentation, Security & App', title: '16. DHCP (DORA), DNS (53) & Proxy/CDN', subtitle: 'DHCP DORA (UDP 67/68), DNS Root-13/TLD/Auth এবং Forward/Reverse/Transparent Proxy ফ্লো', icon: 'cloud' },
+      { id: 'cellular', cat: 'Cellular & Wireless', title: '17. 1G to 5G Evolution', subtitle: '1G (Analog) থেকে 2G, 3G, 4G হয়ে 5G-তে প্রযুক্তিগত বিবর্তন', icon: 'signal' },
+      { id: 'amps', cat: 'Cellular & Wireless', title: '18. 1G AMPS 7-Cell Cluster', subtitle: 'N=7 হেক্সাগোনাল ক্লাস্টার এবং Co-Channel Interference নিয়ন্ত্রণ', icon: 'hexagon' },
+      { id: 'gsm', cat: 'Cellular & Wireless', title: '19. 2G GSM Architecture', subtitle: 'MS, BSS (BTS/BSC), NSS (MSC/HLR/VLR/AuC) এবং কল ফ্লো', icon: 'smartphone' }
+    ];
+
+    let currentModuleId = 'osi';
+    let activeTimers = [];
+    let sidebarOpen = window.innerWidth >= 1024;
+
+    function clearTimers() {
+      activeTimers.forEach(t => { clearInterval(t); clearTimeout(t); });
+      activeTimers = [];
+    }
+
+    // Sidebar Toggle (Works on BOTH Desktop & Mobile!)
+    function applySidebarState() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      if (sidebarOpen) {
+        sb.classList.remove('-translate-x-full', 'lg:hidden');
+        if (window.innerWidth < 1024) ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full', 'lg:hidden');
+        ov.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('sidebarToggleBtn').addEventListener('click', () => {
+      sidebarOpen = !sidebarOpen;
+      applySidebarState();
+    });
+    document.getElementById('sidebarOverlay').addEventListener('click', () => {
+      sidebarOpen = false;
+      applySidebarState();
+    });
+
+    // Zoom Controls for Laptop Readability
+    function setZoom(mode) {
+      const body = document.body;
+      body.classList.remove('zoom-lg', 'zoom-xl');
+      ['zoomNormalBtn', 'zoomLgBtn', 'zoomXlBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'px-2 py-1 rounded text-slate-300 hover:text-white font-semibold';
+      });
+      if (mode === 'lg') {
+        body.classList.add('zoom-lg');
+        document.getElementById('zoomLgBtn').className = 'px-2 py-1 rounded bg-cyan-600 text-white font-semibold';
+      } else if (mode === 'xl') {
+        body.classList.add('zoom-xl');
+        document.getElementById('zoomXlBtn').className = 'px-2 py-1 rounded bg-cyan-600 text-white font-semibold';
+      } else {
+        document.getElementById('zoomNormalBtn').className = 'px-2 py-1 rounded bg-cyan-600 text-white font-semibold';
+      }
+    }
+    document.getElementById('zoomNormalBtn').addEventListener('click', () => setZoom('normal'));
+    document.getElementById('zoomLgBtn').addEventListener('click', () => setZoom('lg'));
+    document.getElementById('zoomXlBtn').addEventListener('click', () => setZoom('xl'));
+
+    function renderSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const groups = {};
+      MODULES.forEach(m => {
+        if (!groups[m.cat]) groups[m.cat] = [];
+        groups[m.cat].push(m);
+      });
+
+      let html = '';
+      for (const [cat, items] of Object.entries(groups)) {
+        html += `<div class="space-y-1">
+          <div class="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">${cat}</div>`;
+        items.forEach(m => {
+          const isActive = m.id === currentModuleId;
+          html += `<button data-mod="${m.id}" class="nav-item w-full text-left px-3 py-2 rounded-lg text-xs sm:text-[13px] flex items-center gap-2.5 transition-colors ${isActive ? 'active font-semibold' : 'text-slate-300 hover:bg-slate-800/70'}">
+            <i data-lucide="${m.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-cyan-400' : 'text-slate-400'}"></i>
+            <span class="truncate">${m.title}</span>
+          </button>`;
+        });
+        html += `</div>`;
+      }
+      sidebar.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+
+      sidebar.querySelectorAll('[data-mod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          loadModule(btn.getAttribute('data-mod'));
+          if (window.innerWidth < 1024) {
+            sidebarOpen = false;
+            applySidebarState();
+          }
+        });
+      });
+    }
+
+    document.getElementById('prevModBtn').addEventListener('click', () => {
+      const idx = MODULES.findIndex(m => m.id === currentModuleId);
+      loadModule(MODULES[(idx - 1 + MODULES.length) % MODULES.length].id);
+    });
+    document.getElementById('nextModBtn').addEventListener('click', () => {
+      const idx = MODULES.findIndex(m => m.id === currentModuleId);
+      loadModule(MODULES[(idx + 1) % MODULES.length].id);
+    });
+
+    function loadModule(id) {
+      clearTimers();
+      currentModuleId = id;
+      const idx = MODULES.findIndex(m => m.id === id);
+      const mod = MODULES[idx];
+      document.getElementById('moduleBadge').textContent = `${idx + 1} / ${MODULES.length}`;
+      document.getElementById('stageCategory').textContent = mod.cat;
+      document.getElementById('stageTitle').textContent = mod.title;
+      document.getElementById('stageSubtitle').textContent = mod.subtitle;
+      renderSidebar();
+
+      const container = document.getElementById('moduleContent');
+      container.innerHTML = '';
+
+      const renderers = {
+        osi: renderOSI,
+        tcpip: renderTCPIP,
+        arpanet: renderARPANET,
+        switching: renderSwitching,
+        ethernet: renderEthernet,
+        arp: renderARP,
+        ipv4_vlsm: renderIPv4VLSM,
+        ipv6: renderIPv6,
+        routing: renderRouting,
+        bitstuffing: renderBitStuffing,
+        arq: renderARQ,
+        aloha: renderALOHA,
+        x25: renderX25,
+        vpn: renderVPN,
+        presentation_sec: renderPresentationSec,
+        dhcp_dns_proxy: renderDhcpDnsProxy,
+        cellular: renderCellular,
+        amps: renderAMPS,
+        gsm: renderGSM
+      };
+      renderers[id](container);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // 1. OSI 7-LAYER MODEL & DATA MOVEMENT
+    function renderOSI(root) {
+      const layers = [
+        { num: 7, name: 'Application Layer', pdu: 'Data', color: 'border-rose-500 bg-rose-500/10 text-rose-300', badge: 'bg-rose-500', protocols: ['HTTP / HTTPS', 'FTP', 'SMTP', 'DNS', 'DHCP', 'SSH'], header: 'HTTP GET /index.html', desc: 'ইউজার যে অ্যাপ্লিকেশন (Browser, Email Client) ব্যবহার করে নেটওয়ার্কে অ্যাক্সেস করে, এটি সরাসরি তার সাথে কাজ করে।' },
+        { num: 6, name: 'Presentation Layer', pdu: 'Data', color: 'border-orange-500 bg-orange-500/10 text-orange-300', badge: 'bg-orange-500', protocols: ['SSL / TLS', 'JPEG / PNG', 'ASCII / UTF-8', 'MPEG', 'GZIP'], header: 'TLS Encrypted + UTF-8', desc: 'ডেটা এনক্রিপশন (Encryption), ডিক্রিপশন, কম্প্রেশন (Compression) এবং ফরম্যাট ট্রান্সলেশন করে।' },
+        { num: 5, name: 'Session Layer', pdu: 'Data', color: 'border-amber-500 bg-amber-500/10 text-amber-300', badge: 'bg-amber-500', protocols: ['NetBIOS', 'RPC', 'PPTP', 'SIP', 'SMB'], header: 'Session ID: #8492', desc: 'দুই ডিভাইসের মধ্যে সেশন তৈরি (Establish), ম্যানেজ (Sync/Checkpoint) এবং শেষ (Terminate) করে।' },
+        { num: 4, name: 'Transport Layer', pdu: 'Segment / Datagram', color: 'border-emerald-500 bg-emerald-500/10 text-emerald-300', badge: 'bg-emerald-500', protocols: ['TCP', 'UDP', 'SCTP'], header: 'SrcPort: 51200 | DstPort: 443 | Seq: 1', desc: 'End-to-End ডেলিভারি নিশ্চিত করে। TCP রিলায়েবল (Error/Flow Control), আর UDP ফাস্ট (Connectionless)।' },
+        { num: 3, name: 'Network Layer', pdu: 'Packet', color: 'border-cyan-500 bg-cyan-500/10 text-cyan-300', badge: 'bg-cyan-500', protocols: ['IPv4 / IPv6', 'ICMP', 'ARP', 'OSPF', 'BGP', 'IPsec'], header: 'SrcIP: 192.168.1.5 | DstIP: 142.250.190.46', desc: 'লজিক্যাল অ্যাড্রেসিং (IP Address) দেয় এবং রাউটার দিয়ে সোর্স থেকে ডেস্টিনেশনে সেরা পথ (Routing) খুঁজে নেয়।' },
+        { num: 2, name: 'Data Link Layer', pdu: 'Frame', color: 'border-blue-500 bg-blue-500/10 text-blue-300', badge: 'bg-blue-500', protocols: ['Ethernet (802.3)', 'Wi-Fi (802.11)', 'HDLC', 'PPP', 'VLAN'], header: 'SrcMAC: AA:BB:11 | DstMAC: CC:DD:22 + FCS', desc: 'ফিজিক্যাল অ্যাড্রেসিং (MAC Address) ও Error Detection (CRC/FCS) যোগ করে ডেটাকে Frame বানায়। Switch এখানে কাজ করে।' },
+        { num: 1, name: 'Physical Layer', pdu: 'Bits (0s & 1s)', color: 'border-violet-500 bg-violet-500/10 text-violet-300', badge: 'bg-violet-500', protocols: ['Cat6 Cable', 'Optical Fiber', 'RF Radio', 'Hub / Repeater', 'RJ45'], header: '10110010 01101101 11001010...', desc: 'ফ্রেমগুলোকে ইলেকট্রিক্যাল সিগন্যাল, আলোর পালস বা রেডিও ওয়েভ (0 এবং 1 বিট) আকারে মিডিয়া দিয়ে পাঠায়।' }
+      ];
+
+      let step = 0;
+      let selectedLayer = 7;
+
+      root.innerHTML = `
+        <div class="glass-card rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="osiStepBtn" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i> Next Step (ডেটা পাঠাও)
+            </button>
+            <button id="osiAutoBtn" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium flex items-center gap-1.5">
+              <i data-lucide="fast-forward" class="w-4 h-4"></i> Auto Play
+            </button>
+            <button id="osiResetBtn" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700">Reset</button>
+          </div>
+          <div id="osiStatus" class="text-xs sm:text-sm font-medium text-cyan-300 bg-cyan-950/50 border border-cyan-800/60 px-3 py-1.5 rounded-lg">
+            যেকোনো লেয়ারে ক্লিক করে প্রোটোকল দেখো অথবা "Next Step" চাপো!
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 glass-card rounded-xl p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-3 text-center text-xs font-bold uppercase tracking-wider text-slate-400 pb-1">
+              <div>Sender (Encapsulation ↓)</div>
+              <div>Receiver (Decapsulation ↑)</div>
+            </div>
+            <div id="osiStackRows" class="space-y-2"></div>
+            <div id="osiWire" class="mt-3 p-2.5 rounded-lg border border-slate-700 bg-slate-900/90 text-center text-xs mono text-slate-400 transition-all">
+              Physical Medium (Cable / Fiber / Air): Idle
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div id="osiInspector" class="glass-card rounded-xl p-4 space-y-3"></div>
+            <div class="glass-card rounded-xl p-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Packet / PDU Structure</div>
+              <div id="osiPduBox" class="flex flex-wrap items-center gap-1.5 min-h-[56px] p-3 rounded-lg bg-slate-950 border border-slate-800"></div>
+              <p class="text-[11px] text-slate-400">Sender-এ প্রতিটি লেয়ার নিচে নামার সময় নিজের Header যোগ করে (Encapsulation), আর Receiver-এ উপরে ওঠার সময় Header খুলে ফেলে (Decapsulation)।</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      function renderStacks() {
+        const rows = root.querySelector('#osiStackRows');
+        rows.innerHTML = layers.map(l => {
+          const senderActive = step >= 1 && step <= 7 && (8 - step) === l.num;
+          const senderDone = step > (8 - l.num) && step <= 8;
+          const recvActive = step >= 9 && step <= 15 && (step - 8) === l.num;
+          const isSelected = selectedLayer === l.num;
+
+          return `
+            <div class="grid grid-cols-2 gap-3">
+              <button data-layer="${l.num}" class="text-left px-3 py-2 rounded-lg border transition-all flex items-center justify-between ${l.color} ${senderActive ? 'ring-2 ring-cyan-400 scale-[1.02]' : isSelected ? 'ring-1 ring-white/50' : 'opacity-85 hover:opacity-100'}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 h-5 rounded text-[11px] font-bold text-white flex items-center justify-center shrink-0 ${l.badge}">L${l.num}</span>
+                  <span class="text-xs font-semibold truncate">${l.name.replace(' Layer','')}</span>
+                </div>
+                <span class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-950/60 shrink-0">${senderActive ? 'Packing...' : senderDone ? '✓' : l.pdu.split(' ')[0]}</span>
+              </button>
+
+              <button data-layer="${l.num}" class="text-left px-3 py-2 rounded-lg border transition-all flex items-center justify-between ${l.color} ${recvActive ? 'ring-2 ring-emerald-400 scale-[1.02]' : 'opacity-75 hover:opacity-100'}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 h-5 rounded text-[11px] font-bold text-white flex items-center justify-center shrink-0 ${l.badge}">L${l.num}</span>
+                  <span class="text-xs font-semibold truncate">${l.name.replace(' Layer','')}</span>
+                </div>
+                <span class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-950/60 shrink-0">${recvActive ? 'Unpacking...' : (step > l.num + 8 ? '✓' : 'Wait')}</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        rows.querySelectorAll('[data-layer]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedLayer = parseInt(btn.getAttribute('data-layer'));
+            renderInspector();
+            renderStacks();
+          });
+        });
+      }
+
+      function renderInspector() {
+        const l = layers.find(x => x.num === selectedLayer);
+        root.querySelector('#osiInspector').innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-xs font-bold text-white ${l.badge}">Layer ${l.num}</span>
+              <h3 class="text-base font-bold text-white">${l.name}</h3>
+            </div>
+            <span class="text-xs mono text-slate-400">PDU: <strong class="text-cyan-300">${l.pdu}</strong></span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${l.desc}</p>
+          <div>
+            <div class="text-[11px] font-semibold uppercase text-slate-400 mb-1.5">প্রধান প্রোটোকল / টেকনোলজি:</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${l.protocols.map(p => `<span class="px-2 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs mono text-cyan-200">${p}</span>`).join('')}
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+            <span class="text-slate-400">Header / Signal উদাহরণ:</span>
+            <div class="mono text-amber-300 mt-0.5">${l.header}</div>
+          </div>
+        `;
+      }
+
+      function renderPDU() {
+        const pduBox = root.querySelector('#osiPduBox');
+        const wire = root.querySelector('#osiWire');
+        const status = root.querySelector('#osiStatus');
+
+        if (step === 0) {
+          pduBox.innerHTML = `<span class="text-xs text-slate-500">ডেটা এখনো পাঠানো শুরু হয়নি...</span>`;
+          wire.className = 'mt-3 p-2.5 rounded-lg border border-slate-700 bg-slate-900/90 text-center text-xs mono text-slate-400';
+          wire.textContent = 'Physical Medium (Cable / Fiber / Air): Idle';
+          return;
+        }
+
+        let depth = 0;
+        if (step <= 7) {
+          depth = step;
+          const activeL = 8 - step;
+          selectedLayer = activeL;
+          status.textContent = `Sender Layer ${activeL}: Encapsulation চলছে (${layers.find(x=>x.num===activeL).pdu})`;
+        } else if (step === 8) {
+          depth = 7;
+          status.textContent = 'Physical Medium দিয়ে 0 ও 1 বিট আকারে ডেটা যাচ্ছে!';
+        } else {
+          depth = 16 - step;
+          const activeL = step - 8;
+          selectedLayer = activeL;
+          status.textContent = `Receiver Layer ${activeL}: Decapsulation চলছে (Header খুলে ফেলা হচ্ছে)`;
+        }
+
+        const chips = [];
+        if (depth >= 6) chips.push(`<span class="px-2 py-1 rounded bg-blue-600/30 border border-blue-500 text-[11px] mono text-blue-200">L2 Header (MAC)</span>`);
+        if (depth >= 5) chips.push(`<span class="px-2 py-1 rounded bg-cyan-600/30 border border-cyan-500 text-[11px] mono text-cyan-200">L3 Header (IP)</span>`);
+        if (depth >= 4) chips.push(`<span class="px-2 py-1 rounded bg-emerald-600/30 border border-emerald-500 text-[11px] mono text-emerald-200">L4 Header (TCP)</span>`);
+        if (depth >= 3) chips.push(`<span class="px-2 py-1 rounded bg-amber-600/30 border border-amber-500 text-[11px] mono text-amber-200">L5</span>`);
+        if (depth >= 2) chips.push(`<span class="px-2 py-1 rounded bg-orange-600/30 border border-orange-500 text-[11px] mono text-orange-200">L6</span>`);
+        chips.push(`<span class="px-2.5 py-1 rounded bg-rose-600/40 border border-rose-400 text-xs font-bold text-white">App Data ("Hello!")</span>`);
+        if (depth >= 6) chips.push(`<span class="px-2 py-1 rounded bg-blue-600/30 border border-blue-500 text-[11px] mono text-blue-200">FCS Trailer</span>`);
+
+        if (step === 8 || step === 7 || step === 9) {
+          wire.className = 'mt-3 p-2.5 rounded-lg border border-violet-500 bg-violet-950/60 text-center text-xs mono text-violet-200 glow-active';
+          wire.textContent = '⚡ Transmitting Bits: 01001000 01100101 01101100 01101100 01101111 ⚡';
+        } else {
+          wire.className = 'mt-3 p-2.5 rounded-lg border border-slate-700 bg-slate-900/90 text-center text-xs mono text-slate-400';
+          wire.textContent = 'Physical Medium (Cable / Fiber / Air): Idle';
+        }
+
+        pduBox.innerHTML = chips.join('');
+        renderInspector();
+        renderStacks();
+      }
+
+      root.querySelector('#osiStepBtn').addEventListener('click', () => { step = (step >= 15) ? 1 : step + 1; renderPDU(); });
+      root.querySelector('#osiAutoBtn').addEventListener('click', () => {
+        clearTimers();
+        if (step >= 15) step = 0;
+        const t = setInterval(() => { step++; renderPDU(); if (step >= 15) clearInterval(t); }, 700);
+        activeTimers.push(t);
+      });
+      root.querySelector('#osiResetBtn').addEventListener('click', () => {
+        clearTimers(); step = 0; selectedLayer = 7;
+        root.querySelector('#osiStatus').textContent = 'রিসেট হয়েছে! আবার "Next Step" চাপো।';
+        renderPDU();
+      });
+
+      renderStacks(); renderInspector(); renderPDU();
+    }
+
+    // 2. TCP/IP SUITE, 3-WAY HANDSHAKE, DUPLICATE SYN, SYMMETRIC CLOSE & TCP vs UDP
+    function renderTCPIP(root) {
+      let tab = 'handshake'; // handshake, dup, symmetric, compare
+      let hsStep = 0;
+      let symStep = 0;
+      let raceState = 'idle';
+
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap gap-2">
+            <button data-t="handshake" class="tcp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">1. OSI vs TCP/IP & 3-Way Handshake</button>
+            <button data-t="dup" class="tcp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">2. Duplicate SYN / Retransmission</button>
+            <button data-t="symmetric" class="tcp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">3. TCP Symmetric Connection (Simultaneous Open/Close)</button>
+            <button data-t="compare" class="tcp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">4. TCP vs UDP Live Simulation</button>
+          </div>
+          <div id="tcpBody"></div>
+        </div>
+      `;
+
+      function renderTabs() {
+        root.querySelectorAll('.tcp-tab').forEach(b => {
+          const active = b.getAttribute('data-t') === tab;
+          b.className = `tcp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border ${active ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}`;
+        });
+        const body = root.querySelector('#tcpBody');
+
+        if (tab === 'handshake') {
+          const hsSteps = [
+            { title: 'Ready', desc: 'Client এবং Server এখনো কানেকশন শুরু করেনি।', arrow: '' },
+            { title: '1. SYN (Client → Server)', desc: 'Client সার্ভারকে SYN প্যাকেট পাঠায় (Seq = 100) কানেকশন শুরু করার অনুরোধ নিয়ে।', arrow: 'right', label: 'SYN (Seq=100)', color: 'text-cyan-300' },
+            { title: '2. SYN-ACK (Server → Client)', desc: 'Server রিসিভ করে SYN-ACK পাঠায় (Seq = 300, Ack = 101)।', arrow: 'left', label: 'SYN-ACK (Seq=300, Ack=101)', color: 'text-amber-300' },
+            { title: '3. ACK (Client → Server)', desc: 'Client ACK (Ack = 301) পাঠায়। কানেকশন ESTABLISHED! এখন ডেটা যাবে।', arrow: 'right', label: 'ACK (Ack=301)', color: 'text-emerald-300' },
+            { title: '4. Data Transfer (HTTP GET)', desc: 'রিলায়েবল TCP চ্যানেলে ডেটা আদান-প্রদান হচ্ছে (Sequence & Ack নম্বরসহ)।', arrow: 'both', label: 'DATA (HTTP / TLS)', color: 'text-violet-300' }
+          ];
+          body.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="glass-card rounded-xl p-4 space-y-3">
+                <h3 class="text-sm font-bold uppercase text-cyan-400">OSI vs TCP/IP (4-Layer Model)</h3>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div class="space-y-1.5">
+                    <div class="p-2 rounded bg-rose-500/15 border border-rose-500/40 text-rose-200">7. Application</div>
+                    <div class="p-2 rounded bg-orange-500/15 border border-orange-500/40 text-orange-200">6. Presentation</div>
+                    <div class="p-2 rounded bg-amber-500/15 border border-amber-500/40 text-amber-200">5. Session</div>
+                    <div class="p-2 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-200">4. Transport</div>
+                    <div class="p-2 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-200">3. Network</div>
+                    <div class="p-2 rounded bg-blue-500/15 border border-blue-500/40 text-blue-200">2. Data Link</div>
+                    <div class="p-2 rounded bg-violet-500/15 border border-violet-500/40 text-violet-200">1. Physical</div>
+                  </div>
+                  <div class="space-y-1.5 flex flex-col">
+                    <div class="p-2 rounded bg-rose-500/20 border border-rose-400/50 text-rose-100 flex-1 flex flex-col justify-center"><strong>4. Application</strong><span class="text-[11px] mono text-rose-300">HTTP, FTP, DNS, SMTP</span></div>
+                    <div class="p-2 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-100"><strong>3. Transport</strong><div class="text-[11px] mono text-emerald-300">TCP, UDP</div></div>
+                    <div class="p-2 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-100"><strong>2. Internet</strong><div class="text-[11px] mono text-cyan-300">IP, ICMP, ARP</div></div>
+                    <div class="p-2 rounded bg-blue-500/20 border border-blue-400/50 text-blue-100 flex-1 flex flex-col justify-center"><strong>1. Network Access</strong><span class="text-[11px] mono text-blue-300">Ethernet, Wi-Fi, MAC</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="glass-card rounded-xl p-4 space-y-3">
+                <div class="flex justify-between items-center">
+                  <h3 class="text-sm font-bold uppercase text-emerald-400">3-Way Handshake</h3>
+                  <div class="flex gap-2">
+                    <button id="hsNext" class="px-3 py-1 rounded bg-emerald-600 text-white text-xs font-semibold">Next Step</button>
+                    <button id="hsReset" class="px-3 py-1 rounded bg-slate-800 text-slate-200 text-xs">Reset</button>
+                  </div>
+                </div>
+                <div id="hsBox" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5 min-h-[170px]"></div>
+                <div id="hsDesc" class="p-3 rounded-lg bg-slate-900 border border-slate-700 text-xs sm:text-sm"></div>
+              </div>
+            </div>
+          `;
+          const cur = hsSteps[hsStep];
+          body.querySelector('#hsDesc').innerHTML = `<strong class="text-cyan-300">${cur.title}:</strong> ${cur.desc}`;
+          let rows = '';
+          for (let i = 1; i <= hsStep; i++) {
+            const s = hsSteps[i];
+            rows += `<div class="text-xs mono font-semibold ${s.color} p-1.5 rounded bg-slate-900 border border-slate-800">${s.arrow === 'left' ? '⬅ ' : '➔ '}${s.label}</div>`;
+          }
+          body.querySelector('#hsBox').innerHTML = rows || '<div class="text-xs text-slate-500 text-center pt-12">"Next Step" ক্লিক করে SYN → SYN-ACK → ACK দেখো</div>';
+          body.querySelector('#hsNext').addEventListener('click', () => { hsStep = hsStep >= 4 ? 1 : hsStep + 1; renderTabs(); });
+          body.querySelector('#hsReset').addEventListener('click', () => { hsStep = 0; renderTabs(); });
+        } else if (tab === 'dup') {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4">
+              <h3 class="text-base font-bold text-amber-300">Duplicate SYN / Duplicate Packet Handling (তিন ওয়ে হ্যান্ডশেইকের আসল কারণ!)</h3>
+              <p class="text-xs sm:text-sm text-slate-300">কেন TCP-তে ২-ওয়ে না হয়ে <strong>৩-ওয়ে (3-Way)</strong> হ্যান্ডশেইক হয়? ধরো Client-এর একটি পুরোনো <code>SYN (Seq=50)</code> নেটওয়ার্কে আটকে গিয়ে দেরিতে Server-এ পৌঁছালো (Duplicate/Delayed SYN):</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/40">
+                  <div class="font-bold text-amber-300">১. Delayed Duplicate SYN</div>
+                  <p class="text-slate-300 mt-1">নেটওয়ার্ক থেকে পুরোনো <code>SYN(Seq=50)</code> হঠাৎ Server-এ চলে আসে। Server ভাবে Client নতুন কানেকশন চায়, তাই <code>SYN-ACK(Ack=51)</code> পাঠায়।</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/40">
+                  <div class="font-bold text-rose-300">২. Client Rejects with RST</div>
+                  <p class="text-slate-300 mt-1">Client দেখে সে তো <code>Seq=50</code> পাঠায়নি! তাই Client সাথে সাথে <code>RST (Reset)</code> পাঠিয়ে দেয়। Server পুরোনো কানেকশন বন্ধ করে দেয়।</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/40">
+                  <div class="font-bold text-emerald-300">৩. Duplicate ACK Fast Retransmit</div>
+                  <p class="text-slate-300 mt-1">ডেটা চলার সময় কোনো প্যাকেট হারালে Receiver পরপর <strong>3টি Duplicate ACK</strong> পাঠায় — এতে Sender Timeout ছাড়াই দ্রুত হারানো প্যাকেট আবার পাঠায়!</p>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'symmetric') {
+          const symSteps = [
+            'Ready: TCP হলো Full-Duplex ও Symmetric — অর্থাৎ Client ও Server উভয়ই একসাথে ডেটা পাঠাতে ও কানেকশন খুলতে/বন্ধ করতে পারে।',
+            '1. Symmetric Close (4-Way FIN): Host A কাজ শেষ করে FIN পাঠায়, Host B ACK দেয় (Half-Close: B এখনো ডেটা পাঠাতে পারবে!)।',
+            '2. Host B FIN পাঠায় এবং Host A ACK দিয়ে TIME_WAIT-এ যায় (যাতে পুরোনো ডুপ্লিকেট প্যাকেট মরে যায়)।',
+            '3. Simultaneous Open (Symmetric): দুজনই একসাথে SYN পাঠালে উভয়ে SYN-ACK পাঠিয়ে একটাই কানেকশন ESTABLISHED করে!'
+          ];
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4">
+              <div class="flex justify-between items-center">
+                <h3 class="text-base font-bold text-cyan-300">TCP Symmetric Connection (Full-Duplex & 4-Way Termination)</h3>
+                <button id="symNext" class="px-3.5 py-1.5 rounded-lg bg-cyan-600 text-white text-xs font-semibold">Next Step</button>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm text-emerald-200">${symSteps[symStep]}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-lg bg-slate-900 border border-slate-700"><strong class="text-cyan-300">Channel A ➔ B:</strong> Independent Sequence & Window</div>
+                <div class="p-3 rounded-lg bg-slate-900 border border-slate-700"><strong class="text-emerald-300">Channel B ➔ A:</strong> Independent Sequence & Window</div>
+              </div>
+            </div>
+          `;
+          body.querySelector('#symNext').addEventListener('click', () => { symStep = (symStep + 1) % symSteps.length; renderTabs(); });
+        } else {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <h3 class="text-base font-bold text-white">TCP vs UDP Live Simulation</h3>
+                <button id="raceBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">🚀 Send 4 Packets (Packet #2 Drops!)</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2">
+                  <div class="font-bold text-emerald-300 text-sm">TCP (Reliable, Ordered, Connection-Oriented)</div>
+                  <div class="mono text-slate-300 space-y-1">
+                    ${raceState === 'idle' ? '<div class="text-slate-500">বাটনে ক্লিক করে টেস্ট করো...</div>' : `
+                      <div>1. 3-Way Handshake Complete ✓</div>
+                      <div>2. Pkt #1 Received → ACK #2</div>
+                      <div class="text-rose-400">3. Pkt #2 ❌ Dropped! → Timeout / Dup ACK</div>
+                      <div class="text-amber-300">4. Retransmitting Pkt #2 ✓</div>
+                      <div class="text-emerald-300 font-bold">Result: App পায় [1, 2, 3, 4] (100% Complete, একটু ধীর)</div>
+                    `}
+                  </div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/40 space-y-2">
+                  <div class="font-bold text-amber-300 text-sm">UDP (Fast, Connectionless, No ACK)</div>
+                  <div class="mono text-slate-300 space-y-1">
+                    ${raceState === 'idle' ? '<div class="text-slate-500">বাটনে ক্লিক করে টেস্ট করো...</div>' : `
+                      <div>1. No Handshake — সরাসরি ফায়ার! ⚡</div>
+                      <div>2. Pkt #1 Received ✓</div>
+                      <div class="text-rose-400">3. Pkt #2 ❌ Dropped! (কোনো Retransmission নেই)</div>
+                      <div>4. Pkt #3, #4 Received ✓</div>
+                      <div class="text-amber-300 font-bold">Result: App পায় [1, 3, 4] (সুপার ফাস্ট — Video Call/Gaming)</div>
+                    `}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          body.querySelector('#raceBtn').addEventListener('click', () => { raceState = raceState === 'idle' ? 'ran' : 'idle'; renderTabs(); });
+        }
+      }
+
+      root.querySelectorAll('.tcp-tab').forEach(b => b.addEventListener('click', () => { tab = b.getAttribute('data-t'); renderTabs(); }));
+      renderTabs();
+    }
+
+    // 3. ARPANET (IMP & HOST)
+    function renderARPANET(root) {
+      let step = 0;
+      const steps = [
+        { pos: 'hostA', msg: 'Ready: Host A (UCLA) একটি মেসেজ Host B (MIT)-কে পাঠাতে চায়।' },
+        { pos: 'imp1', msg: '1. Host-to-IMP: Host A ডেটাকে ছোট প্যাকেটে ভেঙে তার লোকাল IMP-1 (Interface Message Processor)-কে দেয়।' },
+        { pos: 'imp2', msg: '2. IMP-to-IMP (Store & Forward): IMP-1 ডাইনামিক রাউটিং টেবিল দেখে প্যাকেটটি IMP-2-তে পাঠায় (Subnet-এর ভেতর দিয়ে)।' },
+        { pos: 'imp3', msg: '3. IMP-to-IMP Hop: IMP-2 প্যাকেটটি চেক করে পরবর্তী IMP-3-তে ফরওয়ার্ড করে।' },
+        { pos: 'hostB', msg: '4. IMP-to-Host: IMP-3 প্যাকেটগুলো রিসিভ করে Host B-এর কাছে পৌঁছে দেয়। Hostগুলো রাউটিংয়ের চিন্তা করে না—সব কাজ IMP করে!' }
+      ];
+      root.innerHTML = `
+        <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button id="arpaStepBtn" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-semibold">Next Hop</button>
+              <button id="arpaResetBtn" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm">Reset</button>
+            </div>
+            <div class="text-xs text-slate-400">আধুনিক ইন্টারনেটের পূর্বপুরুষ (1969): <strong class="text-cyan-300">Host + IMP Subnet</strong></div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+            <svg viewBox="0 0 760 250" class="w-full min-w-[540px] h-auto">
+              <rect x="175" y="25" width="410" height="200" rx="18" fill="rgba(30,41,59,0.45)" stroke="#334155" stroke-dasharray="6 4"/>
+              <text x="380" y="48" text-anchor="middle" fill="#64748b" font-size="12" font-weight="bold">ARPANET IMP Communication Subnet (Store-and-Forward)</text>
+              <line x1="100" y1="130" x2="240" y2="130" stroke="#475569" stroke-width="3"/>
+              <line x1="240" y1="130" x2="380" y2="85" stroke="#475569" stroke-width="3"/>
+              <line x1="240" y1="130" x2="380" y2="180" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+              <line x1="380" y1="85" x2="520" y2="130" stroke="#475569" stroke-width="3"/>
+              <line x1="380" y1="180" x2="520" y2="130" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+              <line x1="520" y1="130" x2="660" y2="130" stroke="#475569" stroke-width="3"/>
+              <g><rect x="35" y="100" width="90" height="60" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/><text x="80" y="128" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="bold">Host A</text><text x="80" y="145" text-anchor="middle" fill="#94a3b8" font-size="10">UCLA</text></g>
+              <g><circle cx="240" cy="130" r="28" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="240" y="134" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="bold">IMP 1</text></g>
+              <g><circle cx="380" cy="85" r="28" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="380" y="89" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="bold">IMP 2</text></g>
+              <g><circle cx="380" cy="180" r="24" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/><text x="380" y="184" text-anchor="middle" fill="#94a3b8" font-size="11">IMP 4</text></g>
+              <g><circle cx="520" cy="130" r="28" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="520" y="134" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="bold">IMP 3</text></g>
+              <g><rect x="635" y="100" width="90" height="60" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="2"/><text x="680" y="128" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">Host B</text><text x="680" y="145" text-anchor="middle" fill="#94a3b8" font-size="10">MIT</text></g>
+              <circle id="arpaPkt" cx="80" cy="130" r="10" fill="#22d3ee" stroke="#fff" stroke-width="2" style="transition: all 0.5s ease;"/>
+            </svg>
+          </div>
+          <div id="arpaDesc" class="p-3.5 rounded-lg bg-slate-900 border border-slate-700 text-sm text-cyan-200"></div>
+        </div>
+      `;
+      const coords = { hostA: [80, 130], imp1: [240, 130], imp2: [380, 85], imp3: [520, 130], hostB: [680, 130] };
+      function updateArpa() {
+        const s = steps[step];
+        const [x, y] = coords[s.pos];
+        const pkt = root.querySelector('#arpaPkt');
+        pkt.setAttribute('cx', x); pkt.setAttribute('cy', y);
+        root.querySelector('#arpaDesc').textContent = s.msg;
+      }
+      root.querySelector('#arpaStepBtn').addEventListener('click', () => { step = step >= steps.length - 1 ? 0 : step + 1; updateArpa(); });
+      root.querySelector('#arpaResetBtn').addEventListener('click', () => { step = 0; updateArpa(); });
+      updateArpa();
+    }
+
+    // 4. CIRCUIT VS PACKET SWITCHING
+    function renderSwitching(root) {
+      let cStep = 0, pStep = 0;
+      root.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between"><h3 class="text-base font-bold text-amber-300">Circuit Switching (PSTN)</h3><button id="circBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold">Next Phase</button></div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs font-bold"><span class="px-2.5 py-1.5 rounded bg-slate-800 text-amber-200">📞 Caller</span><div id="circLine" class="flex-1 mx-2 h-2 rounded bg-slate-800"></div><span class="px-2.5 py-1.5 rounded bg-slate-800 text-amber-200">📞 Receiver</span></div>
+              <div id="circStatus" class="text-xs text-slate-300 min-h-[42px]"></div>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between"><h3 class="text-base font-bold text-cyan-300">Packet Switching (Internet)</h3><button id="pktBtn" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white text-xs font-semibold">Send 3 Packets</button></div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-mono"><div id="p1" class="p-2 rounded border border-slate-700 bg-slate-900">Pkt #1 (Path A)</div><div id="p2" class="p-2 rounded border border-slate-700 bg-slate-900">Pkt #2 (Path B)</div><div id="p3" class="p-2 rounded border border-slate-700 bg-slate-900">Pkt #3 (Path A)</div></div>
+              <div id="pktStatus" class="text-xs text-slate-300 min-h-[42px]"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      const circPhases = [
+        { bar: 'bg-slate-800', text: 'Idle: কোনো সার্কিট তৈরি হয়নি।' },
+        { bar: 'bg-amber-500/40 border border-amber-400 border-dashed', text: 'Phase 1 — Circuit Setup: Dedicated রাস্তা রিজার্ভ হচ্ছে।' },
+        { bar: 'bg-emerald-500 glow-active', text: 'Phase 2 — Data Transfer: রিজার্ভ করা রাস্তা দিয়ে একটানা ডেটা যাচ্ছে।' },
+        { bar: 'bg-rose-500/40', text: 'Phase 3 — Teardown: কল শেষ! সার্কিট রিলিজ করা হলো।' }
+      ];
+      const pktPhases = ['Idle: ৩টি প্যাকেট তৈরি।', 'In-Flight: Pkt #1 ও #3 Path A, Pkt #2 Path B দিয়ে যাচ্ছে!', 'Arrived Out-of-Order: Sequence Number দেখে সাজানো হচ্ছে!'];
+      function uC() { const p = circPhases[cStep]; root.querySelector('#circLine').className = `flex-1 mx-2 h-2.5 rounded ${p.bar}`; root.querySelector('#circStatus').textContent = p.text; }
+      function uP() {
+        root.querySelector('#pktStatus').textContent = pktPhases[pStep];
+        ['p1','p2','p3'].forEach((id,i)=>{ const el=root.querySelector('#'+id); el.className = pStep===0?'p-2 rounded border border-slate-700 bg-slate-900':pStep===1?`p-2 rounded border border-cyan-400 bg-cyan-950/60 text-cyan-200 ${i===1?'translate-y-2':''}`:'p-2 rounded border border-emerald-400 bg-emerald-950/60 text-emerald-200'; });
+      }
+      root.querySelector('#circBtn').addEventListener('click', () => { cStep = (cStep + 1) % circPhases.length; uC(); });
+      root.querySelector('#pktBtn').addEventListener('click', () => { pStep = (pStep + 1) % pktPhases.length; uP(); });
+      uC(); uP();
+    }
+
+    // 5. ETHERNET: HUB -> SWITCH -> ROUTER
+    function renderEthernet(root) {
+      let mode = 'hub', sent = false;
+      root.innerHTML = `
+        <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button data-dev="hub" class="dev-btn px-3.5 py-2 rounded-lg text-xs font-semibold border">1. Layer 1: Hub</button>
+              <button data-dev="switch" class="dev-btn px-3.5 py-2 rounded-lg text-xs font-semibold border">2. Layer 2: Switch</button>
+              <button data-dev="router" class="dev-btn px-3.5 py-2 rounded-lg text-xs font-semibold border">3. Layer 3: Router</button>
+            </div>
+            <button id="ethSendBtn" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">PC-A ➔ PC-C ডেটা পাঠাও</button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div id="ethDiagram" class="lg:col-span-8 bg-slate-950 border border-slate-800 rounded-xl p-4"></div>
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div id="ethExplain" class="text-xs sm:text-sm text-slate-200"></div>
+              <div id="ethTable" class="text-xs mono bg-slate-950 p-2.5 rounded-lg border border-slate-800"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      function renderEth() {
+        root.querySelectorAll('.dev-btn').forEach(b => {
+          const active = b.getAttribute('data-dev') === mode;
+          b.className = `dev-btn px-3.5 py-2 rounded-lg text-xs font-semibold border ${active ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`;
+        });
+        const diag = root.querySelector('#ethDiagram'), exp = root.querySelector('#ethExplain'), tbl = root.querySelector('#ethTable');
+        if (mode === 'hub') {
+          diag.innerHTML = `<div class="text-center text-xs text-rose-300 font-semibold">Layer 1 Hub (Floods All Ports)</div><div class="flex justify-around items-center py-4"><div class="p-2.5 rounded border border-cyan-400 text-xs">💻 PC-A</div><div class="p-3 rounded-xl border-2 border-rose-400 text-xs font-bold">🔌 L1 HUB</div><div class="space-y-2 text-xs"><div class="p-2 rounded border ${sent?'border-amber-400 text-amber-200':'border-slate-700'}">💻 PC-B ${sent?'⚠️ Unwanted':''}</div><div class="p-2 rounded border ${sent?'border-emerald-400 text-emerald-200':'border-slate-700'}">💻 PC-C ${sent?'✅ Received':''}</div></div></div>`;
+          exp.innerHTML = `<strong class="text-rose-300">Layer 1 Hub:</strong> কোনো MAC/IP চেনে না — সব পোর্টে সিগন্যাল ফ্লাড করে।`;
+          tbl.textContent = 'Hub Table: None';
+        } else if (mode === 'switch') {
+          diag.innerHTML = `<div class="text-center text-xs text-cyan-300 font-semibold">Layer 2 Switch (MAC Table Lookup)</div><div class="flex justify-around items-center py-4"><div class="p-2.5 rounded border border-cyan-400 text-xs">💻 PC-A (AA:11)</div><div class="p-3 rounded-xl border-2 border-cyan-400 text-xs font-bold">🔀 L2 SWITCH</div><div class="space-y-2 text-xs"><div class="p-2 rounded border border-slate-700 text-slate-500">💻 PC-B (BB:22)</div><div class="p-2 rounded border ${sent?'border-emerald-400 text-emerald-200':'border-slate-700'}">💻 PC-C (CC:33) ${sent?'✅ Unicast!':''}</div></div></div>`;
+          exp.innerHTML = `<strong class="text-cyan-300">Layer 2 Switch:</strong> MAC Table দেখে কেবল পোর্ট-৩ (PC-C)-তে Frame পাঠায়।`;
+          tbl.innerHTML = `Port 1 ➔ AA:11<br>Port 2 ➔ BB:22<br><span class="text-emerald-300">Port 3 ➔ CC:33</span>`;
+        } else {
+          diag.innerHTML = `<div class="text-center text-xs text-emerald-300 font-semibold">Layer 3 Router (IP Routing)</div><div class="flex justify-around items-center py-4"><div class="p-2.5 rounded border border-cyan-400 text-xs">💻 192.168.1.10</div><div class="p-3 rounded-xl border-2 border-emerald-400 text-xs font-bold">🌐 L3 ROUTER</div><div class="p-2.5 rounded border ${sent?'border-emerald-400 text-emerald-200':'border-slate-700'} text-xs">💻 10.0.0.5 ${sent?'✅ Routed':''}</div></div>`;
+          exp.innerHTML = `<strong class="text-emerald-300">Layer 3 Router:</strong> ভিন্ন Subnet-এর মধ্যে IP Routing Table দেখে প্যাকেট পাঠায়।`;
+          tbl.innerHTML = `192.168.1.0/24 ➔ Eth0<br><span class="text-emerald-300">10.0.0.0/24 ➔ Eth1</span>`;
+        }
+      }
+      root.querySelectorAll('.dev-btn').forEach(b => b.addEventListener('click', () => { mode = b.getAttribute('data-dev'); sent = false; renderEth(); }));
+      root.querySelector('#ethSendBtn').addEventListener('click', () => { sent = true; renderEth(); });
+      renderEth();
+    }
+
+    // 6. 28-BYTE ARP PACKET FORMAT & RESOLUTION (NEW!)
+    function renderARP(root) {
+      let selected = 'op';
+      let arpStep = 0;
+      const fields = [
+        { id: 'htype', name: 'Hardware Type (2 Bytes)', val: '0x0001 (Ethernet)', desc: 'Link-layer ধরন নির্দেশ করে। Ethernet-এর জন্য মান 1।' },
+        { id: 'ptype', name: 'Protocol Type (2 Bytes)', val: '0x0800 (IPv4)', desc: 'কোন নেটওয়ার্ক প্রোটোকলের অ্যাড্রেস ম্যাপ হবে (IPv4 = 0x0800)।' },
+        { id: 'hlen', name: 'Hardware Addr Len (1 Byte)', val: '6 Bytes (48 bits)', desc: 'MAC অ্যাড্রেসের দৈর্ঘ্য (Ethernet-এ 6 bytes)।' },
+        { id: 'plen', name: 'Protocol Addr Len (1 Byte)', val: '4 Bytes (32 bits)', desc: 'IPv4 অ্যাড্রেসের দৈর্ঘ্য (4 bytes)।' },
+        { id: 'op', name: 'Operation Code (2 Bytes)', val: '1 = Request, 2 = Reply', desc: 'এটি কি ARP Request (1) নাকি ARP Reply (2) তা নির্ধারণ করে।' },
+        { id: 'sha', name: 'Sender Hardware Addr (6 Bytes)', val: 'AA:BB:CC:11:22:33', desc: 'প্রেরকের MAC অ্যাড্রেস।' },
+        { id: 'spa', name: 'Sender Protocol Addr (4 Bytes)', val: '192.168.1.10', desc: 'প্রেরকের IPv4 অ্যাড্রেস।' },
+        { id: 'tha', name: 'Target Hardware Addr (6 Bytes)', val: '00:00:00:00:00:00 (Req)', desc: 'Request-এ অজানা (00:00..), Reply-তে প্রাপকের আসল MAC বসে।' },
+        { id: 'tpa', name: 'Target Protocol Addr (4 Bytes)', val: '192.168.1.20', desc: 'যার MAC অ্যাড্রেস দরকার, তার IP অ্যাড্রেস।' }
+      ];
+
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-cyan-300">28-Byte ARP Packet Format (ক্লিক করে প্রতিটি বাইট দেখো)</h3>
+              <span class="text-xs mono px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300">Total = 2+2+1+1+2+6+4+6+4 = 28 Bytes</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+              ${fields.map(f => `<button data-arpf="${f.id}" class="arp-f p-2.5 rounded-lg border transition-all">${f.name}</button>`).join('')}
+            </div>
+            <div id="arpFieldDetail" class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-xs sm:text-sm"></div>
+          </div>
+
+          <div class="glass-card rounded-xl p-4 sm:p-5 space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="text-sm font-bold text-emerald-300">ARP Request (Broadcast) → ARP Reply (Unicast)</h3>
+              <button id="arpSimBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Next Step</button>
+            </div>
+            <div id="arpSimBox" class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-xs sm:text-sm text-cyan-200"></div>
+          </div>
+        </div>
+      `;
+
+      const simSteps = [
+        'Idle: Host A (192.168.1.10) জানে না 192.168.1.20-এর MAC কী। "Next Step" ক্লিক করো।',
+        '1. ARP Request (Broadcast FF:FF:FF:FF:FF:FF): সবাইকে জিজ্ঞাসা করে "Who has 192.168.1.20? Tell 192.168.1.10" (Op = 1)।',
+        '2. ARP Reply (Unicast): শুধু Host B (192.168.1.20) উত্তর দেয় "192.168.1.20 is at DD:EE:FF:44:55:66" (Op = 2)। Host A তার ARP Cache-এ সেভ করে!'
+      ];
+
+      function render() {
+        root.querySelectorAll('.arp-f').forEach(b => {
+          const active = b.getAttribute('data-arpf') === selected;
+          b.className = `arp-f p-2.5 rounded-lg border text-xs font-semibold transition-all ${active ? 'bg-cyan-600/30 border-cyan-400 text-white ring-1 ring-cyan-400' : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'}`;
+        });
+        const cur = fields.find(x => x.id === selected);
+        root.querySelector('#arpFieldDetail').innerHTML = `<div class="font-bold text-cyan-300">${cur.name} — <span class="mono text-amber-300">${cur.val}</span></div><p class="text-slate-300 mt-1">${cur.desc}</p>`;
+        root.querySelector('#arpSimBox').textContent = simSteps[arpStep];
+      }
+
+      root.querySelectorAll('.arp-f').forEach(b => b.addEventListener('click', () => { selected = b.getAttribute('data-arpf'); render(); }));
+      root.querySelector('#arpSimBtn').addEventListener('click', () => { arpStep = (arpStep + 1) % simSteps.length; render(); });
+      render();
+    }
+
+    // 7. IPV4 CLASSES, SUBNETTING (ANDING) & VLSM (NEW!)
+    function renderIPv4VLSM(root) {
+      let tab = 'vlsm';
+
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap gap-2">
+            <button data-ip="vlsm" class="ip-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">1. Interactive Subnetting & VLSM Allocator</button>
+            <button data-ip="anding" class="ip-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">2. Bitwise ANDing (Net / Host / Broadcast)</button>
+            <button data-ip="classes" class="ip-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">3. IPv4 Classes (A, B, C, D, E)</button>
+          </div>
+          <div id="ipBody"></div>
+        </div>
+      `;
+
+      function ipToInt(ip) {
+        return ip.split('.').reduce((acc, oct) => (acc << 8) + (parseInt(oct, 10) & 255), 0) >>> 0;
+      }
+      function intToIp(int) {
+        return [(int >>> 24) & 255, (int >>> 16) & 255, (int >>> 8) & 255, int & 255].join('.');
+      }
+      function toBin8(n) { return (n & 255).toString(2).padStart(8, '0'); }
+
+      function renderTabs() {
+        root.querySelectorAll('.ip-tab').forEach(b => {
+          const active = b.getAttribute('data-ip') === tab;
+          b.className = `ip-tab px-3.5 py-2 rounded-lg text-xs font-semibold border ${active ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`;
+        });
+        const body = root.querySelector('#ipBody');
+
+        if (tab === 'vlsm') {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs text-slate-400 block mb-1">Base Network (যেমন 192.168.10.0/24):</label>
+                  <input id="vlsmBase" type="text" value="192.168.10.0/24" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 mono text-sm text-white" />
+                </div>
+                <div>
+                  <label class="text-xs text-slate-400 block mb-1">প্রতিটি ডিপার্টমেন্টে ইউজার সংখ্যা (কমা দিয়ে লিখো):</label>
+                  <input id="vlsmUsers" type="text" value="60, 25, 10, 2" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 mono text-sm text-white" />
+                </div>
+              </div>
+              <button id="vlsmCalcBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold">Calculate & Allocate VLSM Subnets</button>
+              <div id="vlsmResult" class="overflow-x-auto"></div>
+              <p class="text-xs text-slate-400">VLSM নিয়ম: সবসময় <strong>বড় থেকে ছোট (Descending)</strong> ইউজার অনুযায়ী সাবনেট ভাগ করা হয় যাতে IP নষ্ট কম হয় এবং ওভারল্যাপ না ঘটে।</p>
+            </div>
+          `;
+
+          function calcVLSM() {
+            const baseStr = body.querySelector('#vlsmBase').value.trim();
+            const [ipPart, prefPart] = baseStr.split('/');
+            const basePrefix = Math.min(30, Math.max(8, parseInt(prefPart || '24', 10)));
+            const maskBase = basePrefix === 0 ? 0 : (~0 << (32 - basePrefix)) >>> 0;
+            let cursor = (ipToInt(ipPart || '192.168.10.0') & maskBase) >>> 0;
+            const totalEnd = (cursor + Math.pow(2, 32 - basePrefix) - 1) >>> 0;
+
+            const reqs = body.querySelector('#vlsmUsers').value.split(',')
+              .map((s, idx) => ({ name: `Subnet ${idx + 1}`, users: Math.max(1, parseInt(s.trim(), 10) || 0) }))
+              .filter(r => r.users > 0)
+              .sort((a, b) => b.users - a.users);
+
+            let rows = '';
+            reqs.forEach((r, i) => {
+              const needed = r.users + 2; // network + broadcast
+              const hostBits = Math.ceil(Math.log2(needed));
+              const blockSize = Math.pow(2, hostBits);
+              const prefix = 32 - hostBits;
+              const mask = (~0 << hostBits) >>> 0;
+              const net = cursor >>> 0;
+              const bcast = (net + blockSize - 1) >>> 0;
+              const overflow = bcast > totalEnd;
+              rows += `
+                <tr class="border-b border-slate-800 ${overflow ? 'text-rose-400' : 'text-slate-200'}">
+                  <td class="py-2 px-2 font-semibold">${r.name} (${r.users} users)</td>
+                  <td class="py-2 px-2 mono text-cyan-300">/${prefix} (${intToIp(mask)})</td>
+                  <td class="py-2 px-2 mono">${intToIp(net)}</td>
+                  <td class="py-2 px-2 mono text-emerald-300">${intToIp(net + 1)} – ${intToIp(bcast - 1)}</td>
+                  <td class="py-2 px-2 mono text-amber-300">${intToIp(bcast)}</td>
+                  <td class="py-2 px-2 mono">${blockSize - 2} usable ${overflow ? '⚠️ Overflow!' : ''}</td>
+                </tr>
+              `;
+              cursor = (bcast + 1) >>> 0;
+            });
+
+            body.querySelector('#vlsmResult').innerHTML = `
+              <table class="w-full text-left text-xs border-collapse">
+                <thead><tr class="border-b border-slate-700 text-slate-400">
+                  <th class="py-2 px-2">Group</th><th class="py-2 px-2">Mask / Prefix</th><th class="py-2 px-2">Network ID</th><th class="py-2 px-2">Usable Hosts</th><th class="py-2 px-2">Broadcast</th><th class="py-2 px-2">Capacity</th>
+                </tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            `;
+          }
+
+          body.querySelector('#vlsmCalcBtn').addEventListener('click', calcVLSM);
+          calcVLSM();
+        } else if (tab === 'anding') {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+              <h3 class="text-base font-bold text-cyan-300">Bitwise ANDing: IP Address & Subnet Mask ➔ Network Address</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="text-xs text-slate-400">Host IP:</label><input id="andIp" type="text" value="192.168.10.75" class="w-full mt-1 px-3 py-2 rounded bg-slate-950 border border-slate-700 mono text-sm text-white"/></div>
+                <div><label class="text-xs text-slate-400">Subnet Mask:</label><input id="andMask" type="text" value="255.255.255.192" class="w-full mt-1 px-3 py-2 rounded bg-slate-950 border border-slate-700 mono text-sm text-white"/></div>
+              </div>
+              <div id="andOut" class="p-4 rounded-xl bg-slate-950 border border-slate-800 mono text-xs space-y-2"></div>
+            </div>
+          `;
+          function calcAND() {
+            const ip = body.querySelector('#andIp').value.trim().split('.').map(x => parseInt(x,10)||0);
+            const mk = body.querySelector('#andMask').value.trim().split('.').map(x => parseInt(x,10)||0);
+            if (ip.length !== 4 || mk.length !== 4) return;
+            const net = ip.map((v, i) => v & mk[i]);
+            const inv = mk.map(v => (~v) & 255);
+            const bcast = net.map((v, i) => v | inv[i]);
+            body.querySelector('#andOut').innerHTML = `
+              <div>IP Binary:      <span class="text-cyan-300">${ip.map(toBin8).join('.')}</span> (${ip.join('.')})</div>
+              <div>Mask Binary:    <span class="text-amber-300">${mk.map(toBin8).join('.')}</span> (${mk.join('.')})</div>
+              <div class="border-t border-slate-700 pt-1 text-emerald-300 font-bold">AND (Network):  ${net.map(toBin8).join('.')} ➔ ${net.join('.')}</div>
+              <div class="text-slate-300 pt-1">Usable Host Range: <strong class="text-white">${net[0]}.${net[1]}.${net[2]}.${net[3]+1}</strong> to <strong class="text-white">${bcast[0]}.${bcast[1]}.${bcast[2]}.${bcast[3]-1}</strong></div>
+              <div class="text-rose-300">Broadcast Address: <strong>${bcast.join('.')}</strong> (Host bits সব 1)</div>
+            `;
+          }
+          body.querySelector('#andIp').addEventListener('input', calcAND);
+          body.querySelector('#andMask').addEventListener('input', calcAND);
+          calcAND();
+        } else {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-4 sm:p-5 overflow-x-auto">
+              <h3 class="text-base font-bold text-cyan-300 mb-3">IPv4 Address Classes (Classful Addressing)</h3>
+              <table class="w-full text-left text-xs border-collapse">
+                <thead><tr class="border-b border-slate-700 text-slate-400">
+                  <th class="py-2 px-2">Class</th><th class="py-2 px-2">1st Octet Range</th><th class="py-2 px-2">Leading Bits</th><th class="py-2 px-2">Default Mask</th><th class="py-2 px-2">Hosts / Network</th><th class="py-2 px-2">Private Range / Use</th>
+                </tr></thead>
+                <tbody class="divide-y divide-slate-800">
+                  <tr><td class="py-2 px-2 font-bold text-cyan-300">Class A</td><td class="mono">1 – 126</td><td class="mono">0xxxxxxx</td><td class="mono">255.0.0.0 (/8)</td><td class="mono">16,777,214</td><td>10.0.0.0/8 (Large Org)</td></tr>
+                  <tr><td class="py-2 px-2 font-bold text-emerald-300">Class B</td><td class="mono">128 – 191</td><td class="mono">10xxxxxx</td><td class="mono">255.255.0.0 (/16)</td><td class="mono">65,534</td><td>172.16.0.0/12 (Medium Org)</td></tr>
+                  <tr><td class="py-2 px-2 font-bold text-amber-300">Class C</td><td class="mono">192 – 223</td><td class="mono">110xxxxx</td><td class="mono">255.255.255.0 (/24)</td><td class="mono">254</td><td>192.168.0.0/16 (Small LAN)</td></tr>
+                  <tr><td class="py-2 px-2 font-bold text-violet-300">Class D</td><td class="mono">224 – 239</td><td class="mono">1110xxxx</td><td>N/A</td><td>Multicast</td><td>Multicasting (Streaming/OSPF)</td></tr>
+                  <tr><td class="py-2 px-2 font-bold text-rose-300">Class E</td><td class="mono">240 – 255</td><td class="mono">1111xxxx</td><td>N/A</td><td>Reserved</td><td>Research & Experimental</td></tr>
+                </tbody>
+              </table>
+              <p class="text-xs text-slate-400 mt-3">নোট: <code>127.0.0.0/8</code> হলো Loopback Address (নিজের পিসি টেস্ট করার জন্য 127.0.0.1)।</p>
+            </div>
+          `;
+        }
+      }
+
+      root.querySelectorAll('.ip-tab').forEach(b => b.addEventListener('click', () => { tab = b.getAttribute('data-ip'); renderTabs(); }));
+      renderTabs();
+    }
+
+    // 8. IPV4 VS IPV6 STRUCTURE, COMPRESSION & SUBNETTING (NEW!)
+    function renderIPv6(root) {
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+            <h3 class="text-base font-bold text-cyan-300">IPv4 vs IPv6 Bit Structure & Address Writing Rules</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div class="p-4 rounded-xl bg-slate-950 border border-cyan-500/40 space-y-2">
+                <div class="font-bold text-cyan-300">IPv4 (32-Bit Dotted Decimal)</div>
+                <div class="mono text-amber-300">192.168.1.10</div>
+                <ul class="text-xs text-slate-300 list-disc pl-4 space-y-1">
+                  <li>৪টি Octet (প্রতিটি 8-bit, মান 0–255), ডট (<code>.</code>) দিয়ে আলাদা।</li>
+                  <li>মোট অ্যাড্রেস: 2³² ≈ 4.3 Billion (শেষ হয়ে গেছে, তাই NAT লাগে)।</li>
+                  <li>Header Fixed নয় (20–60 Bytes)।</li>
+                </ul>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2">
+                <div class="font-bold text-emerald-300">IPv6 (128-Bit Colon Hexadecimal)</div>
+                <div class="mono text-amber-300 break-all">2001:0db8:85a3:0000:0000:8a2e:0370:7334</div>
+                <ul class="text-xs text-slate-300 list-disc pl-4 space-y-1">
+                  <li>৮টি Hextet (প্রতিটি 16-bit = 4টি Hex digit), কোলন (<code>:</code>) দিয়ে আলাদা।</li>
+                  <li>Structure: <strong>48-bit Global Prefix + 16-bit Subnet ID + 64-bit Interface ID</strong>।</li>
+                  <li>মোট অ্যাড্রেস: 2¹²⁸ (প্রায় 3.4 × 10³⁸)। Header Fixed 40 Bytes!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+            <h3 class="text-base font-bold text-emerald-300">Live IPv6 Address Compression Tool</h3>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Full 128-bit IPv6 Address লিখো:</label>
+              <input id="v6Input" type="text" value="2001:0db8:0000:0000:0000:ff00:0042:8329" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 mono text-sm text-white" />
+            </div>
+            <div id="v6Steps" class="space-y-2 text-xs mono"></div>
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300">
+              <strong class="text-amber-300">IPv6 Subnetting:</strong> ISP সাধারণত একটি <code>/48</code> প্রিফিক্স দেয়। স্ট্যান্ডার্ড LAN হলো <code>/64</code>। মাঝের <strong>64 - 48 = 16 bits</strong> ব্যবহার করে তুমি <strong>2¹⁶ = 65,536টি</strong> আলাদা সাবনেট বানাতে পারবে!
+            </div>
+          </div>
+        </div>
+      `;
+
+      function compressV6() {
+        const parts = root.querySelector('#v6Input').value.trim().split(':');
+        if (parts.length !== 8) {
+          root.querySelector('#v6Steps').innerHTML = `<div class="text-rose-400">সঠিক ৮টি Hextet (কোলন দিয়ে আলাদা) লিখো।</div>`;
+          return;
+        }
+        // Step 1: Leading zero suppression
+        const step1 = parts.map(p => p.replace(/^0+/, '') || '0');
+        // Step 2: Longest run of '0'
+        let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
+        step1.forEach((v, i) => {
+          if (v === '0') {
+            if (curStart === -1) curStart = i;
+            curLen++;
+            if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; }
+          } else { curStart = -1; curLen = 0; }
+        });
+        let step2 = step1.join(':');
+        if (bestLen > 1) {
+          const left = step1.slice(0, bestStart).join(':');
+          const right = step1.slice(bestStart + bestLen).join(':');
+          step2 = `${left}::${right}`;
+        }
+        root.querySelector('#v6Steps').innerHTML = `
+          <div class="p-2.5 rounded bg-slate-950 border border-slate-800">Rule 1 (Leading Zeros বাদ): <span class="text-cyan-300">${step1.join(':')}</span></div>
+          <div class="p-2.5 rounded bg-slate-950 border border-emerald-500/40">Rule 2 (Zero Compression <code>::</code> — একবারই ব্যবহারযোগ্য): <strong class="text-emerald-300 text-sm">${step2}</strong></div>
+        `;
+      }
+      root.querySelector('#v6Input').addEventListener('input', compressV6);
+      compressV6();
+    }
+
+    // 9. ROUTING ALGORITHMS (DV, LS, PV) & COUNT-TO-INFINITY (NEW!)
+    function renderRouting(root) {
+      let tab = 'dv';
+      let ctiStep = 0;
+
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap gap-2">
+            <button data-rt="dv" class="rt-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">1. Distance Vector (RIP) & Count-to-Infinity</button>
+            <button data-rt="ls" class="rt-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">2. Link State (OSPF & IS-IS)</button>
+            <button data-rt="pv" class="rt-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">3. Path Vector (BGP)</button>
+          </div>
+          <div id="rtBody"></div>
+        </div>
+      `;
+
+      function renderTabs() {
+        root.querySelectorAll('.rt-tab').forEach(b => {
+          const active = b.getAttribute('data-rt') === tab;
+          b.className = `rt-tab px-3.5 py-2 rounded-lg text-xs font-semibold border ${active ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`;
+        });
+        const body = root.querySelector('#rtBody');
+
+        if (tab === 'dv') {
+          const ctiSteps = [
+            'Normal State: টপোলজি A — B — C। A থেকে C যাওয়ার দূরত্ব 2। B থেকে C যাওয়ার দূরত্ব 1।',
+            'Link B—C Breaks! ❌: B বুঝতে পারে C-তে যাওয়ার ডাইরেক্ট লিংক কেটে গেছে (Cost = ∞)। কিন্তু A এখনো জানে B দিয়ে C-তে যাওয়া যায় (Cost 2)!',
+            'Count-to-Infinity Loop: A তার টেবিল B-কে দেয় ("আমার কাছ থেকে C = 2")। B ভাবে A দিয়ে C-তে যাওয়া যাবে! তাই B নিজের দূরত্ব 2+1 = 3 করে! পরের রাউন্ডে A করে 3+1 = 4 ... এভাবে ∞ পর্যন্ত বাড়তে থাকে!',
+            'Solutions ✅: (1) Split Horizon (যে দিক থেকে রুট শিখেছো, সেদিকে ফেরত পাঠিও না), (2) Route Poisoning / Poison Reverse (ভাঙা রুটকে 16/∞ বলে ঘোষণা করা), (3) Max Hop = 16 (RIP-এ 16 মানেই Unreachable), (4) Hold-Down Timer!'
+          ];
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <h3 class="text-base font-bold text-amber-300">Distance Vector (Bellman-Ford / RIP) & Count-to-Infinity</h3>
+                <button id="ctiBtn" class="px-3.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold">Next Step (Simulate Loop)</button>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-cyan-200">${ctiSteps[ctiStep]}</div>
+              <div class="text-xs text-slate-300">
+                <strong class="text-white">RIP (Routing Information Protocol):</strong> Metric হিসেবে <strong>Hop Count</strong> ব্যবহার করে, প্রতি ৩০ সেকেন্ডে প্রতিবেশীকে পুরো টেবিল পাঠায়, এবং Maximum Hop = 15 (16 = Infinity)।
+              </div>
+            </div>
+          `;
+          body.querySelector('#ctiBtn').addEventListener('click', () => { ctiStep = (ctiStep + 1) % ctiSteps.length; renderTabs(); });
+        } else if (tab === 'ls') {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4">
+              <h3 class="text-base font-bold text-emerald-300">Link State Routing (Dijkstra SPF): OSPF & IS-IS</h3>
+              <p class="text-xs sm:text-sm text-slate-300">প্রতিটি রাউটার শুধু প্রতিবেশীর কথা শোনে না — বরং পুরো নেটওয়ার্কের <strong>LSA (Link State Advertisement)</strong> ফ্লাড করে সবার কাছে একই ম্যাপ (LSDB) তৈরি করে এবং <strong>Dijkstra's Algorithm</strong> দিয়ে Shortest Path বের করে। তাই Count-to-Infinity হয় না!</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-1.5">
+                  <div class="font-bold text-emerald-300 text-sm">OSPF (Open Shortest Path First)</div>
+                  <p class="text-slate-300">IP-এর উপর চলে (Protocol 89)। নেটওয়ার্ককে <strong>Area 0 (Backbone)</strong> ও অন্যান্য Area-তে ভাগ করে। Metric = Bandwidth-ভিত্তিক Cost। Enterprise LAN/WAN-এ সবচেয়ে জনপ্রিয়।</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-cyan-500/40 space-y-1.5">
+                  <div class="font-bold text-cyan-300 text-sm">IS-IS (Intermediate System to Intermediate System)</div>
+                  <p class="text-slate-300">IP ছাড়াই সরাসরি <strong>Layer 2 (Data Link)</strong>-এর উপর চলে! Level 1 (Intra-area) এবং Level 2 (Backbone) রাউটার থাকে। বড় বড় ISP কোর নেটওয়ার্কে ব্যবহৃত হয়।</p>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-violet-300">Path Vector Routing (BGP — Border Gateway Protocol)</h3>
+              <p class="text-xs sm:text-sm text-slate-300">ইন্টারনেটের বিভিন্ন <strong>Autonomous System (AS)</strong>-এর মধ্যে রাউটিং করে। প্রতিটি রাউটার পুরো <strong>AS-PATH</strong> (যেমন <code>AS65001 → AS3356 → AS15169</code>) সেভ রাখে। কোনো রুটে নিজের AS নম্বর দেখলেই বুঝে যায় ওটা লুপ — তাই সাথে সাথে বাদ দেয়!</p>
+            </div>
+          `;
+        }
+      }
+
+      root.querySelectorAll('.rt-tab').forEach(b => b.addEventListener('click', () => { tab = b.getAttribute('data-rt'); renderTabs(); }));
+      renderTabs();
+    }
+
+    // 10. BIT STUFFING & HDLC FRAME
+    function renderBitStuffing(root) {
+      let selectedField = 'flag';
+      const hdlcFields = {
+        flag: { name: 'Flag (8 bits)', val: '01111110', desc: 'ফ্রেমের শুরু ও শেষ চিহ্নিত করে।' },
+        addr: { name: 'Address (8+ bits)', val: '11001010', desc: 'Secondary স্টেশনের অ্যাড্রেস।' },
+        ctrl: { name: 'Control (8/16 bits)', val: '00000010', desc: 'I-Frame, S-Frame বা U-Frame।' },
+        info: { name: 'Information / Payload', val: 'Bit-Stuffed Data', desc: 'মূল ডেটা (৫টি 1-এর পর 0 স্টাফ করা)।' },
+        fcs: { name: 'FCS (16/32 bits)', val: 'CRC-16 / CRC-32', desc: 'Error Detection।' }
+      };
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+            <h3 class="text-base font-bold text-cyan-300">Live Bit Stuffing Simulator (৫টি 1-এর পর 0 যোগ করো)</h3>
+            <input id="bsInput" type="text" value="011111101111101" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 mono text-sm text-white" />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><div class="text-xs text-amber-300 mb-1">Sender (Stuffed):</div><div id="bsStuffed" class="mono text-sm break-all"></div></div>
+              <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><div class="text-xs text-emerald-300 mb-1">Receiver (Unstuffed):</div><div id="bsUnstuffed" class="mono text-sm break-all"></div></div>
+            </div>
+            <div class="text-xs text-slate-300"><strong class="text-cyan-300">Real-World:</strong> HDLC, USB, CAN Bus এবং PPP-তে False Flag ও Clock Sync-এর জন্য ব্যবহৃত হয়।</div>
+          </div>
+          <div class="glass-card rounded-xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold text-emerald-300">HDLC Frame Architecture</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
+              <button data-hf="flag" class="hf-btn p-2.5 rounded-lg border text-xs font-bold">Flag (01111110)</button>
+              <button data-hf="addr" class="hf-btn p-2.5 rounded-lg border text-xs font-bold">Address</button>
+              <button data-hf="ctrl" class="hf-btn p-2.5 rounded-lg border text-xs font-bold">Control</button>
+              <button data-hf="info" class="hf-btn p-2.5 rounded-lg border text-xs font-bold">Information</button>
+              <button data-hf="fcs" class="hf-btn p-2.5 rounded-lg border text-xs font-bold">FCS (CRC)</button>
+              <button data-hf="flag" class="hf-btn p-2.5 rounded-lg border text-xs font-bold">Flag (01111110)</button>
+            </div>
+            <div id="hfDetail" class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs sm:text-sm"></div>
+          </div>
+        </div>
+      `;
+      function compute() {
+        const raw = root.querySelector('#bsInput').value.replace(/[^01]/g, '');
+        let ones = 0, html = '', rawOut = '';
+        for (const ch of raw) {
+          html += ch; rawOut += ch;
+          if (ch === '1') { ones++; if (ones === 5) { html += `<span class="px-1 rounded bg-emerald-500/30 text-emerald-300 font-bold">0</span>`; rawOut += '0'; ones = 0; } } else ones = 0;
+        }
+        let uOnes = 0, un = '', skip = false;
+        for (const ch of rawOut) { if (skip) { skip = false; continue; } un += ch; if (ch === '1') { uOnes++; if (uOnes === 5) { skip = true; uOnes = 0; } } else uOnes = 0; }
+        root.querySelector('#bsStuffed').innerHTML = html;
+        root.querySelector('#bsUnstuffed').textContent = un;
+      }
+      function renderH() {
+        root.querySelectorAll('.hf-btn').forEach(b => {
+          const active = b.getAttribute('data-hf') === selectedField;
+          b.className = `hf-btn p-2.5 rounded-lg border text-xs font-bold ${active ? 'bg-emerald-600/30 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-300'}`;
+        });
+        const f = hdlcFields[selectedField];
+        root.querySelector('#hfDetail').innerHTML = `<strong class="text-emerald-300">${f.name}</strong> (${f.val}): ${f.desc}`;
+      }
+      root.querySelector('#bsInput').addEventListener('input', compute);
+      root.querySelectorAll('.hf-btn').forEach(b => b.addEventListener('click', () => { selectedField = b.getAttribute('data-hf'); renderH(); }));
+      compute(); renderH();
+    }
+
+    // 11. ARQ
+    function renderARQ(root) {
+      let arqMode = 'sw', log = [], nextFrame = 0;
+      root.innerHTML = `
+        <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <button data-arq="sw" class="arq-tab px-3 py-1.5 rounded-lg text-xs font-semibold border">Stop-and-Wait</button>
+            <button data-arq="gbn" class="arq-tab px-3 py-1.5 rounded-lg text-xs font-semibold border">Go-Back-N (W=4)</button>
+            <button data-arq="sr" class="arq-tab px-3 py-1.5 rounded-lg text-xs font-semibold border">Selective Repeat (W=4)</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="arqOkBtn" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">✅ Send Normal</button>
+            <button id="arqDropFrameBtn" class="px-3.5 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold">❌ Lost Frame</button>
+            <button id="arqDropAckBtn" class="px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold">⚠️ Lost ACK</button>
+          </div>
+          <div id="arqLog" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2 max-h-60 overflow-y-auto mono text-xs"></div>
+        </div>
+      `;
+      function renderLog() {
+        root.querySelectorAll('.arq-tab').forEach(b => {
+          const active = b.getAttribute('data-arq') === arqMode;
+          b.className = `arq-tab px-3 py-1.5 rounded-lg text-xs font-semibold border ${active ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`;
+        });
+        root.querySelector('#arqLog').innerHTML = log.length ? log.map(l => `<div class="p-2 rounded bg-slate-900 ${l.cls}">${l.txt}</div>`).join('') : '<div class="text-slate-500">বাটনে ক্লিক করে টেস্ট করো...</div>';
+      }
+      root.querySelectorAll('.arq-tab').forEach(b => b.addEventListener('click', () => { arqMode = b.getAttribute('data-arq'); log = []; nextFrame = 0; renderLog(); }));
+      root.querySelector('#arqOkBtn').addEventListener('click', () => { log.push({ cls: 'text-emerald-300', txt: `Frame #${nextFrame} Sent ➔ ACK Received ✅` }); nextFrame++; renderLog(); });
+      root.querySelector('#arqDropFrameBtn').addEventListener('click', () => {
+        const msg = arqMode === 'sw' ? `Frame #${nextFrame} Lost ❌ → Timeout → Resend #${nextFrame}` : arqMode === 'gbn' ? `F${nextFrame+1} Lost ❌ → Go-Back-N Resends F${nextFrame+1}..F${nextFrame+3}` : `F${nextFrame+1} Lost ❌ → Selective Repeat Resends ONLY F${nextFrame+1}`;
+        log.push({ cls: 'text-rose-300', txt: msg }); renderLog();
+      });
+      root.querySelector('#arqDropAckBtn').addEventListener('click', () => { log.push({ cls: 'text-amber-300', txt: `ACK Lost ⚠️ → Timeout → Resend Frame #${nextFrame}` }); renderLog(); });
+      renderLog();
+    }
+
+    // 12. ALOHA
+    function renderALOHA(root) {
+      let alohaType = 'pure', stats = { sent: 0, ok: 0, coll: 0 }, events = [];
+      root.innerHTML = `
+        <div class="glass-card rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <button data-al="pure" class="al-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">Pure ALOHA (18.4%)</button>
+            <button data-al="slotted" class="al-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">Slotted ALOHA (36.8%)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <button data-st="Station A" class="al-send p-3 rounded-xl bg-cyan-950/60 border border-cyan-500/50 text-cyan-200 text-xs font-bold">📡 Station A</button>
+            <button data-st="Station B" class="al-send p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-200 text-xs font-bold">📡 Station B</button>
+            <button id="alSimultaneous" class="p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-rose-200 text-xs font-bold">⚡ A + B Collision!</button>
+          </div>
+          <div id="alTimeline" class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5 max-h-48 overflow-y-auto mono text-xs"></div>
+        </div>
+      `;
+      function renderAl() {
+        root.querySelectorAll('.al-tab').forEach(b => {
+          const active = b.getAttribute('data-al') === alohaType;
+          b.className = `al-tab px-3.5 py-2 rounded-lg text-xs font-semibold border ${active ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`;
+        });
+        root.querySelector('#alTimeline').innerHTML = events.length ? events.map(e => `<div class="${e.cls}">${e.txt}</div>`).join('') : '<div class="text-slate-500">ট্রান্সমিট বাটনে ক্লিক করো...</div>';
+      }
+      root.querySelectorAll('.al-tab').forEach(b => b.addEventListener('click', () => { alohaType = b.getAttribute('data-al'); renderAl(); }));
+      root.querySelectorAll('.al-send').forEach(b => b.addEventListener('click', () => { events.unshift({ cls: 'text-emerald-300', txt: `[${alohaType.toUpperCase()}] ${b.getAttribute('data-st')} → Success ✅` }); renderAl(); }));
+      root.querySelector('#alSimultaneous').addEventListener('click', () => { events.unshift({ cls: 'text-rose-400', txt: `[${alohaType.toUpperCase()}] 💥 COLLISION! Backoff...` }); renderAl(); });
+      renderAl();
+    }
+
+    // 13. X.25
+    function renderX25(root) {
+      let step = 0;
+      const steps = ['Ready: DTE-A ➔ DCE-A ➔ X.25 PSN।', '1. Call Request (Virtual Circuit Setup)', '2. Call Accepted (SVC Established)', '3. Data Transfer (X.21 + LAPB + PLP)', '4. Clear Request (Circuit Closed)'];
+      root.innerHTML = `
+        <div class="glass-card rounded-xl p-5 space-y-4">
+          <button id="x25Btn" class="px-4 py-2 rounded-lg bg-cyan-600 text-white text-xs font-semibold">Next X.25 Step</button>
+          <div id="x25Desc" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm text-cyan-200"></div>
+        </div>
+      `;
+      function r() { root.querySelector('#x25Desc').textContent = steps[step]; }
+      root.querySelector('#x25Btn').addEventListener('click', () => { step = (step + 1) % steps.length; r(); });
+      r();
+    }
+
+    // 14. VPN TUNNELING
+    function renderVPN(root) {
+      let vpnOn = true;
+      root.innerHTML = `
+        <div class="glass-card rounded-xl p-5 space-y-4">
+          <button id="vpnBtn" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold"></button>
+          <div id="vpnView" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm space-y-2"></div>
+        </div>
+      `;
+      function r() {
+        const btn = root.querySelector('#vpnBtn');
+        btn.className = `px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold ${vpnOn ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`;
+        btn.textContent = vpnOn ? '🛡️ VPN Tunnel: ON (Click to Turn OFF)' : '⚠️ VPN Tunnel: OFF (Click to Turn ON)';
+        root.querySelector('#vpnView').innerHTML = vpnOn
+          ? `<div class="text-emerald-300 font-bold">🏢 Branch (10.10.2.15) ➔ 🔐 GW ➔ [🔒 Encrypted IPsec Tunnel over Public Internet] ➔ 🔓 HQ GW ➔ 🏛️ HQ (10.10.1.100)</div><p class="text-slate-300">Outer IP দিয়ে ইন্টারনেট পার হয়, আর আসল Inner IP + ডেটা এনক্রিপ্টেড থাকে!</p>`
+          : `<div class="text-rose-300 font-bold">⚠️ Unencrypted Traffic over Public Internet — Exposed to Eavesdroppers!</div>`;
+      }
+      root.querySelector('#vpnBtn').addEventListener('click', () => { vpnOn = !vpnOn; r(); });
+      r();
+    }
+
+    // 15. PRESENTATION LAYER COMPRESSION, SSL/TLS & SCTP 4-WAY HANDSHAKE (NEW!)
+    function renderPresentationSec(root) {
+      let tab = 'comp';
+      let sctpStep = 0;
+
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap gap-2">
+            <button data-ps="comp" class="ps-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">1. Lossless & Lossy Compression (RLE, DPCM, LZ77, LZW, GSM)</button>
+            <button data-ps="tls" class="ps-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">2. SSL / TLS Handshake</button>
+            <button data-ps="sctp" class="ps-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">3. SCTP 4-Way (4-State Cookie) Handshake</button>
+          </div>
+          <div id="psBody"></div>
+        </div>
+      `;
+
+      function renderTabs() {
+        root.querySelectorAll('.ps-tab').forEach(b => {
+          const active = b.getAttribute('data-ps') === tab;
+          b.className = `ps-tab px-3.5 py-2 rounded-lg text-xs font-semibold border ${active ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`;
+        });
+        const body = root.querySelector('#psBody');
+
+        if (tab === 'comp') {
+          body.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="glass-card rounded-xl p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-bold text-emerald-300 uppercase">Lossless Compression (একদম হুবহু রিকভার করা যায়)</h3>
+                <div class="space-y-2.5 text-xs">
+                  <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-cyan-300">RLE (Run-Length Encoding):</strong> পরপর একই ক্যারেক্টার থাকলে সংখ্যা দিয়ে লেখে। যেমন: <code>AAAAABBBCC</code> ➔ <code>5A3B2C</code>।</div>
+                  <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-cyan-300">DPCM (Differential PCM):</strong> পুরো ভ্যালু না পাঠিয়ে আগের স্যাম্পলের সাথে <strong>পার্থক্য (Difference)</strong> পাঠায় (যেমন 100, 102, 101 ➔ 100, +2, -1)।</div>
+                  <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-cyan-300">LZ77 (Sliding Window):</strong> আগের দেখা স্ট্রিংকে <code>(Offset, Length, NextChar)</code> টাপল দিয়ে রিপ্লেস করে (ZIP/GZIP/PNG-তে ব্যবহৃত)।</div>
+                  <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-cyan-300">LZW (Lempel-Ziv-Welch):</strong> ডাইনামিক <strong>Dictionary Table</strong> বানিয়ে রিপিটেড প্যাটার্নকে ছোট কোড দেয় (GIF/TIFF-এ ব্যবহৃত)।</div>
+                </div>
+              </div>
+              <div class="glass-card rounded-xl p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-bold text-amber-300 uppercase">Lossy Compression (Audio, Image & Predictive GSM)</h3>
+                <div class="space-y-2.5 text-xs">
+                  <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-amber-300">Lossy Audio (MP3 / AAC):</strong> মানুষের কান যে ফ্রিকোয়েন্সি শুনতে পায় না (Psychoacoustic Masking), সেগুলো বাদ দিয়ে ফাইল ১০ গুণ ছোট করে।</div>
+                  <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-amber-300">Predictive Coding / GSM RPE-LTP:</strong> 2G GSM-এ মানুষের ভয়েস (64 Kbps) সরাসরি না পাঠিয়ে ভোকাল ট্র্যাক্টের <strong>Linear Predictive Coding (LPC)</strong> মডেল ও রেসিডিউয়াল পাঠিয়ে মাত্র <strong>13 Kbps</strong>-এ নামিয়ে আনে!</div>
+                  <div class="p-3 rounded-lg bg-slate-950 border border-slate-800"><strong class="text-amber-300">Live RLE Tester:</strong>
+                    <input id="rleIn" type="text" value="AAAAABBBCCCCDD" class="w-full mt-1.5 px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 mono text-white" />
+                    <div id="rleOut" class="mono text-emerald-300 mt-1.5 font-bold"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          function runRLE() {
+            const s = body.querySelector('#rleIn').value;
+            let out = '', c = 1;
+            for (let i = 0; i < s.length; i++) {
+              if (s[i] === s[i + 1]) c++;
+              else { out += c + s[i]; c = 1; }
+            }
+            body.querySelector('#rleOut').textContent = `Compressed: ${out || '(empty)'}`;
+          }
+          body.querySelector('#rleIn').addEventListener('input', runRLE);
+          runRLE();
+        } else if (tab === 'tls') {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-3 text-xs sm:text-sm">
+              <h3 class="text-base font-bold text-cyan-300">SSL / TLS Handshake (Presentation Layer Security)</h3>
+              <div class="space-y-2 mono text-xs">
+                <div class="p-2.5 rounded bg-slate-950 border border-slate-800 text-cyan-300">1. ClientHello ➔ Supported TLS Version, Cipher Suites, Client Random</div>
+                <div class="p-2.5 rounded bg-slate-950 border border-slate-800 text-amber-300">2. ServerHello + Certificate ⬅ Chosen Cipher, Server Public Key (CA Verified)</div>
+                <div class="p-2.5 rounded bg-slate-950 border border-slate-800 text-emerald-300">3. Key Exchange (ECDHE) ⇄ উভয়ে মিলে গোপন Symmetric Session Key তৈরি করে</div>
+                <div class="p-2.5 rounded bg-slate-950 border border-emerald-500/40 text-white font-bold">4. Encrypted Application Data 🔒 (HTTPS নিরাপদ!)</div>
+              </div>
+            </div>
+          `;
+        } else {
+          const steps = [
+            'Ready: SCTP (Stream Control Transmission Protocol) TCP-এর মতো SYN-Flood অ্যাটাক থেকে বাঁচতে 4-Way (4-State) Handshake ব্যবহার করে।',
+            '1. INIT (Client → Server): Client কানেকশন শুরু করতে INIT পাঠায় (Server এখনো কোনো মেমোরি/স্টেট অ্যালোকেট করে না!)।',
+            '2. INIT-ACK + State Cookie (Server → Client): Server একটি Encrypted State Cookie বানিয়ে Client-কে পাঠিয়ে দেয় (মেমোরি খরচ = 0)।',
+            '3. COOKIE-ECHO (Client → Server): আসল Client হলে ওই Cookie ফেরত পাঠায় (Fake Spoofed IP-র কাছে Cookie যায় না, তাই DoS হয় না)।',
+            '4. COOKIE-ACK (Server → Client): Server Cookie যাচাই করে মেমোরি অ্যালোকেট করে এবং ESTABLISHED ঘোষণা করে! ✅'
+          ];
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4">
+              <div class="flex justify-between items-center">
+                <h3 class="text-base font-bold text-emerald-300">SCTP 4-Way (4-State Cookie) Handshake</h3>
+                <button id="sctpBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Next Step</button>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm text-cyan-200">${steps[sctpStep]}</div>
+            </div>
+          `;
+          body.querySelector('#sctpBtn').addEventListener('click', () => { sctpStep = (sctpStep + 1) % steps.length; renderTabs(); });
+        }
+      }
+      root.querySelectorAll('.ps-tab').forEach(b => b.addEventListener('click', () => { tab = b.getAttribute('data-ps'); renderTabs(); }));
+      renderTabs();
+    }
+
+    // 16. DHCP (DORA 67/68), DNS (PORT 53, ROOT 13 -> TLD -> AUTH) & PROXY/CDN FLOW (NEW!)
+    function renderDhcpDnsProxy(root) {
+      let tab = 'dhcp';
+      let doraStep = 0;
+      let dnsStep = 0;
+
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap gap-2">
+            <button data-ddp="dhcp" class="ddp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">1. DHCP DORA Process (UDP 67/68)</button>
+            <button data-ddp="dns" class="ddp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">2. DNS Resolution (Port 53: Root 13 → TLD → Auth)</button>
+            <button data-ddp="proxy" class="ddp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border">3. Proxy (Forward / Reverse / Transparent) & CDN Flow</button>
+          </div>
+          <div id="ddpBody"></div>
+        </div>
+      `;
+
+      function renderTabs() {
+        root.querySelectorAll('.ddp-tab').forEach(b => {
+          const active = b.getAttribute('data-ddp') === tab;
+          b.className = `ddp-tab px-3.5 py-2 rounded-lg text-xs font-semibold border ${active ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`;
+        });
+        const body = root.querySelector('#ddpBody');
+
+        if (tab === 'dhcp') {
+          const dora = [
+            'Idle: নতুন ল্যাপটপ ওয়াইফাইয়ে যুক্ত হয়েছে, এখনো কোনো IP নেই। "Next Step" ক্লিক করো।',
+            '1. D — DHCP Discover (Client :68 → Broadcast 255.255.255.255:67): "নেটওয়ার্কে কোনো DHCP সার্ভার আছো? আমাকে IP দাও!"',
+            '2. O — DHCP Offer (Server :67 → Client :68): সার্ভার 192.168.1.50 IP-টি Lease হিসেবে অফার করে।',
+            '3. R — DHCP Request (Client :68 → Broadcast :67): ক্লায়েন্ট অফারটি গ্রহণ করে সবাইকে জানিয়ে দেয় "আমি 192.168.1.50 নিচ্ছি!"',
+            '4. A — DHCP Acknowledge (Server :67 → Client :68): সার্ভার কনফার্ম করে (IP + Subnet Mask + Gateway + DNS দিয়ে দেয়) ✅'
+          ];
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <h3 class="text-base font-bold text-cyan-300">DHCP DORA Process (UDP Port 67 Server ↔ Port 68 Client)</h3>
+                <button id="doraBtn" class="px-4 py-2 rounded-lg bg-cyan-600 text-white text-xs font-semibold">Next DORA Step</button>
+              </div>
+              <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold">
+                <div class="p-3 rounded-lg border ${doraStep===1?'border-cyan-400 bg-cyan-950/60 text-cyan-200':'border-slate-800 bg-slate-950 text-slate-400'}">D: Discover</div>
+                <div class="p-3 rounded-lg border ${doraStep===2?'border-amber-400 bg-amber-950/60 text-amber-200':'border-slate-800 bg-slate-950 text-slate-400'}">O: Offer</div>
+                <div class="p-3 rounded-lg border ${doraStep===3?'border-violet-400 bg-violet-950/60 text-violet-200':'border-slate-800 bg-slate-950 text-slate-400'}">R: Request</div>
+                <div class="p-3 rounded-lg border ${doraStep===4?'border-emerald-400 bg-emerald-950/60 text-emerald-200':'border-slate-800 bg-slate-950 text-slate-400'}">A: ACK</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm text-emerald-200">${dora[doraStep]}</div>
+            </div>
+          `;
+          body.querySelector('#doraBtn').addEventListener('click', () => { doraStep = (doraStep + 1) % dora.length; renderTabs(); });
+        } else if (tab === 'dns') {
+          const dns = [
+            'Idle: ইউজার ব্রাউজারে লিখলো www.example.com (DNS চলে Port 53: Query UDP, Zone Transfer TCP)।',
+            '1. Client ➔ Recursive Resolver (ISP / 8.8.8.8): Cache চেক করে; না পেলে Root-কে জিজ্ঞাসা করে।',
+            '2. Resolver ➔ Root Server (বিশ্বজুড়ে 13টি Logical Root Server Cluster: A–M): Root বলে "আমি IP জানি না, .com TLD Server-এর কাছে যাও!"',
+            '3. Resolver ➔ TLD Server (.com): TLD বলে "example.com-এর Authoritative Name Server-এর কাছে যাও!"',
+            '4. Resolver ➔ Authoritative Server (example.com): আসল IP (93.184.216.34) দিয়ে দেয় → Resolver Cache করে Client-কে পাঠায় ✅'
+          ];
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <h3 class="text-base font-bold text-emerald-300">DNS Hierarchy Resolution (Port 53)</h3>
+                <button id="dnsBtn" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Next DNS Hop</button>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm text-cyan-200">${dns[dnsStep]}</div>
+            </div>
+          `;
+          body.querySelector('#dnsBtn').addEventListener('click', () => { dnsStep = (dnsStep + 1) % dns.length; renderTabs(); });
+        } else {
+          body.innerHTML = `
+            <div class="glass-card rounded-xl p-5 space-y-4 text-xs sm:text-sm">
+              <h3 class="text-base font-bold text-amber-300">Proxy Servers & CDN Request Flow</h3>
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 mono text-xs text-center text-cyan-200">
+                💻 Client ➔ 🛡️ Forward / Transparent Proxy ➔ 🌐 Internet ➔ ⚡ CDN Edge / Reverse Proxy ➔ 🖥️ Origin Server
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-900 border border-cyan-500/40"><strong class="text-cyan-300">Forward Proxy:</strong> Client-এর পাশে থাকে। Client-এর আসল IP লুকায়, ওয়েবসাইট ফিল্টারিং ও লোকাল ক্যাশিং করে।</div>
+                <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/40"><strong class="text-emerald-300">Reverse Proxy / CDN:</strong> Server-এর সামনে থাকে (যেমন Cloudflare/Nginx)। Load Balancing, SSL Termination, DDoS প্রটেকশন ও কাছাকাছি Edge থেকে দ্রুত ডেটা দেয়।</div>
+                <div class="p-3.5 rounded-xl bg-slate-900 border border-amber-500/40"><strong class="text-amber-300">Transparent Proxy:</strong> Client-এর ব্রাউজারে কোনো সেটিংস ছাড়াই ISP বা অফিস রাউটারের মাধ্যমে ট্রাফিক ইন্টারসেপ্ট করে ক্যাশ/ফিল্টার করে।</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+      root.querySelectorAll('.ddp-tab').forEach(b => b.addEventListener('click', () => { tab = b.getAttribute('data-ddp'); renderTabs(); }));
+      renderTabs();
+    }
+
+    // 17. 1G TO 5G EVOLUTION
+    function renderCellular(root) {
+      let gen = '1G';
+      const gens = {
+        '1G': { year: '1980s', tech: 'AMPS (Analog)', access: 'FDMA', switch: 'Circuit', speed: '2.4 Kbps', desc: 'অ্যানালগ ভয়েস কল, কোনো Encryption ছিল না।' },
+        '2G': { year: '1991', tech: 'GSM / CDMA', access: 'TDMA / CDMA', switch: 'Circuit + GPRS', speed: '64–384 Kbps', desc: 'ডিজিটাল ভয়েস, SMS, SIM ও Encryption।' },
+        '3G': { year: '2001', tech: 'UMTS / WCDMA', access: 'WCDMA', switch: 'Circuit + Packet', speed: '2–42 Mbps', desc: 'মোবাইল ব্রডব্যান্ড ও ভিডিও কল।' },
+        '4G': { year: '2009', tech: 'LTE / LTE-A', access: 'OFDMA', switch: 'All-IP Packet', speed: '100 Mbps–1 Gbps', desc: 'All-IP নেটওয়ার্ক, VoLTE ও HD স্ট্রিমিং।' },
+        '5G': { year: '2019+', tech: '5G NR', access: 'OFDMA + Massive MIMO', switch: 'Network Slicing', speed: '1–20 Gbps (<1ms)', desc: 'mmWave, IoT ও আল্ট্রা-লো ল্যাটেন্সি।' }
+      };
+      root.innerHTML = `<div class="glass-card rounded-xl p-5 space-y-4"><div class="flex flex-wrap gap-2">${Object.keys(gens).map(g => `<button data-gen="${g}" class="gen-btn px-4 py-2 rounded-lg text-sm font-bold border">${g}</button>`).join('')}</div><div id="genCard" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2"></div></div>`;
+      function r() {
+        root.querySelectorAll('.gen-btn').forEach(b => { const a = b.getAttribute('data-gen') === gen; b.className = `gen-btn px-4 py-2 rounded-lg text-sm font-bold border ${a ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}`; });
+        const d = gens[gen];
+        root.querySelector('#genCard').innerHTML = `<div class="text-xl font-bold text-cyan-300">${gen} (${d.year}) — ${d.speed}</div><div class="text-xs mono text-amber-300">${d.tech} | ${d.access} | ${d.switch}</div><p class="text-sm text-slate-300">${d.desc}</p>`;
+      }
+      root.querySelectorAll('.gen-btn').forEach(b => b.addEventListener('click', () => { gen = b.getAttribute('data-gen'); r(); }));
+      r();
+    }
+
+    // 18. 1G AMPS 7-CELL CLUSTER
+    function renderAMPS(root) {
+      let selectedFreq = 'F1';
+      const freqColors = { F1: '#ef4444', F2: '#f59e0b', F3: '#10b981', F4: '#06b6d4', F5: '#3b82f6', F6: '#8b5cf6', F7: '#ec4899' };
+      const cells = [
+        { cx: 180, cy: 140, f: 'F1' }, { cx: 180, cy: 80, f: 'F2' }, { cx: 232, cy: 110, f: 'F3' }, { cx: 232, cy: 170, f: 'F4' }, { cx: 180, cy: 200, f: 'F5' }, { cx: 128, cy: 170, f: 'F6' }, { cx: 128, cy: 110, f: 'F7' },
+        { cx: 336, cy: 110, f: 'F1' }, { cx: 336, cy: 50, f: 'F2' }, { cx: 388, cy: 80, f: 'F3' }, { cx: 388, cy: 140, f: 'F4' }, { cx: 336, cy: 170, f: 'F5' }, { cx: 284, cy: 140, f: 'F6' }, { cx: 284, cy: 80, f: 'F7' }
+      ];
+      function hexPoints(cx, cy, r = 33) { const p = []; for (let i = 0; i < 6; i++) { const a = (Math.PI / 180) * (60 * i); p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); } return p.join(' '); }
+      root.innerHTML = `<div class="glass-card rounded-xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"><div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-xl p-3"><svg id="ampsSvg" viewBox="0 0 510 250" class="w-full h-auto"></svg></div><div id="ampsInfo" class="lg:col-span-5 p-4 rounded-xl bg-slate-900 border border-slate-700 text-sm space-y-2"></div></div>`;
+      function r() {
+        const svg = root.querySelector('#ampsSvg');
+        svg.innerHTML = cells.map(c => `<g class="hex-cell" data-f="${c.f}"><polygon points="${hexPoints(c.cx, c.cy)}" fill="${freqColors[c.f]}" fill-opacity="${c.f === selectedFreq ? '0.65' : '0.18'}" stroke="${c.f === selectedFreq ? '#fff' : freqColors[c.f]}" stroke-width="${c.f === selectedFreq ? '3' : '1.5'}"/><text x="${c.cx}" y="${c.cy+4}" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">${c.f}</text></g>`).join('');
+        svg.querySelectorAll('.hex-cell').forEach(el => el.addEventListener('click', () => { selectedFreq = el.getAttribute('data-f'); r(); }));
+        root.querySelector('#ampsInfo').innerHTML = `<strong class="text-white">Frequency Group: ${selectedFreq}</strong><p class="text-slate-300 text-xs">উজ্জ্বল হওয়া সেলগুলো Co-Channel Cells (N=7, D/R ≈ 4.58)।</p>`;
+      }
+      r();
+    }
+
+    // 19. 2G GSM ARCHITECTURE
+    function renderGSM(root) {
+      let selectedNode = 'ms';
+      const nodes = {
+        ms: { name: 'MS (Mobile Station)', desc: 'ME + SIM (IMSI ও Ki key থাকে)।' },
+        bts: { name: 'BTS (Base Transceiver Station)', desc: 'টাওয়ার ও অ্যান্টেনা (Um Interface)।' },
+        bsc: { name: 'BSC (Base Station Controller)', desc: 'BTS নিয়ন্ত্রণ ও Handover করে।' },
+        msc: { name: 'MSC (Mobile Switching Center)', desc: 'কল রাউটিং ও PSTN সংযোগ।' },
+        hlr: { name: 'HLR / VLR / AuC', desc: 'স্থায়ী ও রোমিং ডেটাবেস এবং SIM Authentication।' }
+      };
+      root.innerHTML = `<div class="glass-card rounded-xl p-5 space-y-4"><div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-center text-xs">${Object.keys(nodes).map(k => `<button data-gn="${k}" class="gn-btn p-3 rounded-xl border font-bold">${nodes[k].name.split(' ')[0]}</button>`).join('')}</div><div id="gsmDetail" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm"></div></div>`;
+      function r() {
+        root.querySelectorAll('.gn-btn').forEach(b => { const a = b.getAttribute('data-gn') === selectedNode; b.className = `gn-btn p-3 rounded-xl border font-bold ${a ? 'bg-cyan-600/25 border-cyan-400 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-300'}`; });
+        const n = nodes[selectedNode];
+        root.querySelector('#gsmDetail').innerHTML = `<strong class="text-white">${n.name}:</strong> <span class="text-slate-300">${n.desc}</span>`;
+      }
+      root.querySelectorAll('.gn-btn').forEach(b => b.addEventListener('click', () => { selectedNode = b.getAttribute('data-gn'); r(); }));
+      r();
+    }
+
+    applySidebarState();
+    loadModule('osi');
+  </script>
+</body>
+</html>
