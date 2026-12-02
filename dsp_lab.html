@@ -993,6 +993,122 @@
     .text-sm { font-size: 13px; }
     .text-xs { font-size: 11.5px; }
     .text-muted { color: var(--text-muted); }
+
+    /* Rich Study Content Styles (from DOCX) */
+    .deep-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .deep-card h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .deep-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .deep-list li {
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--cyan);
+      border-radius: 0 9px 9px 0;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    .sym-table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .sym-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .sym-table th {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      text-align: left;
+      padding: 8px 11px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+    }
+    .sym-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      vertical-align: top;
+    }
+    .sym-table td:first-child {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #22d3ee;
+      white-space: nowrap;
+      width: 96px;
+    }
+    .intuition-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 768px) { .intuition-grid { grid-template-columns: 1fr 1fr; } }
+    .intuition-item {
+      background: #080f1e;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .intuition-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #fbbf24;
+      background: rgba(245,158,11,0.08);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .whatif-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 768px) { .whatif-grid { grid-template-columns: 1fr 1fr; } }
+    .whatif-card {
+      background: rgba(139, 92, 246, 0.09);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .whatif-q { font-size: 13.5px; font-weight: 800; color: #ddd6fe; margin-bottom: 5px; }
+    .whatif-a { font-size: 13px; color: #e2e8f0; line-height: 1.55; }
+    .quiz-code-snippet {
+      background: #060b14;
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #fde68a;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
   </style>
 </head>
 <body>
@@ -1050,7 +1166,7 @@
             <span class="badge badge-violet" id="comboBadge">Combo: 1x</span>
           </div>
           <h2 class="hero-title">বাইরে থেকেও মোবাইলে গেম খেলেই DSP Lab কমপ্লিট!</h2>
-          <p class="hero-sub">তোমার DSP Lab Study Book-এর ১৪টি এক্সপেরিমেন্ট + Viva + Code Tweak সব ১২টি ছোট লেভেলে। রিয়েল-লাইফ + OS ও প্রোগ্রামিং-এর উদাহরণ দিয়ে শিখো।</p>
+          <p class="hero-sub">তোমার DSP Lab Study Book-এর ১৪টি এক্সপেরিমেন্ট + Viva + Code Tweak সব ১২টি ছোট লেভেলে। রিয়েল-লাইফ উদাহরণ, লাইভ গ্রাফ ও কোড টুইক দিয়ে শিখো।</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary" id="continueQuestBtn">▶ পরের মিশন শুরু করো</button>
             <button class="btn btn-ghost" id="quickSandboxBtn">🧪 লাইভ কোড টুইক করো</button>
@@ -1102,7 +1218,7 @@
         <p id="lvlSub" class="text-sm text-muted mt-2"></p>
 
         <div class="stage-stepper">
-          <button class="step-tab active" data-stage="0">১. গল্প ও OS</button>
+          <button class="step-tab active" data-stage="0">১. গল্প ও কনসেপ্ট</button>
           <button class="step-tab" data-stage="1">২. লাইভ টুইক</button>
           <button class="step-tab" data-stage="2">৩. কুইজ ও বাগ</button>
           <button class="step-tab" data-stage="3">৪. ভাইভা চেক</button>
@@ -1342,459 +1458,1663 @@ const SFX = (() => {
    ============================================================================ */
 const LEVELS = [
   {
-    id: 1,
-    chapter: 'Ch 1–3',
-    title: 'Signal, Python ও Lab Blueprint',
-    subtitle: 'Continuous vs Discrete, NumPy Array, plt.plot() বনাম plt.stem()',
-    xpReward: 100,
-    presetId: 'lab0_blueprint',
-    realAnalogy: 'তোমার ফোনের ভয়েস নোট বা বুকের ECG হলো Continuous Signal—প্রতিটি মাইক্রোসেকেন্ডে এর মান আছে। আর তুমি যখন প্রতি সেকেন্ডে ঘড়ির কাঁটা দেখে তাপমাত্রা খাতায় টুকে রাখো, সেটাই Discrete Signal x[n]!',
-    osAnalogy: 'OS-এর CPU Clock Tick-এর কথা ভাবো! বাস্তব সময় Continuous, কিন্তু CPU কাজ করে নির্দিষ্ট Clock Tick (n = 0, 1, 2...) ধরে। আর Python-এর NumPy Array হলো C-এর Array-এর সুপারপাওয়ার ভার্সন—লুপ ছাড়াই x * 2 করলে সব এলিমেন্ট একসাথে গুণ হয়!',
-    formula: 'Continuous: x(t)  |  Discrete: x[n]  |  t = np.arange(0, 1, 1/fs)',
-    formulaNote: 'মনে রাখবে: Continuous-এর জন্য plt.plot(t, x) আর Discrete-এর জন্য অবশ্যই plt.stem(n, x)।',
-    tweakMode: 'plot_vs_stem',
-    tweakExplain: 'Discrete signal-এ plt.plot() দিলে পয়েন্টগুলো লাইন দিয়ে জুড়ে যায়, যা দেখতে continuous মনে হয়। Exam-এ Discrete signal-এ plt.stem() না দিলে মার্কস কাটা যায়!',
-    quizzes: [
+    "id": 1,
+    "chapter": "Chapter 1–3",
+    "title": "Signal, Python ও Lab Blueprint",
+    "subtitle": "Continuous vs Discrete, NumPy Array, plt.plot() বনাম plt.stem()",
+    "xpReward": 100,
+    "presetId": "lab0_blueprint",
+    "tweakMode": "plot_vs_stem",
+    "tweakExplain": "Discrete signal-এ plt.plot() দিলে পয়েন্টগুলো লাইন দিয়ে জুড়ে যায়, যা দেখতে continuous মনে হয়। Exam-এ Discrete signal-এ plt.stem() না দিলে মার্কস কাটা যায়!",
+    "realAnalogy": "মোবাইলের voice recorder ভাবো। তুমি কথা বললে microphone বাতাসের কম্পনকে electrical signal-এ বদলায়। Recorder সেই পরিবর্তনশীল তথ্যকে নির্দিষ্ট সময়ে মেপে sample হিসেবে রাখে। Python দিয়ে sample তৈরি ও হিসাব করা যায়, NumPy দিয়ে array সামলানো যায়, আর Matplotlib দিয়ে graph দেখা যায়। DSP Lab হলো বাস্তব তথ্যকে computer-এর বোঝার উপযোগী data বানিয়ে বিশ্লেষণ করার জায়গা।",
+    "osAnalogy": "একটি signal array-কে OS-এর memory buffer-এর মতো ভাবা যায়: ধারাবাহিক sample memory-তে সাজানো থাকে। Python-এর 0-based indexing হলো memory address/array offset-এর মতো; প্রথম element-এর offset 0। for loop একই operation বহু sample-এ চালায়, যেমন CPU instruction execute করে। Function দিয়ে কাজ ভাগ করা যায়, যা modular programming-এর মতো। Lab-এর সাধারণ flow হলো import → parameter → data array → calculation → plot।",
+    "deepBreakdown": [
+      "Signal হলো সময়, অবস্থান বা অন্য independent variable-এর সঙ্গে বদলানো measurable quantity, যা information বহন করে। মানুষের কণ্ঠ, ECG, temperature reading এবং mobile signal এর উদাহরণ।",
+      "Continuous-Time Signal x(t)-এ t যেকোনো সময়ের মান নিতে পারে; Discrete-Time Signal x[n]-এ n সাধারণত integer sample index। Computer সাধারণত discrete sample নিয়েই কাজ করে।",
+      "Analog Signal-এর time ও amplitude continuous; Digital Signal-এর time এবং amplitude দুটোই discrete/quantized। Sampling সময়ের অক্ষকে discrete করে, Quantization amplitude-কে নির্দিষ্ট level-এ আনে।",
+      "Python program লেখার ভাষা, NumPy array ও mathematical calculation-এর library, Matplotlib graph আঁকার library। plt.plot() line-style view দেয়; plt.stem() discrete sample আলাদা করে দেখায়।",
+      "একটি সাধারণ Lab program-এর flow: library import → parameter set → time/index array → signal equation → calculation → graph/print। এই কাঠামো বুঝলে নতুন experiment-এও code সাজাতে পারবে।"
+    ],
+    "formula": "Continuous: x(t)  |  Discrete: x[n]  |  Sampling relation: x[n] = x(nTₛ)",
+    "symbolTable": [
       {
-        q: 'Discrete-time signal x[n] গ্রাফে দেখানোর জন্য Exam-এ কোন ফাংশন ব্যবহার করা বাধ্যতামূলক?',
-        opts: ['plt.plot(n, x)', 'plt.stem(n, x)', 'plt.bar(n, x)', 'plt.line(n, x)'],
-        ans: 1,
-        exp: 'Discrete signal শুধু integer sample index n-এ সংজ্ঞায়িত, তাই stick/stem দেখাতে plt.stem(n, x) ব্যবহার করতে হয়।'
+        "sym": "t",
+        "desc": "Continuous time; t বাড়লে signal-এর কোন সময়ের মান দেখছ তা বদলায়।"
       },
       {
-        q: 'বগ হান্ট! Python-এ x-এর স্কয়ার (x²) বের করতে গিয়ে কেউ লিখলো y = x^2। এতে কী হবে?',
-        opts: ['সঠিকভাবে x-এর বর্গ বের হবে', 'Syntax Error দিবে', '^ হলো Bitwise XOR অপারেটর—ভুল উত্তর আসবে!', 'NumPy স্বয়ংক্রিয়ভাবে ঠিক করে নিবে'],
-        ans: 2,
-        exp: 'C/Python-এ ^ হলো Bitwise XOR! পাওয়ার বা বর্গ করতে অবশ্যই x**2 লিখতে হবে।'
+        "sym": "n",
+        "desc": "Integer sample index; n বাড়লে পরের sample দেখা হয়।"
       },
       {
-        q: 'x = [10, 20, 30, 40] হলে Python-এ x[2] এর মান কত?',
-        opts: ['20', '30', '10', '40'],
-        ans: 1,
-        exp: 'C-এর মতোই Python-এ Array Index 0 থেকে শুরু হয়: x[0]=10, x[1]=20, x[2]=30।'
+        "sym": "Tₛ",
+        "desc": "Sampling period; Tₛ বাড়ালে sample-এর সময়ের ব্যবধান বাড়ে এবং sampling rate কমে।"
+      },
+      {
+        "sym": "fₛ",
+        "desc": "Sampling frequency; fₛ বাড়ালে প্রতি second-এ sample বেশি হয়।"
+      },
+      {
+        "sym": "x",
+        "desc": "Signal-এর amplitude/value; value বদলালে graph-এর vertical position বদলায়।"
       }
     ],
-    vivas: [
-      { q: 'What is DSP?', a: 'Digital Signal Processing — digital sample আকারে signal analyze ও process করা।' },
-      { q: 'plt.plot() আর plt.stem()-এর পার্থক্য কী?', a: 'plt.plot() continuous-looking line আঁকে; plt.stem() প্রতিটি discrete sample-কে আলাদা stick/stem হিসেবে দেখায়।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "import numpy as np",
+        "desc": "NumPy-কে np নামে import করে; array ও গণনার কাজ করবে।"
+      },
+      {
+        "code": "import matplotlib.pyplot as plt",
+        "desc": "Graph আঁকার plotting module import করে।"
+      },
+      {
+        "code": "t = np.arange(0, 1, 1/fs)",
+        "desc": "0 থেকে 1 second-এর আগ পর্যন্ত 1/fs ব্যবধানে time points তৈরি করে।"
+      },
+      {
+        "code": "x = A*np.sin(2*np.pi*f*t + phi)",
+        "desc": "প্রতিটি time point-এ sine equation প্রয়োগ করে signal array তৈরি করে।"
+      },
+      {
+        "code": "plt.plot(t, x); plt.grid(True); plt.show()",
+        "desc": "time বনাম amplitude graph দেখায়; grid ও show graph পড়তে সাহায্য করে।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: np.arange(0, 1, 1/fs)-এর বদলে np.arange(0, 1, 0.1) দিলে কী হবে?",
+        "a": "তাহলে: Sampling interval আর fs-এর সঙ্গে যুক্ত থাকবে না। fs বদলালেও sample spacing 0.1 second-ই থাকবে, তাই sampling parameter বাস্তবে কার্যকর থাকবে না।"
+      },
+      {
+        "q": "যদি: Discrete signal-এর জন্য plt.plot(n, x) ব্যবহার করলে?",
+        "a": "তাহলে: Samples-এর মাঝে line টানা হবে, ফলে continuous curve-এর মতো দেখাতে পারে। Discrete-time sample স্পষ্ট করতে plt.stem(n, x) ব্যবহার করো।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "DSP-এর পূর্ণরূপ কী?",
+        "code": "",
+        "opts": [
+          "Digital Signal Processing",
+          "Digital Sampling Program",
+          "Data Signal Plotting",
+          "Digital System Programming"
+        ],
+        "ans": 0,
+        "exp": "A-ই সঠিক পূর্ণরূপ। B, C ও D বইয়ে ব্যবহৃত DSP-এর অর্থ নয়।"
+      },
+      {
+        "q": "Python list x=[10,20,30,40] হলে x[0] কী দেবে?",
+        "code": "",
+        "opts": [
+          "20",
+          "30",
+          "10",
+          "40"
+        ],
+        "ans": 2,
+        "exp": "Python 0-based indexing ব্যবহার করে, তাই প্রথম element x[0]=10। x[1] হবে 20; index 1 থেকে শুরু হয় না।"
+      },
+      {
+        "q": "এই code-এর output কী?",
+        "code": "x=np.array([1,2,3]); print(np.sum(x))",
+        "opts": [
+          "5",
+          "6",
+          "123",
+          "[1,2,3]"
+        ],
+        "ans": 1,
+        "exp": "np.sum() array-এর সব element যোগ করে: 1+2+3=6। এটি string জোড়া দেয় না এবং array-টি অপরিবর্তিত print করে না।"
+      },
+      {
+        "q": "Discrete sample graph-এর জন্য কোন line বেশি উপযুক্ত?",
+        "code": "",
+        "opts": [
+          "plt.plot(t,x)",
+          "plt.stem(n,x)",
+          "plt.show(n,x)",
+          "np.array(n,x)"
+        ],
+        "ans": 1,
+        "exp": "plt.stem() প্রতিটি integer-index sample-কে আলাদা stem দিয়ে দেখায়। plot line টানে; show graph প্রদর্শনের function, আর np.array array তৈরি করে।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "What is a signal?",
+        "a": "Signal হলো information বহনকারী measurable quantity, যা time বা অন্য independent variable-এর সঙ্গে পরিবর্তিত হয়। মনে রাখো: পরিবর্তন + তথ্য = Signal।"
+      },
+      {
+        "q": "Continuous ও Discrete signal-এর পার্থক্য কী?",
+        "a": "Continuous signal যেকোনো সময় t-তে সংজ্ঞায়িত; Discrete signal নির্দিষ্ট integer index n-এ সংজ্ঞায়িত। মনে রাখো: t যেকোনো মান, n sample count।"
+      },
+      {
+        "q": "NumPy ও Matplotlib-এর কাজ কী?",
+        "a": "NumPy array ও mathematical operation করে; Matplotlib result graph-এ দেখায়। মনে রাখো: NumPy হিসাব, Matplotlib ছবি।"
+      },
+      {
+        "q": "Lab code-এর common structure কী?",
+        "a": "Import, parameter, time/index array, signal generation, processing, plot এবং show। মনে রাখো: Import থেকে Graph পর্যন্ত ধারাবাহিক flow।"
+      }
     ]
   },
   {
-    id: 2,
-    chapter: 'Ch 4 • Exp 1 & 3',
-    title: 'Sinusoidal Wave ও Three-Phase Signal',
-    subtitle: 'Amplitude (A), Frequency (f), Phase (φ) ও 120° Three-Phase AC',
-    xpReward: 120,
-    presetId: 'exp1_sine',
-    realAnalogy: 'সিলিং ফ্যানের কথা ভাবো: ব্লেড কত জোরে ঘুরছে সেটা Frequency (f), বাতাসের জোর কত সেটা Amplitude (A), আর ৩টা ব্লেড একে অপরের থেকে ঠিক 120° দূরে বসানো—এটাই Three-Phase Signal!',
-    osAnalogy: 'OS-এর Periodic Timer Interrupt-এর মতোই Sine wave নির্দিষ্ট Time Period (T = 1/f) পরপর রিপিট হয়। আর Lab code-এ আলাদা ৩টা কোড না লিখে C/Python-এর `for` loop চালিয়ে phases = [0, 120, -120] দিয়ে np.deg2rad() করলেই ৩টা ওয়েভ এক গ্রাফে চলে আসে!',
-    formula: 'x(t) = A sin(2πft + φ)   |   T = 1/f   |   rad = deg × π/180',
-    formulaNote: 'A বদলালে height বদলায়, f বদলালে প্রতি সেকেন্ডে cycle সংখ্যা বদলায়, φ বদলালে wave বাম/ডানে সরে যায়।',
-    tweakMode: 'sine_explorer',
-    tweakExplain: 'স্লাইডার ঘুরিয়ে দেখো: A বাড়ালে শুধু উচ্চতা বাড়ে, f বাড়ালে ওয়েভ ঘন হয়, আর Three-Phase অন করলে 0°, +120°, -120° তিনটি ওয়েভ একসাথে দেখাবে!',
-    quizzes: [
+    "id": 2,
+    "chapter": "Chapter 4 • Experiment 1 & 3",
+    "title": "Sinusoidal Wave ও Three-Phase Signal",
+    "subtitle": "Amplitude (A), Frequency (f), Phase (φ) ও 120° Three-Phase AC",
+    "xpReward": 120,
+    "presetId": "exp1_sine",
+    "tweakMode": "sine_explorer",
+    "tweakExplain": "স্লাইডার ঘুরিয়ে দেখো: A বাড়ালে শুধু উচ্চতা বাড়ে, f বাড়ালে ওয়েভ ঘন হয়, আর Three-Phase অন করলে 0°, +120°, -120° তিনটি ওয়েভ একসাথে দেখাবে!",
+    "realAnalogy": "একটি দোলনা সামনে-পেছনে নিয়মিত যাওয়া-আসা করে। দোলনার সবচেয়ে দূরের অবস্থান হলো Amplitude, এক সেকেন্ডে যতবার পূর্ণ দোল দেয় তা Frequency, আর নির্দিষ্ট মুহূর্তে দোলনাটি cycle-এর কোথায় আছে তা Phase দিয়ে বোঝানো যায়। তিনটি একই রকম দোলনা একই গতিতে চললেও যদি একটির তুলনায় অন্য দুটি 120° করে phase-shifted থাকে, তাহলে তাদের Three-Phase signal-এর মতো ভাবা যায়।",
+    "osAnalogy": "একটি periodic signal-কে CPU Scheduling-এর repeating time slice-এর মতো ভাবা যায়: নির্দিষ্ট সময় পর pattern আবার ফিরে আসে। Frequency বেশি হলে একই observation window-তে বেশি cycle দেখা যায়, যেমন ছোট time quantum-এ scheduler বেশি ঘন ঘন switch করে। Phase হলো একই periodic cycle-এর relative offset; array index একই থাকলেও phase বদলালে sample value বদলে যায়।",
+    "deepBreakdown": [
+      "Sine wave periodic: নির্দিষ্ট সময় পর একই shape ফিরে আসে। x(t)=A sin(2πft+φ) দিয়ে amplitude, frequency ও phase নিয়ন্ত্রণ করা হয়।",
+      "Amplitude A বাড়ালে peak ও trough-এর উচ্চতা বাড়ে; Frequency f বাড়ালে একই সময়ের মধ্যে cycle বেশি হয়। Frequency-এর unit Hertz, অর্থাৎ cycle per second।",
+      "Time Period T একটি পূর্ণ cycle শেষ করতে লাগা সময়; T=1/f। তাই f দ্বিগুণ হলে T অর্ধেক হয়।",
+      "Phase φ wave-কে horizontal direction-এ shift করে। φ=0, π/4, π/2 দিলে wave-এর starting position বদলায়, কিন্তু A ও f অপরিবর্তিত থাকে।",
+      "Three-Phase signal-এ তিনটি wave-এর amplitude ও frequency একই, phase angle 0°, +120°, −120°। Degree-কে radian-এ বদলাতে np.deg2rad() ব্যবহার করা হয়।"
+    ],
+    "formula": "x(t) = A sin(2πft + φ)  |  T = 1/f  |  ω = 2πf",
+    "symbolTable": [
       {
-        q: 'Lab Sheet-এ দেওয়া আছে x(t) = sin(20πt)। এই সিগন্যালের Frequency f কত Hz?',
-        opts: ['20 Hz', '10 Hz', '40 Hz', '5 Hz'],
-        ans: 1,
-        exp: 'x(t) = sin(2πft)-এর সাথে তুলনা করলে 2πf = 20π ⇒ f = 10 Hz!'
+        "sym": "A",
+        "desc": "Amplitude; A বাড়ালে wave-এর peak/trough height বাড়ে।"
       },
       {
-        q: 'Phase φ পরিবর্তন করলে Sine wave-এ কী পরিবর্তন ঘটে?',
-        opts: ['Wave-এর উচ্চতা বাড়ে', 'Cycle সংখ্যা বাড়ে', 'Wave শুধু ডানে বা বামে shift হয়', 'Wave উল্টে গিয়ে square wave হয়'],
-        ans: 2,
-        exp: 'Phase φ শুধু horizontal shift ঘটায়; Amplitude ও Frequency অপরিবর্তিত থাকে।'
+        "sym": "f",
+        "desc": "Frequency in Hz; f বাড়ালে নির্দিষ্ট সময়ের মধ্যে cycle সংখ্যা বাড়ে।"
       },
       {
-        q: 'Three-phase signal-এ তিনটি ওয়েভের Phase difference কত?',
-        opts: ['90° (π/2 rad)', '120° (2π/3 rad)', '180° (π rad)', '60° (π/3 rad)'],
-        ans: 1,
-        exp: 'Three-phase signal-এ phases হয় 0°, +120°, -120° অর্থাৎ 120° বা 2π/3 radian।'
+        "sym": "t",
+        "desc": "Time in second; t এগোলে wave cycle বরাবর চলে।"
+      },
+      {
+        "sym": "φ",
+        "desc": "Phase in radian; φ বদলালে wave horizontal shift হয়।"
+      },
+      {
+        "sym": "T",
+        "desc": "Time Period; T বাড়ালে cycle দীর্ঘ হয়, কারণ frequency কমে।"
+      },
+      {
+        "sym": "ω",
+        "desc": "Angular frequency; ω বাড়লে phase দ্রুত পরিবর্তিত হয়।"
       }
     ],
-    vivas: [
-      { q: 'Time period-এর formula কী?', a: 'T = 1/f (একটি পূর্ণ cycle সম্পন্ন হতে যে সময় লাগে)।' },
-      { q: 'Python-এ degree থেকে radian কীভাবে করে?', a: 'np.deg2rad(degree) অথবা degree * np.pi / 180।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "t = np.arange(0, 0.5, 0.001)",
+        "desc": "0.5 second পর্যন্ত 0.001 second ব্যবধানে time array বানায়।"
+      },
+      {
+        "code": "for A in [1, 2, 3]:",
+        "desc": "একই program-এ তিনটি amplitude পরীক্ষা করে।"
+      },
+      {
+        "code": "x = A*np.sin(2*np.pi*f*t + phi)",
+        "desc": "প্রতিটি t-তে sine value হিসাব করে; 2πft angular phase term।"
+      },
+      {
+        "code": "phi = np.deg2rad(phase)",
+        "desc": "Three-Phase-এর degree মানকে radian-এ রূপান্তর করে।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: A=1 থেকে A=3 করলে কী বদলাবে?",
+        "a": "তাহলে: Peak ও trough-এর absolute height তিনগুণ হবে; frequency একই থাকলে cycle-এর সংখ্যা ও spacing বদলাবে না।"
+      },
+      {
+        "q": "যদি: phase list [0,120,-120]-এর বদলে [0,90,-90] দিলে?",
+        "a": "তাহলে: তিনটি wave-এর phase separation 120° থাকবে না; graph-এ relative horizontal spacing বদলাবে। এটি standard balanced Three-Phase arrangement নয়।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "A=2, f=5 Hz হলে Time Period কত?",
+        "code": "",
+        "opts": [
+          "0.1 s",
+          "0.2 s",
+          "2 s",
+          "5 s"
+        ],
+        "ans": 1,
+        "exp": "T=1/f=1/5=0.2 second। 0.1 হলো 10 Hz-এর period; 2 ও 5 সঠিক reciprocal নয়।"
+      },
+      {
+        "q": "Amplitude বাড়ালে কোন পরিবর্তনটি হয়?",
+        "code": "",
+        "opts": [
+          "Cycle সংখ্যা বাড়ে",
+          "Wave-এর height বাড়ে",
+          "Time Period অর্ধেক হয়",
+          "Phase 120° হয়"
+        ],
+        "ans": 1,
+        "exp": "Amplitude vertical height নিয়ন্ত্রণ করে। Frequency cycle count ও period নিয়ন্ত্রণ করে; Phase horizontal shift নিয়ন্ত্রণ করে।"
+      },
+      {
+        "q": "কোডে phase degree-কে radian-এ না বদলে সরাসরি sin()-এ দিলে কী সমস্যা?",
+        "code": "",
+        "opts": [
+          "কোনো সমস্যা নেই, Python নিজে degree বোঝে",
+          "Phase সবসময় 0 হয়ে যায়",
+          "sin() radian আশা করে, তাই wave-এর phase ভুল হবে",
+          "Frequency দ্বিগুণ হবে"
+        ],
+        "ans": 2,
+        "exp": "NumPy-এর sin() argument radian-এ নেয়। Degree সরাসরি দিলে প্রত্যাশিত 120° shift পাওয়া যাবে না; frequency নিজে থেকে দ্বিগুণ হয় না।"
+      },
+      {
+        "q": "Three-Phase signal-এর standard phase angles কোনটি?",
+        "code": "",
+        "opts": [
+          "0°, 90°, 180°",
+          "0°, +120°, −120°",
+          "0°, 45°, 90°",
+          "0°, 180°, 360°"
+        ],
+        "ans": 1,
+        "exp": "বইয়ের Three-Phase model-এ phase angle 0°, +120°, −120°। অন্য সেটগুলো 120° spacing বজায় রাখে না।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "Amplitude কী?",
+        "a": "Signal-এর maximum magnitude বা height-কে Amplitude বলে। মনে রাখো: Amplitude মানে wave কত উঁচু।"
+      },
+      {
+        "q": "Frequency ও Time Period-এর সম্পর্ক কী?",
+        "a": "T=1/f; Frequency বাড়লে Time Period কমে। মনে রাখো: একে অন্যের reciprocal।"
+      },
+      {
+        "q": "Phase কী?",
+        "a": "একই frequency-এর wave-এর relative angular shift হলো Phase। মনে রাখো: Phase wave-কে left/right সরায়।"
+      },
+      {
+        "q": "Three-Phase signal-এর phase difference কত?",
+        "a": "120 degree বা 2π/3 radian। মনে রাখো: তিনটি phase, সমান 120° ব্যবধান।"
+      }
     ]
   },
   {
-    id: 3,
-    chapter: 'Ch 5.1–5.5 • Exp 2',
-    title: 'Sampling, Nyquist Rate ও Aliasing',
-    subtitle: 'fs ≥ 2fmax শর্ত, 3cos(100πt) ও Multi-tone Sampling',
-    xpReward: 130,
-    presetId: 'exp2_sampling',
-    realAnalogy: 'সিনেমা বা রিলসে দেখেছো—গাড়ির চাকা সামনে ঘুরলেও ক্যামেরার FPS কম থাকলে চাকা উল্টো দিকে ঘুরছে মনে হয়! এটাই Aliasing! খুব কম স্যাম্পল নিলে আসল হাই-ফ্রিকোয়েন্সি সিগন্যাল ভুল লো-ফ্রিকোয়েন্সি হিসেবে ধরা পড়ে।',
-    osAnalogy: 'OS-এর Polling বা Round-Robin Scheduling-এর মতো ভাবো: কোনো প্রসেস যদি প্রতি সেকেন্ডে ৫০ বার স্টেট বদলায় (f=50Hz), আর OS যদি প্রতি সেকেন্ডে মাত্র ৬০ বার চেক করে (fs=60Hz < 100Hz), তাহলে OS মাঝের পরিবর্তন মিস করে ভুল প্যাটার্ন দেখবে! কমপক্ষে 2×fmax রেটে স্যাম্পল নিতেই হবে।',
-    formula: 'Ts = 1/fs   |   x[n] = x(nTs)   |   Nyquist Rate = 2fmax (fs ≥ 2fmax)',
-    formulaNote: 'Exp 2(a): x(t)=3cos(100πt) ⇒ f=50 Hz ⇒ Nyquist=100 Hz। তাই fs=400 (ভালো), fs=100 (ঠিক Nyquist), fs=60 (Aliasing!)।',
-    tweakMode: 'sampling_aliasing',
-    tweakExplain: 'fs স্লাইডার কমিয়ে 60 Hz-এ নামিয়ে দেখো! লাল স্যাম্পল পয়েন্টগুলো যোগ করলে আসল 50 Hz ওয়েভের বদলে একটা নকল 10 Hz ওয়েভ (Aliasing) তৈরি হয়ে যাবে!',
-    quizzes: [
+    "id": 3,
+    "chapter": "Chapter 5.1–5.5 • Experiment 2",
+    "title": "Sampling, Nyquist Rate ও Aliasing",
+    "subtitle": "fs ≥ 2fmax শর্ত, 3cos(100πt) ও Multi-tone Sampling",
+    "xpReward": 130,
+    "presetId": "exp2_sampling",
+    "tweakMode": "sampling_aliasing",
+    "tweakExplain": "fs স্লাইডার কমিয়ে 60 Hz-এ নামিয়ে দেখো! লাল স্যাম্পল পয়েন্টগুলো যোগ করলে আসল 50 Hz ওয়েভের বদলে একটা নকল 10 Hz ওয়েভ (Aliasing) তৈরি হয়ে যাবে!",
+    "realAnalogy": "দ্রুত ঘুরতে থাকা ফ্যানের ছবি মোবাইলে তুললে কখনো ফ্যানকে ধীরে বা উল্টো ঘুরতে দেখা যায়। কারণ camera যথেষ্ট ঘন ঘন ছবি নেয়নি, ফলে মাঝের গতি বাদ পড়ে ভুল pattern তৈরি হয়েছে। Signal-এও Sampling rate কম হলে high-frequency wave-এর sample দেখে ভুল low-frequency wave মনে হতে পারে। এই ভুল appearance-ই Aliasing।",
+    "osAnalogy": "Sampling-কে OS-এর Polling-এর সঙ্গে তুলনা করা যায়। Polling করলে CPU নির্দিষ্ট বিরতিতে device-এর status দেখে; Sampling-এ নির্দিষ্ট বিরতিতে signal-এর value নেওয়া হয়। Polling interval বেশি হলে মাঝের event মিস হতে পারে, ঠিক তেমনি Sampling interval বেশি হলে waveform-এর পরিবর্তন ধরা পড়ে না। Buffer-এ sample জমা হয়; fs বাড়লে প্রতি second-এ buffer-এ বেশি sample আসে।",
+    "deepBreakdown": [
+      "Sampling হলো continuous-time signal থেকে নির্দিষ্ট সময় পরপর value নেওয়া। Sampling frequency fs হলো প্রতি second-এ sample সংখ্যা; Sampling period Ts হলো দুই sample-এর সময়ের ব্যবধান।",
+      "Ts=1/fs এবং x[n]=x(nTs)। fs বাড়ালে Ts কমে, অর্থাৎ sample আরও ঘন হয়।",
+      "Nyquist Sampling Theorem: band-limited signal-এর সর্বোচ্চ frequency fmax হলে aliasing এড়াতে fs কমপক্ষে 2fmax হতে হবে। এই 2fmax-ই Nyquist Rate।",
+      "fs যদি Nyquist Rate-এর নিচে হয়, high-frequency signal ভুল lower frequency হিসেবে দেখা দিতে পারে। এই distortion Aliasing; একবার aliasing হলে sampled data থেকে original frequency নিশ্চিতভাবে উদ্ধার করা যায় না।",
+      "Graph-এ original smooth curve-এর ওপর stem sample দেখো। fs=400 Hz হলে 50 Hz signal-এর sample ঘন; fs=100 Hz ঠিক Nyquist; fs=60 Hz Nyquist-এর নিচে, তাই aliasing হবে।"
+    ],
+    "formula": "Tₛ = 1/fₛ  |  x[n] = x(nTₛ)  |  fₛ ≥ 2fmax  |  Nyquist Rate = 2fmax",
+    "symbolTable": [
       {
-        q: 'x(t) = 3cos(2000πt) + 5sin(6000πt) + 10cos(12000πt) — এই Multi-tone সিগন্যালের Nyquist Rate কত?',
-        opts: ['6000 Hz', '12000 Hz', '2000 Hz', '15000 Hz'],
-        ans: 1,
-        exp: 'তিনটি component হলো 1000 Hz, 3000 Hz, 6000 Hz। সর্বোচ্চ fmax = 6000 Hz, তাই Nyquist Rate = 2 × 6000 = 12000 Hz!'
+        "sym": "fs",
+        "desc": "প্রতি second-এ sample সংখ্যা; fs বাড়ালে sample ঘন হয়।"
       },
       {
-        q: '50 Hz সিগন্যালকে fs = 60 Hz-এ স্যাম্পল করলে কী ঘটবে?',
-        opts: ['নিখুঁতভাবে রিকনস্ট্রাক্ট করা যাবে', 'ঠিক Nyquist শর্ত পূরণ হবে', 'Aliasing ঘটবে এবং আসল frequency উদ্ধার করা যাবে না', 'Amplitude দ্বিগুণ হয়ে যাবে'],
-        ans: 2,
-        exp: '50 Hz-এর Nyquist Rate হলো 100 Hz। 60 Hz < 100 Hz হওয়ায় Aliasing distortion ঘটবে।'
+        "sym": "Ts",
+        "desc": "পরপর sample-এর সময় ব্যবধান; Ts বাড়ালে sample sparse হয়।"
       },
       {
-        q: 'কোনটি Sampling Period Ts-এর সঠিক সূত্র?',
-        opts: ['Ts = 2 × fs', 'Ts = 1 / fs', 'Ts = fs / 2', 'Ts = fs²'],
-        ans: 1,
-        exp: 'প্রতি সেকেন্ডে fs-টি স্যাম্পল নেওয়া হলে, পরপর দুটি স্যাম্পলের ব্যবধান Ts = 1/fs সেকেন্ড।'
+        "sym": "fmax",
+        "desc": "Signal-এর সর্বোচ্চ frequency; fmax বাড়লে প্রয়োজনীয় Nyquist rate বাড়ে।"
+      },
+      {
+        "sym": "n",
+        "desc": "Sample index; n বাড়লে পরের sample নির্দেশ করে।"
+      },
+      {
+        "sym": "x[n]",
+        "desc": "n-তম sample-এর amplitude; signal অনুযায়ী vertical value বদলায়।"
       }
     ],
-    vivas: [
-      { q: 'State Nyquist Sampling Theorem.', a: 'Aliasing এড়াতে sampling frequency fs অবশ্যই signal-এর সর্বোচ্চ frequency fmax-এর অন্তত দ্বিগুণ হতে হবে (fs ≥ 2fmax)।' },
-      { q: 'What is Aliasing?', a: 'Insufficient sampling (fs < 2fmax)-এর কারণে high-frequency signal ভুলভাবে lower-frequency signal হিসেবে দেখা দেওয়ার distortion।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "fs_values = [400, 100, 60]",
+        "desc": "একই signal তিনটি sampling rate-এ পরীক্ষা করে।"
+      },
+      {
+        "code": "ts = np.arange(0, 0.1, 1/fs)",
+        "desc": "প্রতিটি fs অনুযায়ী sample time তৈরি করে; step হলো Ts।"
+      },
+      {
+        "code": "xs = A*np.cos(2*np.pi*f*ts)",
+        "desc": "শুধু sample time-গুলোতে signal value হিসাব করে।"
+      },
+      {
+        "code": "plt.stem(ts, xs)",
+        "desc": "Discrete sample-গুলোকে stem হিসেবে দেখায়; original curve-এর সঙ্গে তুলনা করা যায়।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: 50 Hz signal-এর fs=60 Hz থেকে 40 Hz করলে?",
+        "a": "তাহলে: Nyquist rate 100 Hz, তাই দুই ক্ষেত্রেই fs<100; aliasing risk থাকবে এবং sample pattern আরও কম ঘন হবে।"
+      },
+      {
+        "q": "যদি: ts=np.arange(0,0.1,1/fs)-এর বদলে step 1/1000 hard-code করলে?",
+        "a": "তাহলে: fs_values বদলালেও actual sample spacing 1 ms থাকবে; plot-এর title-এ fs অন্য দেখালেও data সেই rate-এ sampled হবে না।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "50 Hz সর্বোচ্চ frequency-এর Nyquist Rate কত?",
+        "code": "",
+        "opts": [
+          "25 Hz",
+          "50 Hz",
+          "100 Hz",
+          "200 Hz"
+        ],
+        "ans": 2,
+        "exp": "Nyquist Rate=2fmax=2×50=100 Hz। 50 Hz যথেষ্ট নয়; 200 Hz প্রয়োজনের দ্বিগুণ হলেও Nyquist rate নয়।"
+      },
+      {
+        "q": "fs=200 Hz হলে Sampling Period কত?",
+        "code": "",
+        "opts": [
+          "0.5 s",
+          "0.05 s",
+          "0.005 s",
+          "0.0005 s"
+        ],
+        "ans": 2,
+        "exp": "Ts=1/fs=1/200=0.005 second। 0.5, 0.05 ও 0.0005 যথাক্রমে অন্য sampling rate-এর period।"
+      },
+      {
+        "q": "এই code-এ bug কোথায়?",
+        "code": "fs=400; ts=np.arange(0,1,fs)",
+        "opts": [
+          "np.arange step হিসেবে fs নয়, 1/fs দিতে হবে",
+          "fs অবশ্যই 4000 হতে হবে",
+          "np.arange ব্যবহার করা যাবে না",
+          "signal equation-এ cos বাদ দিতে হবে"
+        ],
+        "ans": 0,
+        "exp": "np.arange-এর তৃতীয় argument spacing। fs দিলে 400-second step হবে; Sampling period হলো 1/fs।"
+      },
+      {
+        "q": "Aliasing কখন ঘটে?",
+        "code": "",
+        "opts": [
+          "fs অনেক বেশি হলে",
+          "fs Nyquist Rate-এর নিচে হলে",
+          "Amplitude শূন্য হলে",
+          "Phase 0 হলে"
+        ],
+        "ans": 1,
+        "exp": "Nyquist condition পূরণ না হলে frequency component ভুলভাবে দেখা দিতে পারে। Amplitude বা phase একা aliasing-এর শর্ত নয়।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "Sampling কী?",
+        "a": "Continuous-time signal থেকে নির্দিষ্ট সময় পরপর sample নেওয়াকে Sampling বলে। মনে রাখো: সময়কে discrete করা।"
+      },
+      {
+        "q": "Nyquist theorem বলো।",
+        "a": "fs কমপক্ষে signal-এর সর্বোচ্চ frequency-এর দ্বিগুণ হতে হবে: fs≥2fmax। মনে রাখো: সর্বোচ্চ frequency-কে 2 দিয়ে গুণ।"
+      },
+      {
+        "q": "Aliasing কী?",
+        "a": "Insufficient Sampling-এর কারণে high-frequency component ভুল lower frequency হিসেবে দেখা দেওয়াকে Aliasing বলে। মনে রাখো: কম sample, ভুল frequency।"
+      }
     ]
   },
   {
-    id: 4,
-    chapter: 'Ch 5.6–5.7 • Extra',
-    title: 'Quantization ও A/D Conversion (ADC)',
-    subtitle: 'Bit depth (B), L = 2^B Levels, Step Size Δ ও ADC-এর ৪ ধাপ',
-    xpReward: 110,
-    presetId: 'exp2_quant',
-    realAnalogy: 'তুমি র‍্যাম্প (ঢালু রাস্তা) দিয়ে না হেঁটে সিঁড়ি দিয়ে উঠছো! Sampling হলো সময়ের অক্ষকে ভাগ করা, আর Quantization হলো উচ্চতাকে (Amplitude) নির্দিষ্ট সিঁড়ির ধাপে (level) রাউন্ড করে ফেলা। সিঁড়ির ধাপ যত বেশি (Bit বেশি), ঢাল তত মসৃণ!',
-    osAnalogy: 'প্রোগ্রামিং-এ `float` ভ্যালুকে সীমিত বিটের `int` বা Fixed-point-এ স্টোর করার মতো! 3-bit মানে কম্পিউটারের মেমোরিতে মাত্র 2³ = 8টা আলাদা সংখ্যা রাখা যাবে। আর ADC-র ৪ ধাপ (Anti-aliasing Filter → Sampling → Quantization → Binary Encoding) ঠিক একটা ৪-স্টেজ ডেটা পাইপলাইন!',
-    formula: 'L = 2^B   |   Δ = (Vmax − Vmin) / L',
-    formulaNote: 'Exam Difference: Sampling = সময় discrete করা; Quantization = amplitude discrete করা; Encoding = binary bit-এ লেখা।',
-    tweakMode: 'quantization',
-    tweakExplain: 'Bit depth B = 2 থেকে বাড়িয়ে 5 করে দেখো: সিঁড়ির ধাপ L = 2^B বাড়ছে, আর আসল ওয়েভের সাথে Quantization Error দ্রুত কমে যাচ্ছে!',
-    quizzes: [
+    "id": 4,
+    "chapter": "Chapter 5.6–5.7",
+    "title": "Quantization ও A/D Conversion (ADC)",
+    "subtitle": "Bit depth (B), L = 2^B Levels, Step Size Δ ও ADC-এর ৪ ধাপ",
+    "xpReward": 110,
+    "presetId": "exp2_quant",
+    "tweakMode": "quantization",
+    "tweakExplain": "Bit depth B = 2 থেকে বাড়িয়ে 5 করে দেখো: সিঁড়ির ধাপ L = 2^B বাড়ছে, আর আসল ওয়েভের সাথে Quantization Error দ্রুত কমে যাচ্ছে!",
+    "realAnalogy": "একটি লিফটে floor number পূর্ণসংখ্যা: 3.2 তলায় থামা যায় না, কাছের নির্দিষ্ট floor-এ যেতে হয়। Analog signal-এর amplitude যেকোনো মান হতে পারে, কিন্তু Digital system সীমিত কিছু level-ই সংরক্ষণ করতে পারে। তাই প্রতিটি sampled amplitude-কে কাছের অনুমোদিত level-এ বসানো হয়, এটাই Quantization।",
+    "osAnalogy": "Sampling ও Quantization-কে computer-এর data capture এবং fixed-size storage-এর সঙ্গে মিলিয়ে দেখো। Sampling হলো কখন data পড়বে, Quantization হলো কোন representable value-তে data রাখবে। Memory-তে 3-bit field দিয়ে মাত্র 8টি code প্রকাশ করা যায়; একইভাবে B-bit quantizer-এর level সংখ্যা 2^B। ADC হলো input acquisition pipeline: filter → sample → quantize → encode।",
+    "deepBreakdown": [
+      "Sampling time-axis-কে discrete করে; Quantization amplitude-axis-কে finite level-এ map করে। দুটি আলাদা কাজ, তাই Sampling করলেই signal পুরো Digital হয়ে যায় না।",
+      "B bit ব্যবহার করলে L=2^B quantization level পাওয়া যায়। যেমন 3-bit হলে 8 level, 4-bit হলে 16 level। Bit বাড়ালে representable level বাড়ে।",
+      "Uniform quantizer-এর step size Δ=(Vmax−Vmin)/L। একই voltage range-এ L বাড়লে Δ ছোট হয়, তাই quantization error সাধারণত কমে।",
+      "Code-এ floor দিয়ে input কোন bin-এ পড়ছে তা বের হয়; clip index-কে 0 থেকে L−1-এর মধ্যে আটকে রাখে, যাতে range-এর বাইরে গেলেও invalid array index না হয়।",
+      "ADC-এর ধাপ: Anti-aliasing low-pass filter অতিরিক্ত high frequency কমায়; Sampling নির্দিষ্ট সময়ে মাপে; Quantization amplitude-কে level-এ map করে; Binary Encoding level-কে bit pattern-এ প্রকাশ করে।"
+    ],
+    "formula": "L = 2ᴮ  |  Δ = (Vmax − Vmin)/L",
+    "symbolTable": [
       {
-        q: 'একটি 4-bit Uniform Quantizer-এ মোট কয়টি Quantization Level (L) থাকবে?',
-        opts: ['8টি', '16টি', '4টি', '32টি'],
-        ans: 1,
-        exp: 'L = 2^B = 2^4 = 16টি level।'
+        "sym": "L",
+        "desc": "Quantization level-এর সংখ্যা; L বাড়ালে level ঘন ও step ছোট হয়।"
       },
       {
-        q: 'ADC (Analog-to-Digital Conversion)-এর একদম প্রথম ধাপ কোনটি?',
-        opts: ['Binary Encoding', 'Quantization', 'Anti-aliasing Low-Pass Filter', 'FFT'],
-        ans: 2,
-        exp: 'Sampling-এর আগেই অপ্রয়োজনীয় high-frequency কমাতে Anti-aliasing low-pass filter ব্যবহার করা হয়।'
+        "sym": "B",
+        "desc": "Bit depth; B এক বাড়ালে level দ্বিগুণ হয়।"
       },
       {
-        q: 'Sampling এবং Quantization-এর মূল পার্থক্য কী?',
-        opts: ['Sampling সময়কে discrete করে, Quantization amplitude-কে discrete করে', 'দুটিই একই কাজ করে', 'Sampling binary বানায়, Quantization গ্রাফ আঁকে', 'Quantization আগে হয়, Sampling পরে হয়'],
-        ans: 0,
-        exp: 'Sampling = Time axis discrete করা; Quantization = Amplitude axis-কে finite level-এ round করা।'
+        "sym": "Δ",
+        "desc": "Quantization step size; Δ কমলে level-এর ব্যবধান কমে।"
+      },
+      {
+        "sym": "Vmax",
+        "desc": "Input range-এর সর্বোচ্চ voltage; Vmax বাড়ালে range/step বাড়তে পারে।"
+      },
+      {
+        "sym": "Vmin",
+        "desc": "Input range-এর সর্বনিম্ন voltage; Vmin কমলে মোট range বাড়ে।"
       }
     ],
-    vivas: [
-      { q: 'What is Quantization?', a: 'Sample-এর continuous amplitude-কে নির্দিষ্ট finite discrete level-এ round/map করা।' },
-      { q: 'ADC-এর ৪টি ধাপ পরপর বলো।', a: '1) Anti-aliasing Filter, 2) Sampling, 3) Quantization, 4) Binary Encoding।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "B = 3; L = 2**B",
+        "desc": "3-bit quantizer-এ 8টি level তৈরি করে। Python-এ power-এর জন্য **, ^ নয়।"
+      },
+      {
+        "code": "delta = (vmax-vmin)/L",
+        "desc": "Voltage range-কে L সমান ভাগে ভাগ করে step size বের করে।"
+      },
+      {
+        "code": "index = np.clip(np.floor((x-vmin)/delta).astype(int), 0, L-1)",
+        "desc": "প্রতিটি x কোন bin-এ আছে তা বের করে এবং index valid range-এ আটকে রাখে।"
+      },
+      {
+        "code": "xq = levels[index]",
+        "desc": "প্রতিটি bin index-কে তার quantized amplitude level দিয়ে replace করে।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: B=3 থেকে B=4 করলে?",
+        "a": "তাহলে: Level 8 থেকে 16 হবে; একই voltage range-এ Δ অর্ধেক হবে এবং quantized staircase আরও সূক্ষ্ম হবে।"
+      },
+      {
+        "q": "যদি: np.clip(...) বাদ দিলে কী ঝুঁকি?",
+        "a": "তাহলে: x যদি Vmin-এর নিচে বা Vmax-এর ওপরে যায়, index negative বা L-এর বাইরে হতে পারে; levels[index] ভুল element বা IndexError দিতে পারে।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "3-bit quantizer-এ কয়টি level?",
+        "code": "",
+        "opts": [
+          "3",
+          "6",
+          "8",
+          "16"
+        ],
+        "ans": 2,
+        "exp": "L=2^B=2^3=8। 16 পেতে 4 bit লাগবে; bit সংখ্যা নিজে level সংখ্যা নয়।"
+      },
+      {
+        "q": "Vmax=1, Vmin=−1, L=8 হলে Δ কত?",
+        "code": "",
+        "opts": [
+          "0.125",
+          "0.25",
+          "0.5",
+          "2"
+        ],
+        "ans": 1,
+        "exp": "Δ=(1−(−1))/8=2/8=0.25। 0.125 হলে level 16 লাগত।"
+      },
+      {
+        "q": "কোন ধাপে amplitude-কে finite level-এ map করা হয়?",
+        "code": "",
+        "opts": [
+          "Sampling",
+          "Quantization",
+          "Encoding",
+          "Anti-aliasing"
+        ],
+        "ans": 1,
+        "exp": "Quantization amplitude-কে নির্দিষ্ট level-এ map করে। Sampling সময় নির্বাচন করে, Encoding binary code তৈরি করে, Anti-aliasing filter high frequency কমায়।"
+      },
+      {
+        "q": "কোডে L=2^B লিখতে গিয়ে L=2^B (Python-এ ^) দিলে কী হবে?",
+        "code": "",
+        "opts": [
+          "সঠিক power হবে",
+          "XOR operation হবে, ভুল level count হবে",
+          "সবসময় 0 হবে",
+          "Syntax error হবেই"
+        ],
+        "ans": 1,
+        "exp": "Python-এ ^ bitwise XOR, exponent নয়। Power operator হলো **; তাই L=2**B লিখতে হবে।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "Sampling ও Quantization-এর পার্থক্য কী?",
+        "a": "Sampling সময়কে discrete করে; Quantization amplitude-কে finite level-এ map করে। মনে রাখো: Sampling কখন, Quantization কত।"
+      },
+      {
+        "q": "3-bit ADC-তে কয়টি level থাকে?",
+        "a": "2³=8টি level। মনে রাখো: Level = 2-এর bit power।"
+      },
+      {
+        "q": "ADC-এর ধাপগুলো কী?",
+        "a": "Anti-aliasing filter, Sampling, Quantization, Binary Encoding। মনে রাখো: Filter → Sample → Level → Bits।"
+      }
     ]
   },
   {
-    id: 5,
-    chapter: 'Ch 6 • Exp 4 & 5',
-    title: 'Elementary Discrete Signals ও Representation',
-    subtitle: 'Impulse δ[n], Step u[n], Ramp r[n], Exponential aⁿu[n] ও ৩ রূপ',
-    xpReward: 120,
-    presetId: 'exp4_elementary',
-    realAnalogy: 'Impulse δ[n] হলো এক সেকেন্ডের হাততালি বা ক্যামেরার ফ্ল্যাশ; Step u[n] হলো লাইটের সুইচ ON করে রাখা; Ramp r[n] হলো সিএনজি মিটারের মতো ক্রমাগত বাড়া; আর Exponential হলো গরম চা ঠান্ডা হওয়া (|a|<1) বা গুজব ছড়ানো (a>1)!',
-    osAnalogy: 'OS-এ একটা সিঙ্গেল Hardware Interrupt হলো Unit Impulse δ[n]! আর Python-এ `(n == 0).astype(int)` হলো এক লাইনে Boolean mask-কে 0/1 অ্যারে বানানো—কোনো লুপ ছাড়াই! আর Functional (সূত্র), Tabular (টেবিল), Graphical (stem plot) হলো একই ডেটার ৩টা ভিউ (MVC-র মতো)।',
-    formula: 'δ[n]=1 (n=0) | u[n]=1 (n≥0) | r[n]=n·u[n] | x[n]=aⁿu[n]',
-    formulaNote: '|a|<1 হলে magnitude কমে, a>1 হলে বাড়ে, আর a negative হলে sign পালাক্রমে (+, −, +, −) বদলায়।',
-    tweakMode: 'elementary',
-    tweakExplain: 'চারটি বেসিক সিগন্যাল সুইচ করে দেখো এবং Exponential-এ a-এর মান নেগেটিভ (-0.8) ও 1-এর বড় (1.15) করে আচরণ লক্ষ্য করো!',
-    quizzes: [
+    "id": 5,
+    "chapter": "Chapter 6 • Experiment 4 & 5",
+    "title": "Elementary Discrete Signals ও Representation",
+    "subtitle": "Impulse δ[n], Step u[n], Ramp r[n], Exponential aⁿu[n] ও ৩ রূপ",
+    "xpReward": 120,
+    "presetId": "exp4_elementary",
+    "tweakMode": "elementary",
+    "tweakExplain": "চারটি বেসিক সিগন্যাল সুইচ করে দেখো এবং Exponential-এ a-এর মান নেগেটিভ (-0.8) ও 1-এর বড় (1.15) করে আচরণ লক্ষ্য করো!",
+    "realAnalogy": "বাড়ির বিদ্যুতের switch ভাবো। Switch OFF থাকলে output 0, ON করলে 1; এটি Unit Step-এর মতো। এক মুহূর্তের জন্য bell চাপলে একটি নির্দিষ্ট সময়ে impulse-এর মতো spike তৈরি হয়। প্রতিদিনের জমা টাকা ধীরে ধীরে বাড়লে Ramp-এর মতো, আর কোনো পরিমাণ প্রতি ধাপে নির্দিষ্ট অনুপাতে কমলে Exponential-এর মতো আচরণ করে।",
+    "osAnalogy": "Unit Step-কে process start flag-এর সঙ্গে, Impulse-কে একবারের Interrupt event-এর সঙ্গে তুলনা করা যায়। Impulse একটি নির্দিষ্ট index-এ nonzero, যেমন event queue-তে একটি নির্দিষ্ট timestamp-এ event। Ramp হলো loop counter বা cumulative count। Exponential হলো repeated multiplication, যেমন recursive state প্রতি iteration-এ a দিয়ে গুণ হয়। Representation-এর table হলো array index ও value পাশাপাশি দেখা, যা debugging-এ memory/index mapping বোঝায়।",
+    "deepBreakdown": [
+      "Unit Impulse δ[n] শুধু n=0-তে 1, অন্য সব sample-এ 0। এটি discrete-time system-এর response পরীক্ষা করার মৌলিক input।",
+      "Unit Step u[n] n≥0 হলে 1, n<0 হলে 0। Switch ON হওয়ার পর স্থায়ীভাবে ON থাকার মতো।",
+      "Unit Ramp r[n]=n u[n]; n=0 থেকে 0,1,2,3... বাড়ে। Step দিয়ে ramp-কে mask করা হয়, যাতে negative index-এ value 0 থাকে।",
+      "Exponential x[n]=a^n u[n]। |a|<1 হলে magnitude কমে; a>1 হলে বাড়ে; a negative হলে sign পালাক্রমে বদলায়।",
+      "একই signal তিনভাবে প্রকাশ করা যায়: Functional (equation), Tabular (n ও x[n] table), Graphical (stem plot)। Discrete sample-এর জন্য plt.stem() উপযুক্ত।"
+    ],
+    "formula": "δ[n] = 1 (n=0), otherwise 0  |  u[n] = 1 (n≥0), otherwise 0  |  r[n]=n u[n]  |  x[n]=aⁿu[n]",
+    "symbolTable": [
       {
-        q: 'Python-এ n = np.arange(-5, 6) দেওয়া আছে। Unit Step u[n] তৈরি করার সবচেয়ে ছোট সঠিক লাইন কোনটি?',
-        opts: ['(n == 0).astype(int)', '(n >= 0).astype(int)', 'n * (n >= 0)', '(n > 1).astype(int)'],
-        ans: 1,
-        exp: 'u[n] = 1 হয় n ≥ 0-এর জন্য, তাই (n >= 0).astype(int) সঠিক।'
+        "sym": "n",
+        "desc": "Integer sample index; n বাড়লে sequence-এর পরের point দেখা যায়।"
       },
       {
-        q: 'x[n] = (-0.8)^n · u[n] সিগন্যালটির আচরণ কেমন হবে?',
-        opts: ['সব মান পজিটিভ এবং বাড়বে', 'Sign পালাক্রমে বদলাবে এবং magnitude কমবে', 'Sign পালাক্রমে বদলাবে এবং magnitude বাড়বে', 'সব মান শূন্য হবে'],
-        ans: 1,
-        exp: 'যেহেতু a নেগেটিভ (-0.8) তাই sign (+, −) alternate করবে, আর |a| = 0.8 < 1 হওয়ায় magnitude কমবে।'
+        "sym": "a",
+        "desc": "Exponential base; |a|<1 হলে decay, |a|>1 হলে growth, negative হলে sign alternates।"
       },
       {
-        q: 'Discrete signal প্রকাশের তিনটি পদ্ধতি কী কী?',
-        opts: ['Linear, Non-linear, Recursive', 'Functional, Tabular, Graphical', 'FIR, IIR, FFT', 'Analog, Digital, Binary'],
-        ans: 1,
-        exp: 'Functional (equation), Tabular (n ও x[n] টেবিল) এবং Graphical (stem plot)।'
+        "sym": "δ[n]",
+        "desc": "Impulse value; কেবল n=0-তে 1।"
+      },
+      {
+        "sym": "u[n]",
+        "desc": "Step gate; n≥0 অংশ চালু রাখে, negative side শূন্য করে।"
+      },
+      {
+        "sym": "r[n]",
+        "desc": "Ramp value; nonnegative n-এ n অনুযায়ী বাড়ে।"
       }
     ],
-    vivas: [
-      { q: 'Unit Impulse δ[n] কী এবং কেন গুরুত্বপূর্ণ?', a: 'শুধু n=0-তে 1, বাকি সব n-এ 0। কোনো LTI system-এর impulse response h[n] বের করতে এটি ব্যবহৃত হয়।' },
-      { q: 'Unit Ramp কীভাবে Unit Step থেকে পাওয়া যায়?', a: 'r[n] = n · u[n] (অর্থাৎ কোডে ramp = n * step)।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "n = np.arange(-10, 11)",
+        "desc": "−10 থেকে 10 পর্যন্ত integer index তৈরি করে।"
+      },
+      {
+        "code": "impulse = (n == 0).astype(int)",
+        "desc": "শুধু n=0 হলে True→1, অন্য index-এ 0 তৈরি করে।"
+      },
+      {
+        "code": "step = (n >= 0).astype(int); ramp = n*step",
+        "desc": "Step mask তৈরি করে; ramp-এ negative n-কে 0 করে।"
+      },
+      {
+        "code": "exponential = (a**n)*step",
+        "desc": "Exponential sequence তৈরি করে এবং negative index-এ step দিয়ে 0 করে।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: a=0.8-এর বদলে a=1.2 দিলে?",
+        "a": "তাহলে: Positive exponential-এর magnitude বাড়বে; stem plot ডানদিকে যেতে যেতে বড় হবে। এটি decaying sequence নয়।"
+      },
+      {
+        "q": "যদি: ramp=n লিখে step mask বাদ দিলে?",
+        "a": "তাহলে: Negative n-এ ramp negative value দেখাবে; standard unit ramp-এর সংজ্ঞা ভঙ্গ হবে, কারণ n<0-তে ramp শূন্য হওয়ার কথা।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "Unit Impulse কোথায় 1?",
+        "code": "",
+        "opts": [
+          "শুধু n=0",
+          "সব n-এ",
+          "শুধু n>0",
+          "শুধু n<0"
+        ],
+        "ans": 0,
+        "exp": "δ[n] কেবল n=0-তে 1, অন্য সব index-এ 0। এটি step বা constant sequence নয়।"
+      },
+      {
+        "q": "u[n] কোন range-এ 1?",
+        "code": "",
+        "opts": [
+          "n<0",
+          "n≤−1",
+          "n≥0",
+          "শুধু n=0"
+        ],
+        "ans": 2,
+        "exp": "Unit Step n≥0-তে 1 এবং n<0-তে 0। তাই n=0-ও ON।"
+      },
+      {
+        "q": "এই code-এ ramp-এর negative অংশ শূন্য রাখতে কোনটি দরকার?",
+        "code": "ramp=n*step",
+        "opts": [
+          "step=(n>=0).astype(int)",
+          "step=(n==0).astype(int)",
+          "step=(n<0).astype(int)",
+          "step=np.ones(len(n))"
+        ],
+        "ans": 0,
+        "exp": "n>=0 mask positive/zero index-এ 1 দেয়, ফলে negative n-এর ramp 0 হয়। অন্য mask impulse, reverse mask বা সব sample চালু করে।"
+      },
+      {
+        "q": "a=−0.5 হলে exponential sequence-এর কী বৈশিষ্ট্য?",
+        "code": "",
+        "opts": [
+          "শুধু positive এবং বাড়ে",
+          "sign alternate করে, magnitude কমে",
+          "constant থাকে",
+          "প্রতিটি sample শূন্য"
+        ],
+        "ans": 1,
+        "exp": "Negative base sign পাল্টায়; |a|=0.5<1 বলে magnitude কমে। এটি constant বা identically zero নয়।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "Unit Impulse কী?",
+        "a": "n=0-তে 1 এবং অন্য সব sample-এ 0। মনে রাখো: এক index-এ spike।"
+      },
+      {
+        "q": "Unit Step কী?",
+        "a": "n≥0-তে 1 এবং n<0-তে 0। মনে রাখো: zero থেকে switch ON।"
+      },
+      {
+        "q": "Functional, Tabular, Graphical representation কী?",
+        "a": "Equation, value table এবং stem graph দিয়ে sequence প্রকাশের তিনটি পদ্ধতি। মনে রাখো: Formula, Table, Plot।"
+      }
     ]
   },
   {
-    id: 6,
-    chapter: 'Ch 7 • Exp 6 & 7',
-    title: 'Time Shifting ও Signal Folding',
-    subtitle: 'Delay x[n−k], Advance x[n+k], Folding x[−n] ও Order of Operations',
-    xpReward: 130,
-    presetId: 'exp6_shift_fold',
-    realAnalogy: 'ক্রিকেট লাইভ স্ট্রিম ২ সেকেন্ড পরে দেখানো হলো Delay x[n−2] (ডানে সরে); আগে দেখে ফেলা হলো Advance x[n+2] (বামে সরে); আর কোনো ভয়েস নোট উল্টো করে বাজানো হলো Folding x[−n]!',
-    osAnalogy: 'C/Python-এ শুধু Array এলিমেন্ট শিফট করলে দুই পাশের (edge) ডেটা হারিয়ে যায় (Buffer overflow/truncation)! তাই Safe Indexing-এ ডেটা `x.copy()` ঠিক রেখে শুধু index array `nd = n + k` বদলানো হয়—ঠিক যেভাবে OS-এ Virtual Address mapping বদলালে ফিজিক্যাল ডেটা নষ্ট হয় না!',
-    formula: 'Delay: y[n]=x[n−k] (nd=n+k) | Advance: y[n]=x[n+k] (na=n−k) | Fold: y[n]=x[−n] (nf=−n)',
-    formulaNote: 'সতর্কতা: আগে Fold পরে Delay করলে x[−(n−k)] = x[k−n] হয়—যা আগে Delay পরে Fold করার সমান নয়!',
-    tweakMode: 'shift_fold',
-    tweakExplain: 'নিচে "Order Swap" টগল করে দেখো: আগে Fold পরে Delay (ডানে সরে) আর আগে Delay পরে Fold (বামে চলে যায়!)—অর্ডার বদলালেই গ্রাফ পুরো উল্টে যায়!',
-    quizzes: [
+    "id": 6,
+    "chapter": "Chapter 7 • Experiment 6 & 7",
+    "title": "Time Shifting ও Signal Folding",
+    "subtitle": "Delay x[n−k], Advance x[n+k], Folding x[−n] ও Order of Operations",
+    "xpReward": 130,
+    "presetId": "exp6_shift_fold",
+    "tweakMode": "shift_fold",
+    "tweakExplain": "নিচে \"Order Swap\" টগল করে দেখো: আগে Fold পরে Delay (ডানে সরে) আর আগে Delay পরে Fold (বামে চলে যায়!)—অর্ডার বদলালেই গ্রাফ পুরো উল্টে যায়!",
+    "realAnalogy": "একটি গানের waveform কাগজে আঁকা আছে ভাবো। পুরো কাগজ ডানদিকে সরালে গান দেরিতে শুরু হয়, অর্থাৎ Delay; বামদিকে সরালে আগে শুরু হয়, অর্থাৎ Advance। এবার কাগজটিকে আয়নার সামনে ধরলে ডান পাশের অংশ বাম পাশে এবং বাম পাশের অংশ ডান পাশে প্রতিফলিত হবে। এটাই Folding বা Time Reversal।",
+    "osAnalogy": "Array-তে শুধু value নয়, index-ও অর্থ বহন করে। Memory/Index mapping-এর মতো, একই value ভিন্ন address-এ রাখলে তার অবস্থান বদলায়। Delay-তে sample value অক্ষত রেখে index n+k করা যায়; Advance-এ n−k; Folding-এ −n। Boundary check জরুরি, কারণ x[n−1] চাইলে n=0-তে আগের sample array-এর বাইরে থাকে; Python-এর negative index ভুল করে শেষ element এনে দিতে পারে।",
+    "deepBreakdown": [
+      "Delay by k: y[n]=x[n−k]। Graph ডানদিকে k sample সরে যায়; signal-এর shape ও amplitude একই থাকে।",
+      "Advance by k: y[n]=x[n+k]। Graph বামদিকে k sample সরে যায়। Formula-তে plus sign থাকলেও movement বামদিকে, কারণ n-এর বর্তমান স্থানে future-side input নেওয়া হয়।",
+      "Folding: y[n]=x[−n]। Time axis-এ mirror reflection; original n=+2 sample folded graph-এ n=−2-তে যায়।",
+      "একাধিক operation-এর order গুরুত্বপূর্ণ। আগে fold তারপর delay করলে x[k−n] হয়; আগে delay তারপর fold করলে সাধারণত অন্য expression পাওয়া যায়।",
+      "Array-এর element সরাসরি slice করে shift করলে edge sample হারাতে পারে। তাই index array আলাদা রেখে transformed index plot করা নিরাপদ; sample value একই থাকে।"
+    ],
+    "formula": "Delay: y[n]=x[n−k]  |  Advance: y[n]=x[n+k]  |  Folding: y[n]=x[−n]  |  Fold then delay: x[k−n]",
+    "symbolTable": [
       {
-        q: 'y[n] = x[n − 3] সিগন্যালটিকে কোন দিকে সরায়?',
-        opts: ['বামদিকে ৩ sample (Advance)', 'ডানদিকে ৩ sample (Delay)', 'উল্টে দেয় (Folding)', 'উপরে ৩ ঘর ওঠায়'],
-        ans: 1,
-        exp: 'মাইনাস (−k) মানে Delay, অর্থাৎ সিগন্যাল ডানদিকে (Right side) সরে যায়।'
+        "sym": "n",
+        "desc": "নতুন output index; n বাড়লে graph-এর horizontal coordinate বদলায়।"
       },
       {
-        q: 'Safe indexing পদ্ধতিতে x[n − 2] (Delay by 2) প্লট করতে index array n-কে কী করতে হয়?',
-        opts: ['nd = n - 2', 'nd = n + 2', 'nd = -n', 'nd = 2 * n'],
-        ans: 1,
-        exp: 'ডানদিকে ২ ঘর সরাতে প্রতিটি sample-এর নতুন অবস্থান হবে n + 2, তাই nd = n + 2।'
+        "sym": "k",
+        "desc": "Shift-এর sample সংখ্যা; k বাড়ালে Delay ডানদিকে বা Advance বামদিকে আরও দূরে যায়।"
       },
       {
-        q: 'আগে Folding (x[-n]) এবং তারপর k sample Delay করলে কোন equation তৈরি হয়?',
-        opts: ['x[-n - k]', 'x[-(n - k)] = x[k - n]', 'x[n - k]', 'x[n + k]'],
-        ans: 1,
-        exp: 'n-কে (n-k) দিয়ে প্রতিস্থাপন করলে x[-(n-k)] = x[k-n] হয়।'
+        "sym": "x[n]",
+        "desc": "Original sequence; source sample value।"
+      },
+      {
+        "sym": "y[n]",
+        "desc": "Transformed sequence; নতুন index-এ দেখা value।"
+      },
+      {
+        "sym": "−n",
+        "desc": "Index-এর sign উল্টায়; graph time-axis-এ mirror হয়।"
       }
     ],
-    vivas: [
-      { q: 'Delay এবং Advance কোন দিকে হয়?', a: 'Delay হয় Right side (ডানদিকে), আর Advance হয় Left side (বামদিকে)।' },
-      { q: 'আগে Fold পরে Delay আর আগে Delay পরে Fold কি একই?', a: 'না! Order গুরুত্বপূর্ণ: Fold→Delay দেয় x[k−n], কিন্তু Delay→Fold দেয় x[−n−k]।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "n = np.arange(-5, 6)",
+        "desc": "Original signal-এর integer index তৈরি করে।"
+      },
+      {
+        "code": "nd = n + 2",
+        "desc": "একই sample value-কে 2 index ডানদিকে map করে, অর্থাৎ 2-sample Delay।"
+      },
+      {
+        "code": "na = n - 2",
+        "desc": "Index-কে 2 কমিয়ে বামদিকে map করে, অর্থাৎ 2-sample Advance।"
+      },
+      {
+        "code": "nf = -n",
+        "desc": "প্রতিটি index-এর sign উল্টে Folding করে; x.copy() value-গুলো সংরক্ষণ করে।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: Delay code-এ nd=n−2 লিখলে?",
+        "a": "তাহলে: Graph ডানদিকে না গিয়ে বামদিকে 2 sample সরে যাবে; এটি আসলে Advance-এর index mapping।"
+      },
+      {
+        "q": "যদি: Boundary check ছাড়া x[n−1] পড়লে n=0-তে কী হবে?",
+        "a": "তাহলে: Python x[-1] হিসেবে array-এর শেষ element ফেরত দেবে, zero নয়। তাই previous sample না থাকলে if n>0 else 0 দিয়ে boundary সামলাতে হবে।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "x[n−3] কী বোঝায়?",
+        "code": "",
+        "opts": [
+          "3-sample Advance",
+          "3-sample Delay",
+          "Folding",
+          "Amplitude scaling"
+        ],
+        "ans": 1,
+        "exp": "x[n−k] হলো k sample Delay, তাই x[n−3] ডানদিকে 3 sample সরে। x[n+3] হলে Advance।"
+      },
+      {
+        "q": "Folding-এর equation কোনটি?",
+        "code": "",
+        "opts": [
+          "x[n−k]",
+          "x[n+k]",
+          "x[−n]",
+          "−x[n]"
+        ],
+        "ans": 2,
+        "exp": "Folding time index-এর sign বদলায়। −x[n] amplitude-এর sign বদলায়, time reversal নয়।"
+      },
+      {
+        "q": "এই code-এ delay কোনটি?",
+        "code": "nd = n - 2",
+        "opts": [
+          "2-sample Delay",
+          "2-sample Advance",
+          "Folding",
+          "No change"
+        ],
+        "ans": 1,
+        "exp": "এই বইয়ের index mapping-এ Advance by 2-এর জন্য na=n−2। Delay by 2-এর জন্য nd=n+2।"
+      },
+      {
+        "q": "n=0-তে x[n−1] নিতে গিয়ে boundary check বাদ দিলে Python কী করতে পারে?",
+        "code": "",
+        "opts": [
+          "সর্বদা 0 দেবে",
+          "IndexError নিশ্চিত",
+          "শেষ element x[-1] নেবে",
+          "প্রথম element নেবে"
+        ],
+        "ans": 2,
+        "exp": "Python negative index-কে array-এর শেষ দিক থেকে গণনা করে। তাই আগের sample নেই এমন জায়গায় ভুল data আসতে পারে।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "Delay ও Advance কোন দিকে হয়?",
+        "a": "Delay ডানদিকে, Advance বামদিকে। মনে রাখো: x[n−k] ডান, x[n+k] বাম।"
+      },
+      {
+        "q": "Folding কী?",
+        "a": "Time axis-এর mirror reflection; y[n]=x[−n]। মনে রাখো: index-এর sign উল্টাও।"
+      },
+      {
+        "q": "কেন index array আলাদা রাখা ভালো?",
+        "a": "এতে sample value না হারিয়ে সঠিক transformed coordinate-এ plot করা যায়। মনে রাখো: value data, index position।"
+      }
     ]
   },
   {
-    id: 7,
-    chapter: 'Ch 8 • Exp 8 & 8(a)',
-    title: 'Linear Convolution — সবচেয়ে গুরুত্বপূর্ণ Lab!',
-    subtitle: 'Built-in np.convolve() এবং Manual Nested Loop (y[i+j] += x[i]*h[j])',
-    xpReward: 150,
-    presetId: 'exp8_conv',
-    realAnalogy: 'একটা খালি টাইলস করা রুমে তুমি হাততালি দিলে ৩ বার প্রতিধ্বনি (Echo = h[n]) হয়। এখন তুমি যদি পরপর ৩টা শব্দ বলো (Input = x[n]), প্রতিটি শব্দের প্রতিধ্বনি আগের শব্দের প্রতিধ্বনির সাথে মিশে গিয়ে যে মোট শব্দ শোনা যায়, সেটাই Linear Convolution y[n]!',
-    osAnalogy: 'প্রোগ্রামিং-এর একদম ক্ল্যাসিক Nested Loop + Accumulator প্যাটার্ন! Output অ্যারের সাইজ হবে N + M − 1 (ঠিক দুইটা পলিমিয়াল গুণের মতো)। আর লুপের ভেতরে `y[i+j] += x[i] * h[j]` লিখতে হবে—যদি ভুলে `+=` এর বদলে `=` লেখো, তবে আগের ভ্যালু overwrite হয়ে যাবে (Race/Overwrite bug)!',
-    formula: 'y[n] = Σₖ x[k]·h[n−k]   |   Output Length = N + M − 1',
-    formulaNote: 'Lab উদাহরণ: x=[1,2,3], h=[1,1,1] ⇒ N+M−1 = 5 ⇒ y = [1, 3, 6, 5, 3]।',
-    tweakMode: 'convolution',
-    tweakExplain: 'নিচে "Overwrite Bug (=)" বাটন অন করে দেখো: += এর বদলে = লিখলে কীভাবে সঠিক উত্তর [1,3,6,5,3] নষ্ট হয়ে [1,2,3,3,3] হয়ে যায়!',
-    quizzes: [
+    "id": 7,
+    "chapter": "Chapter 8 • Experiment 8 & 8a",
+    "title": "Linear Convolution — Built-in & Manual",
+    "subtitle": "Built-in np.convolve() এবং Manual Nested Loop (y[i+j] += x[i]*h[j])",
+    "xpReward": 150,
+    "presetId": "exp8_conv",
+    "tweakMode": "convolution",
+    "tweakExplain": "নিচে \"Overwrite Bug (=)\" বাটন অন করে দেখো: += এর বদলে = লিখলে কীভাবে সঠিক উত্তর [1,3,6,5,3] নষ্ট হয়ে [1,2,3,3,3] হয়ে যায়!",
+    "realAnalogy": "একটি moving window দিয়ে রাস্তার কয়েকটি ধারাবাহিক দোকানের বিক্রি হিসাব করছ। Window এক ধাপ করে সরালে প্রতিবার যেসব দোকান overlap করে তাদের বিক্রি গুণ/ওজন দিয়ে যোগ করা হয়। Convolution-এও একটি sequence-কে অন্যটির তুলনায় slide করে overlapping sample-এর product যোগ করে প্রতিটি output sample তৈরি হয়।",
+    "osAnalogy": "Manual Convolution হলো nested loop এবং array accumulation-এর সরাসরি উদাহরণ। Outer loop x-এর index i ধরে, inner loop h-এর index j ধরে; pair-এর product output index i+j-তে জমা হয়। এটি CPU-তে repeated work-এর মতো। y[i+j] += product হলো accumulator update; শুধু = দিলে আগের contribution overwrite হয়। Output buffer আগে zero দিয়ে initialize করা এবং N+M−1 size রাখা memory safety-এর মতো boundary planning।",
+    "deepBreakdown": [
+      "Convolution input x[n] এবং system impulse response h[n] থেকে output y[n] বের করে। LTI system-এর input-output relation-এ এটি মৌলিক operation।",
+      "Formula y[n]=Σk x[k]h[n−k]। সহজভাবে একটি sequence-কে fold/slide করে অন্যটির সঙ্গে overlap করো, corresponding sample multiply করো, তারপর যোগ করো।",
+      "x-এর length N এবং h-এর length M হলে full linear convolution output length N+M−1। কারণ overlap শুরু হওয়ার আগের এবং শেষ হওয়ার পরের partial overlap-ও output-এ থাকে।",
+      "উদাহরণ x=[1,2,3], h=[1,1,1] হলে y=[1,3,6,5,3]। মাঝের output-এ বেশি sample overlap করে, তাই যোগফল বড় হয়।",
+      "Built-in np.convolve(x,h,mode='full') দ্রুত result দেয়; manual nested loop formula বোঝায়। Manual implementation-এ output array zero দিয়ে initialize করতে হয় এবং y[i+j] += x[i]*h[j] লিখতে হয়।"
+    ],
+    "formula": "y[n] = x[n] * h[n] = Σₖ x[k]h[n−k]  |  Output length = N + M − 1",
+    "symbolTable": [
       {
-        q: 'x-এর length 4 এবং h-এর length 3 হলে Linear Convolution-এর output length কত হবে?',
-        opts: ['7', '6', '12', '4'],
-        ans: 1,
-        exp: 'Output length = N + M − 1 = 4 + 3 − 1 = 6।'
+        "sym": "x[k]",
+        "desc": "প্রথম input sequence-এর k-তম sample; value বদলালে output contribution বদলায়।"
       },
       {
-        q: 'Manual Convolution-এ x=[1,2,3], h=[1,1,1] হলে y[2]-এর মান কত?',
-        opts: ['3', '5', '6', '1'],
-        ans: 2,
-        exp: 'y[2] = x[0]h[2] + x[1]h[1] + x[2]h[0] = 1×1 + 2×1 + 3×1 = 6। সম্পূর্ণ y = [1, 3, 6, 5, 3]।'
+        "sym": "h[n−k]",
+        "desc": "দ্বিতীয় sequence-এর shifted sample; overlap-এর ওজন নির্ধারণ করে।"
       },
       {
-        q: 'বগ হান্ট! Nested loop-এর ভেতর y[i+j] += x[i]*h[j] এর বদলে y[i+j] = x[i]*h[j] লিখলে কী সমস্যা হবে?',
-        opts: ['IndexError হবে', 'আগের যোগফল (contribution) overwrite হয়ে যাবে', 'Infinite loop হবে', 'কোনো সমস্যা হবে না'],
-        ans: 1,
-        exp: 'একই output index (i+j)-এ একাধিক (i,j) পেয়ার যোগ হয়। = লিখলে আগের মান মুছে যায়।'
+        "sym": "y[n]",
+        "desc": "n-তম output sample; সব valid product-এর যোগফল।"
+      },
+      {
+        "sym": "N",
+        "desc": "x-এর length; N বাড়লে output length বাড়ে।"
+      },
+      {
+        "sym": "M",
+        "desc": "h-এর length; M বাড়লে output length বাড়ে।"
+      },
+      {
+        "sym": "i,j",
+        "desc": "Nested loop-এর array index; i+j output position নির্ধারণ করে।"
       }
     ],
-    vivas: [
-      { q: 'Manual convolution-এ y[i+j] কেন ব্যবহার করা হয়?', a: 'কারণ input-এর index i এবং impulse response-এর index j একসাথে output-এর n = i + j অবস্থানে contribution দেয়।' },
-      { q: 'Impulse response কী?', a: 'কোনো system-এ unit impulse δ[n] ইনপুট দিলে যে আউটপুট পাওয়া যায়, সেটিই impulse response h[n]।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "y = np.zeros(N + M - 1, dtype=int)",
+        "desc": "সঠিক full output length-এর zero buffer তৈরি করে।"
+      },
+      {
+        "code": "for i in range(N):",
+        "desc": "x-এর প্রতিটি sample একবার করে নেয়।"
+      },
+      {
+        "code": "for j in range(M):",
+        "desc": "প্রতিটি x sample-এর সঙ্গে h-এর প্রতিটি sample pair করে।"
+      },
+      {
+        "code": "y[i+j] += x[i]*h[j]",
+        "desc": "Product-কে সঠিক output index-এ আগের sum-এর সঙ্গে যোগ করে।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: y[i+j] += x[i]*h[j] বদলে y[i+j] = x[i]*h[j] লিখলে?",
+        "a": "তাহলে: একই output index-এ একাধিক pair contribution এলে শেষ pair আগের sum মুছে দেবে। সঠিক accumulation-এর জন্য += দরকার।"
+      },
+      {
+        "q": "যদি: Output array-এর length N+M−1 না দিয়ে N রাখলে?",
+        "a": "তাহলে: শেষের output index-এ write করার সময় IndexError হতে পারে, কারণ full convolution-এর tail-ও রাখতে হয়।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "N=3 এবং M=4 হলে full convolution output length কত?",
+        "code": "",
+        "opts": [
+          "6",
+          "7",
+          "12",
+          "4"
+        ],
+        "ans": 0,
+        "exp": "N+M−1=3+4−1=6। 7 হলো N+M; 12 হলো product।"
+      },
+      {
+        "q": "x=[1,2,3], h=[1,1,1] হলে y[2] কত?",
+        "code": "",
+        "opts": [
+          "3",
+          "5",
+          "6",
+          "9"
+        ],
+        "ans": 2,
+        "exp": "y[2]=1×1+2×1+3×1=6। এই index-এ তিনটি sample pair overlap করে।"
+      },
+      {
+        "q": "Manual convolution-এর সঠিক update কোনটি?",
+        "code": "",
+        "opts": [
+          "y[i+j] = x[i]*h[j]",
+          "y[i+j] += x[i]*h[j]",
+          "y[i-j] += x[i]*h[j]",
+          "y[i] += x[i]+h[j]"
+        ],
+        "ans": 1,
+        "exp": "একই output index-এ একাধিক product জমা হয়, তাই += দরকার। A overwrite করে; C ভুল index; D formula নয়।"
+      },
+      {
+        "q": "Nested loop-এ i+j কেন?",
+        "code": "",
+        "opts": [
+          "দুটি input sample-এর index যোগ হয়ে output position হয়",
+          "দুটি array length গুণ হয়",
+          "শুধু x-এর index দরকার",
+          "শুধু h-এর index দরকার"
+        ],
+        "ans": 0,
+        "exp": "Discrete convolution-এ x[i] ও h[j] pair output index i+j-তে অবদান রাখে। অন্য বিকল্পগুলো convolution indexing ব্যাখ্যা করে না।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "Convolution কী?",
+        "a": "দুটি sequence-এর weighted overlap sum; LTI system-এর output নির্ণয়ে ব্যবহৃত হয়। মনে রাখো: Multiply overlap, then sum।"
+      },
+      {
+        "q": "Linear convolution-এর output length কত?",
+        "a": "N+M−1। মনে রাখো: দুই length যোগ, এক বিয়োগ।"
+      },
+      {
+        "q": "Manual convolution-এ nested loop কেন?",
+        "a": "প্রতিটি x[i] ও h[j] pair-এর product সঠিক output index i+j-তে জমা করতে। মনে রাখো: Pair তৈরি, index যোগ, sum update।"
+      }
     ]
   },
   {
-    id: 8,
-    chapter: 'Ch 9 • Exp 9',
-    title: 'LTI System ও BIBO Stability',
-    subtitle: 'Σ|h[n]| < ∞, h[n]=aⁿu[n] এবং ৮টি a-value এর আচরণ',
-    xpReward: 130,
-    presetId: 'exp9_stability',
-    realAnalogy: 'মাইক্রোফোন স্পিকারের খুব কাছে নিলে বিকট আওয়াজ বাড়তেই থাকে—এটাই Unstable system (|a| ≥ 1)! আর সাধারণ রুমে হাততালি দিলে আওয়াজ ধীরে ধীরে থেমে যায়—এটাই BIBO Stable system (|a| < 1)।',
-    osAnalogy: 'OS-এ একটা প্রোগ্রামের Memory Leak বা Infinite Recursion-এর মতো ভাবো! Bounded Input (সীমিত রিকোয়েস্ট) দিলে যদি মেমোরি/আউটপুট অসীম পর্যন্ত বাড়তে থাকে তবে সিস্টেম ক্র্যাশ (Unstable)। আর যোগফল Σ|h[n]| সসীম হলে সিস্টেম Stable! মনে রাখবে: শুধু ২০টা স্যাম্পলের গ্রাফ দেখে নয়, গাণিতিক শর্ত |a| < 1 দিয়ে যাচাই করতে হবে।',
-    formula: 'BIBO Stable ⇔ Σ |h[n]| < ∞   |   h[n]=aⁿu[n] এর জন্য |a| < 1',
-    formulaNote: 'Lab-এর ৮টি মান: Stable = {-0.8, -0.5, 0, 0.5, 0.8} | Unstable = {-1.2, 1.0, 1.2}।',
-    tweakMode: 'stability',
-    tweakExplain: 'Lab-এর ৮টি a-ভ্যালু (-1.2 থেকে 1.2) ট্যাপ করে দেখো! বিশেষ করে a = 1.0 দেখতে ফ্ল্যাট হলেও এর অসীম যোগফল ∞, তাই এটি Unstable!',
-    quizzes: [
+    "id": 8,
+    "chapter": "Chapter 9 • Experiment 9",
+    "title": "LTI System ও BIBO Stability",
+    "subtitle": "Σ|h[n]| < ∞, h[n]=aⁿu[n] এবং ৮টি a-value এর আচরণ",
+    "xpReward": 130,
+    "presetId": "exp9_stability",
+    "tweakMode": "stability",
+    "tweakExplain": "Lab-এর ৮টি a-ভ্যালু (-1.2 থেকে 1.2) ট্যাপ করে দেখো! বিশেষ করে a = 1.0 দেখতে ফ্ল্যাট হলেও এর অসীম যোগফল ∞, তাই এটি Unstable!",
+    "realAnalogy": "একটি water tank-এর কথা ভাবো। নির্দিষ্ট পরিমাণ পানি ঢাললে tank-এর output level নিয়মমতো বাড়ে; input দ্বিগুণ করলে output-ও দ্বিগুণ হয় এবং tank-এর নিয়ম সময়ের সঙ্গে বদলায় না। কিন্তু সামান্য bounded input দিলেও যদি tank-এর level ক্রমাগত অসীমের দিকে বাড়তে থাকে, তাহলে system stable নয়। DSP-তে bounded input-এর জন্য bounded output থাকাই BIBO Stability।",
+    "osAnalogy": "LTI-এর Linearity-কে programming function-এর superposition হিসেবে ভাবো: input দুটির যোগ দিলে output-ও আলাদা output-এর যোগফল; input scale করলে output একই scale-এ বদলায়। Time-Invariant মানে system-এর rule সময়ের সঙ্গে বদলায় না; input delay করলে output-ও একই delay পায়। Stability-তে bounded input/output হলো resource control-এর মতো: finite input থেকে unbounded state তৈরি হওয়া উচিত নয়।",
+    "deepBreakdown": [
+      "LTI = Linear Time-Invariant। Linear system Additivity ও Homogeneity মেনে চলে; Time-Invariant system-এ input shift করলে output একই পরিমাণ shift হয়।",
+      "BIBO মানে Bounded Input, Bounded Output। প্রতিটি bounded input-এর জন্য output bounded থাকলে system BIBO stable।",
+      "Discrete-time LTI system stable হওয়ার শর্ত impulse response-এর absolute sum finite: Σ|h[n]|<∞। শুধু finite graph দেখে সিদ্ধান্ত নেওয়া যাবে না; mathematical condition দরকার।",
+      "বইয়ের উদাহরণ h[n]=a^n u[n] হলে geometric series Σ|a|^n কেবল |a|<1-এ converge করে। তাই এই system stable যখন |a|<1।",
+      "a negative হলে sample sign alternate করতে পারে, কিন্তু stability নির্ভর করে |a|-এর ওপর। যেমন a=−0.8 stable, a=−1.2 unstable।"
+    ],
+    "formula": "BIBO stability: Σₙ₌₋∞^∞ |h[n]| < ∞  |  h[n]=aⁿu[n] হলে stable iff |a|<1",
+    "symbolTable": [
       {
-        q: 'h[n] = (1.0)ⁿ u[n] — এই সিস্টেমটি Stable নাকি Unstable?',
-        opts: ['Stable, কারণ মান সবসময় 1 থাকে', 'Unstable, কারণ Σ|h[n]| = 1+1+1+... = ∞ (|a|<1 নয়)', 'শুধু n<30 এর জন্য Stable', 'বলা সম্ভব নয়'],
-        ans: 1,
-        exp: 'সবচেয়ে কমন Exam ট্র্যাপ! a = 1.0 হলে |a| < 1 শর্ত মানে না, অসীম যোগফল diverge করে, তাই Unstable।'
+        "sym": "h[n]",
+        "desc": "Impulse response; এর absolute sum finite কি না stability নির্ধারণ করে।"
       },
       {
-        q: 'নিচের কোন a মানের জন্য h[n] = aⁿu[n] সিস্টেমটি Stable হবে?',
-        opts: ['a = -1.2', 'a = 1.0', 'a = -0.8', 'a = 1.2'],
-        ans: 2,
-        exp: '|-0.8| = 0.8 < 1। নেগেটিভ হওয়ায় সাইন বদলাবে, কিন্তু magnitude কমে গিয়ে যোগফল finite হবে—তাই Stable!'
+        "sym": "a",
+        "desc": "Geometric sequence-এর base; |a|<1 হলে decay ও stable, ≥1 হলে unstable।"
       },
       {
-        q: 'BIBO-এর পূর্ণরূপ কী?',
-        opts: ['Binary Input Binary Output', 'Bounded Input Bounded Output', 'Basic Impulse Basic Output', 'Buffered Input Buffered Output'],
-        ans: 1,
-        exp: 'Bounded Input, Bounded Output — সীমিত ইনপুটের জন্য আউটপুটও সীমিত থাকবে।'
+        "sym": "Σ",
+        "desc": "সব integer n-এর sample যোগ; absolute value নেওয়া হয় cancellation এড়াতে।"
+      },
+      {
+        "sym": "|h[n]|",
+        "desc": "Impulse response-এর magnitude; sign নয়, magnitude-এর মোট যোগ দেখা হয়।"
+      },
+      {
+        "sym": "u[n]",
+        "desc": "Right-sided sequence নিশ্চিত করে n<0-তে h[n]=0।"
       }
     ],
-    vivas: [
-      { q: 'LTI-এর পূর্ণরূপ কী?', a: 'Linear Time-Invariant (Superposition মেনে চলে এবং input delay করলে output-ও একই delay হয়)।' },
-      { q: 'শুধু Finite গ্রাফ দেখে কি Stability চূড়ান্ত বলা যায়?', a: 'না! Finite plot শুধু আচরণ দেখায়; চূড়ান্ত সিদ্ধান্তের জন্য গাণিতিক শর্ত Σ|h[n]| < ∞ বা |a| < 1 ব্যবহার করতে হবে।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "a_values = [0.5, 0.8, 1.0, 1.2]",
+        "desc": "Decay, boundary এবং growth case তুলনা করে।"
+      },
+      {
+        "code": "h = a**n",
+        "desc": "প্রতিটি n-এ geometric impulse response sample তৈরি করে।"
+      },
+      {
+        "code": "status = 'Stable' if abs(a) < 1 else 'Unstable'",
+        "desc": "সঠিক mathematical condition দিয়ে classification করে।"
+      },
+      {
+        "code": "plt.stem(n, h)",
+        "desc": "Discrete impulse response-এর sample-by-sample behaviour দেখায়।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: a=0.8 থেকে a=1.0 করলে?",
+        "a": "তাহলে: Decay বন্ধ হয়ে magnitude constant হয়; infinite absolute sum finite থাকে না, তাই stable থেকে unstable boundary-তে যায়।"
+      },
+      {
+        "q": "যদি: status check-এ abs(a)<1-এর বদলে a<1 লিখলে?",
+        "a": "তাহলে: a=−1.2-কে ভুলভাবে Stable বলা হবে, কারণ −1.2<1 সত্য হলেও |a|>1। Absolute value অপরিহার্য।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "LTI-এর পূর্ণরূপ কী?",
+        "code": "",
+        "opts": [
+          "Linear Time-Invariant",
+          "Low Time Input",
+          "Linear Transfer Index",
+          "Limited Time Integration"
+        ],
+        "ans": 0,
+        "exp": "LTI-এর অর্থ Linear Time-Invariant। অন্যগুলো standard DSP term নয়।"
+      },
+      {
+        "q": "BIBO Stability-এর অর্থ কী?",
+        "code": "",
+        "opts": [
+          "Bounded input দিলে bounded output",
+          "Binary input binary output",
+          "Input সবসময় zero",
+          "Output অবশ্যই periodic"
+        ],
+        "ans": 0,
+        "exp": "BIBO সরাসরি bounded input ও bounded output-এর সম্পর্ক বোঝায়। Periodic output বা binary signal হওয়া শর্ত নয়।"
+      },
+      {
+        "q": "h[n]=a^n u[n] হলে stable condition কী?",
+        "code": "",
+        "opts": [
+          "a>1",
+          "a≤1",
+          "|a|<1",
+          "a=0 ছাড়া সব"
+        ],
+        "ans": 2,
+        "exp": "Geometric absolute sum শুধু |a|<1 হলে converge করে। a=1 বা −1-এও sum diverge করে।"
+      },
+      {
+        "q": "কোডে stability test-এর bug কোনটি?",
+        "code": "status = 'Stable' if a < 1 else 'Unstable'",
+        "opts": [
+          "abs(a) ব্যবহার করা উচিত",
+          "a-এর বদলে n ব্যবহার করা উচিত",
+          "plt.stem বাদ দিতে হবে",
+          "h=a**n ভুল"
+        ],
+        "ans": 0,
+        "exp": "Negative a-এর ক্ষেত্রেও magnitude বিবেচনা করতে হবে। a<1 পরীক্ষা করলে −1.2 ভুলভাবে stable হতে পারে।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "LTI system কী?",
+        "a": "যে system Linear এবং Time-Invariant দুই বৈশিষ্ট্যই মেনে চলে। মনে রাখো: Superposition + Shift invariance।"
+      },
+      {
+        "q": "BIBO Stability কী?",
+        "a": "প্রতিটি bounded input-এর জন্য output bounded থাকলে system BIBO stable। মনে রাখো: সীমিত input, সীমিত output।"
+      },
+      {
+        "q": "h[n]=aⁿu[n] stable হওয়ার শর্ত কী?",
+        "a": "|a|<1, কারণ তখন geometric absolute sum finite হয়। মনে রাখো: a-এর sign নয়, magnitude দেখো।"
+      }
     ]
   },
   {
-    id: 9,
-    chapter: 'Ch 10 • Exp 10',
-    title: 'Cross-Correlation (Signal Matching)',
-    subtitle: 'Similarity ও Lag নির্ণয়, np.correlate() বনাম Manual Loop',
-    xpReward: 130,
-    presetId: 'exp10_corr',
-    realAnalogy: 'Shazam অ্যাপ কীভাবে ৩ সেকেন্ড গান শুনে পুরো গানের নাম বলে দেয়? কিংবা রাডার কীভাবে বোঝে প্লেন কত দূরে? একটা সিগন্যালকে আরেকটার ওপর স্লাইড করে দেখে কোন Lag-এ মিল (Similarity) সবচেয়ে বেশি—এটাই Cross-Correlation!',
-    osAnalogy: 'প্রোগ্রামিং-এ String Pattern Matching (sliding window) এর মতো! Convolution-এ একটা অ্যারে উল্টে (fold) নিতে হয়, কিন্তু Correlation-এ কোনো folding নেই—সরাসরি স্লাইড করে ডট প্রোডাক্ট নেওয়া হয়। আর `0 <= j < len(y)` বাউন্ডারি চেক ঠিক C-এর Array Bounds Check!',
-    formula: 'rₓᵧ[l] = Σₙ x[n]·y[n−l]   |   lags = np.arange(-(len(y)-1), len(x))',
-    formulaNote: 'Convolution = LTI output (folding আছে); Correlation = Similarity/Delay estimation (folding নেই)।',
-    tweakMode: 'correlation',
-    tweakExplain: 'Lag স্লাইডার সরিয়ে দেখো কোন Lag-এ x=[1,2,3] আর y=[0,1,2]-এর মিল (Peak Correlation) সবচেয়ে বেশি হয়!',
-    quizzes: [
+    "id": 9,
+    "chapter": "Chapter 10 • Experiment 10",
+    "title": "Cross-Correlation",
+    "subtitle": "Similarity ও Lag নির্ণয়, np.correlate() বনাম Manual Loop",
+    "xpReward": 130,
+    "presetId": "exp10_corr",
+    "tweakMode": "correlation",
+    "tweakExplain": "Lag স্লাইডার সরিয়ে দেখো কোন Lag-এ x=[1,2,3] আর y=[0,1,2]-এর মিল (Peak Correlation) সবচেয়ে বেশি হয়!",
+    "realAnalogy": "একই ringtone দুটি recording-এ আছে, কিন্তু একটি recording একটু পরে শুরু হয়েছে। একটি recording-কে সময়ের দিকে সরিয়ে অন্যটির সঙ্গে তুলনা করলে যে shift-এ দুটির pattern সবচেয়ে বেশি মেলে, সেই lag-এ correlation বেশি হবে। Cross-Correlation দিয়ে signal similarity এবং relative delay খুঁজে পাওয়া যায়।",
+    "osAnalogy": "এটি array matching/search-এর মতো। একটি array-কে অন্যটির তুলনায় বিভিন্ন offset-এ align করে মিলের score হিসাব করা হয়। Nested loop-এর প্রতিটি lag-এ valid overlapping index-গুলো পরীক্ষা করতে হয়। Boundary check জরুরি: shifted index j=n−lag যদি 0 থেকে len(y)−1-এর বাইরে যায়, সেটি skip করতে হবে।",
+    "deepBreakdown": [
+      "Correlation দুটি signal-এর similarity বা মিল পরিমাপ করে। একটি signal-কে অন্যটির তুলনায় shift করে কোন lag-এ মিল বেশি তা দেখা হয়।",
+      "বইয়ের convention: rxy[l]=Σn x[n]y[n−l]। Lag বদলালে overlap-এর alignment বদলায়, তাই correlation score-ও বদলায়।",
+      "np.correlate(x,y,mode='full') full lag range-এর result দেয়। Lag array আলাদা তৈরি করতে হয়: −(len(y)−1) থেকে len(x)−1 পর্যন্ত।",
+      "Manual code-এ প্রতিটি lag-এর জন্য total=0 দিয়ে শুরু হয়; x-এর n sample নিয়ে j=n−lag বের হয়; j valid হলে x[n]*y[j] যোগ হয়।",
+      "Correlation convention বইভেদে sign/order-এ আলাদা হতে পারে। Built-in ও manual formula, lag array এবং output একই convention অনুসরণ করছে কি না যাচাই করতে হবে।"
+    ],
+    "formula": "rₓᵧ[l] = Σₙ x[n] y[n−l]  |  lags = −(len(y)−1), …, len(x)−1",
+    "symbolTable": [
       {
-        q: 'Convolution এবং Cross-Correlation-এর মূল পার্থক্য কী?',
-        opts: ['Convolution-এ একটি সিগন্যাল fold করা হয়, Correlation-এ সাধারণত fold করা হয় না', 'Correlation-এ লুপ লাগে না', 'Convolution শুধু audio-তে ব্যবহৃত হয়', 'কোনো পার্থক্য নেই'],
-        ans: 0,
-        exp: 'Convolution (x[k]h[n-k])-এ folding আছে এবং এটি LTI output বের করে; Correlation similarity ও lag মাপে।'
+        "sym": "rxy[l]",
+        "desc": "Lag l-এ correlation score; score বেশি হলে ঐ alignment-এ মিল বেশি।"
       },
       {
-        q: 'x=[1,2,3] (len=3) এবং y=[0,1,2] (len=3) হলে full cross-correlation-এ lags কোন রেঞ্জে থাকবে?',
-        opts: ['0 থেকে 4', '-2 থেকে +2', '-3 থেকে +3', '1 থেকে 5'],
-        ans: 1,
-        exp: 'lags = np.arange(-(len(y)-1), len(x)) = np.arange(-2, 3) ⇒ [-2, -1, 0, 1, 2]।'
+        "sym": "l",
+        "desc": "Lag বা shift; l বাড়ালে y-এর alignment convention অনুযায়ী সরে।"
       },
       {
-        q: 'Radar বা Delay Estimation-এ কোন অপারেশনটি সবচেয়ে বেশি ব্যবহৃত হয়?',
-        opts: ['Quantization', 'Cross-Correlation', 'Folding', 'High-Pass Filter'],
-        ans: 1,
-        exp: 'দুটি সিগন্যালের মধ্যে সময়ের ব্যবধান (lag) ও মিল মাপতে Cross-Correlation ব্যবহৃত হয়।'
+        "sym": "x[n]",
+        "desc": "প্রথম signal-এর n-তম sample; value বদলালে product score বদলায়।"
+      },
+      {
+        "sym": "y[n−l]",
+        "desc": "দ্বিতীয় signal-এর shifted sample; overlap বদলালে correlation বদলায়।"
+      },
+      {
+        "sym": "j",
+        "desc": "Shifted y-এর array index; valid range-এ না থাকলে contribution বাদ যায়।"
       }
     ],
-    vivas: [
-      { q: 'What is Cross-Correlation?', a: 'দুটি সিগন্যালের similarity বা মিল পরিমাপ করা এবং কোন lag-এ মিল সর্বোচ্চ তা নির্ণয় করা।' },
-      { q: 'np.correlate()-এর সাথে manual কোড না মিললে কী চেক করতে হবে?', a: 'Lag sign convention (r[k] = Σ x[n]y[n-k] নাকি x[n]y[n+k]) এবং lag array-এর অর্ডার।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "lags = np.arange(-(len(y)-1), len(x))",
+        "desc": "Full correlation-এর সব lag position তৈরি করে।"
+      },
+      {
+        "code": "for lag in lags: total = 0",
+        "desc": "প্রতিটি alignment-এর score শূন্য থেকে হিসাব শুরু করে।"
+      },
+      {
+        "code": "j = n - lag",
+        "desc": "বর্তমান x[n]-এর সঙ্গে মিলিয়ে y-এর shifted index নির্ণয় করে।"
+      },
+      {
+        "code": "if 0 <= j < len(y): total += x[n]*y[j]",
+        "desc": "Boundary valid হলেই product যোগ করে; out-of-range index বাদ দেয়।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: if 0 <= j < len(y) boundary check বাদ দিলে?",
+        "a": "তাহলে: কোনো lag-এ j array-এর বাইরে যেতে পারে; negative index ভুল করে শেষ element ধরতে পারে অথবা বড় index-এ IndexError হবে।"
+      },
+      {
+        "q": "যদি: lags array ভুল করে np.arange(0,len(x)) দিলে?",
+        "a": "তাহলে: শুধু কিছু nonnegative lag হিসাব হবে; full correlation-এর negative lag এবং কিছু alignment বাদ পড়ে যাবে।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "Cross-Correlation প্রধানত কী মাপে?",
+        "code": "",
+        "opts": [
+          "Signal-এর energy",
+          "দুটি signal-এর similarity বনাম lag",
+          "শুধু frequency",
+          "শুধু amplitude"
+        ],
+        "ans": 1,
+        "exp": "Correlation বিভিন্ন lag-এ signal alignment-এর similarity মাপে। Energy বা frequency আলাদা ধারণা।"
+      },
+      {
+        "q": "বইয়ের correlation convention কোনটি?",
+        "code": "",
+        "opts": [
+          "Σx[n]y[n−l]",
+          "Σx[n]h[n−k]",
+          "x[n]+y[n]",
+          "x[n]y[n] সবসময়"
+        ],
+        "ans": 0,
+        "exp": "বইয়ে rxy[l]=Σn x[n]y[n−l] দেওয়া আছে। দ্বিতীয়টি convolution-এর form; বাকিগুলো lag-dependent correlation নয়।"
+      },
+      {
+        "q": "Manual correlation-এ j=n−lag হলে valid boundary কোনটি?",
+        "code": "",
+        "opts": [
+          "j<0",
+          "0<=j<len(y)",
+          "j>len(y)",
+          "j==len(y)"
+        ],
+        "ans": 1,
+        "exp": "Valid array index 0 থেকে len(y)−1। Negative বা len(y)-এর সমান/বড় index valid নয়।"
+      },
+      {
+        "q": "এই code-এ bug কী?",
+        "code": "if j < len(y): total += x[n]*y[j]",
+        "opts": [
+          "j>=0 check নেই",
+          "n loop নেই",
+          "total zero করা যাবে না",
+          "lag ব্যবহার করা যাবে না"
+        ],
+        "ans": 0,
+        "exp": "Negative j Python-এ last element থেকে index করে; তাই j>=0-ও পরীক্ষা করতে হবে। শুধু j<len(y) যথেষ্ট।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "Cross-Correlation কী?",
+        "a": "দুটি signal-এর similarity বিভিন্ন lag-এ মাপার operation। মনে রাখো: Shift করে মিল খোঁজা।"
+      },
+      {
+        "q": "Correlation কোথায় ব্যবহার হয়?",
+        "a": "Signal matching, synchronization এবং relative delay estimation-এ। মনে রাখো: কোন shift-এ মিল বেশি তা বের করে।"
+      },
+      {
+        "q": "Convolution ও Correlation-এর মূল পার্থক্য কী?",
+        "a": "Convolution LTI output নির্ণয়ে ব্যবহৃত; Correlation similarity/lag মাপে। মনে রাখো: Convolution response, Correlation resemblance।"
+      }
     ]
   },
   {
-    id: 10,
-    chapter: 'Ch 11 • Exp 11 + Extra',
-    title: 'Difference Equation, Z-Transform ও Transfer Function',
-    subtitle: 'y[n]=0.5x[n]+0.5x[n−1], H(z)=Y(z)/X(z), Poles & Zeros',
-    xpReward: 140,
-    presetId: 'exp11_diffeq',
-    realAnalogy: 'ধরো আজকের খরচ আর গতকালের খরচের গড় বের করছো: y[n] = 0.5x[n] + 0.5x[n−1]। বর্তমান আউটপুট যখন বর্তমান ও আগের ইনপুটের ওপর নির্ভর করে, সেটাই Difference Equation!',
-    osAnalogy: 'প্রোগ্রামিং-এ `n = 0` এর সময় `x[n - 1]` মানে `x[-1]`! C-তে এটা Segmentation Fault বা Garbage Value দিতো, আর Python-এ `x[-1]` চুপচাপ অ্যারের একদম শেষ এলিমেন্ট নিয়ে নেয়—মারাত্মক Silent Bug! তাই লিখতেই হবে: `x_previous = x[n-1] if n-1 >= 0 else 0`!',
-    formula: 'y[n] = 0.5x[n] + 0.5x[n−1]  ⇒  H(z) = Y(z)/X(z) = 0.5(1 + z⁻¹)',
-    formulaNote: 'Zero: Numerator = 0 হলে; Pole: Denominator = 0 হলে (Pole লোকেশন Stability নির্ধারণ করে)।',
-    tweakMode: 'diffeq',
-    tweakExplain: 'নিচে "Remove Boundary Check" বাটন চেপে দেখো! n=0-এ `if n-1>=0 else 0` বাদ দিলে Python-এ `x[-1]` শেষ ভ্যালু (5) টেনে এনে y[0] কীভাবে নষ্ট করে দেয়!',
-    quizzes: [
+    "id": 10,
+    "chapter": "Chapter 11 • Experiment 11",
+    "title": "Difference Equation, Z-Transform ও Transfer Function",
+    "subtitle": "y[n]=0.5x[n]+0.5x[n−1], H(z)=Y(z)/X(z), Poles & Zeros",
+    "xpReward": 140,
+    "presetId": "exp11_diffeq",
+    "tweakMode": "diffeq",
+    "tweakExplain": "নিচে \"Remove Boundary Check\" বাটন চেপে দেখো! n=0-এ if n-1>=0 else 0 বাদ দিলে Python-এ x[-1] শেষ ভ্যালু (5) টেনে এনে y[0] কীভাবে নষ্ট করে দেয়!",
+    "realAnalogy": "একটি রান্নার recipe-তে আজকের output বানাতে আজকের উপকরণের সঙ্গে আগের batch-এর কিছু অংশ মেশানো হয়। Difference Equation-ও বর্তমান output-কে বর্তমান/আগের input বা output-এর সঙ্গে সম্পর্কিত করে। Z-Transform এই sequence-কে অন্য mathematical domain-এ নিয়ে যায়, আর Transfer Function input থেকে output-এর সম্পর্ককে compactভাবে প্রকাশ করে।",
+    "osAnalogy": "Difference Equation-এর recursive implementation হলো stateful program-এর মতো। y[n] বের করতে আগের sample y[n−1] বা x[n−1] দরকার হতে পারে, তাই loop-এর order গুরুত্বপূর্ণ। Buffer-এ previous sample ধরে রাখা হয়। n=0-তে previous sample নেই, তাই boundary condition/initial rest হিসেবে zero নিতে হয়। Recursion ও stack-এর সঙ্গে ধারণাগত মিল থাকলেও iterative DSP code সাধারণত loop-এ আগের state সংরক্ষণ করে; প্রতিটি sample-এর ফল পরের sample-কে প্রভাবিত করে।",
+    "deepBreakdown": [
+      "Difference Equation বর্তমান input/output sample-কে আগের sample-এর সঙ্গে যুক্ত করে discrete-time system implement করে। বইয়ের উদাহরণ y[n]=0.5x[n]+0.5x[n−1]।",
+      "এখানে current output হলো current input-এর অর্ধেক এবং previous input-এর অর্ধেকের যোগ। এটি দুই-point averaging-এর মতো smoothing করে।",
+      "Impulse Response হলো δ[n] input দিলে system যে output দেয়। LTI system-এর যেকোনো input-এর output convolution দিয়ে বের করা যায়।",
+      "Z-Transform sequence x[n]-কে complex frequency domain-এ প্রকাশ করে: X(z)=Σ x[n]z^(−n)। এটি Difference Equation solve ও system analysis-এ সাহায্য করে। x[n]=a^n u[n] হলে X(z)=1/(1−az⁻¹), ROC: |z|>|a|।",
+      "Initial rest condition-এ Transfer Function H(z)=Y(z)/X(z)। উদাহরণে H(z)=0.5(1+z⁻¹); numerator zero ও denominator zero থেকে Zero/Pole ধারণা পাওয়া যায়।"
+    ],
+    "formula": "y[n]=0.5x[n]+0.5x[n−1]  |  X(z)=Σₙ x[n]z⁻ⁿ  |  H(z)=Y(z)/X(z)",
+    "symbolTable": [
       {
-        q: 'y[n] = 0.5x[n] + 0.5x[n-1] সিস্টেমে x = [1, 2, 3, 4, 5] দিলে y[0] এর সঠিক মান কত (initial rest ধরে)?',
-        opts: ['3.0', '0.5', '1.0', '0.0'],
-        ans: 1,
-        exp: 'n=0 তে x[-1]=0 ধরতে হয়। তাই y[0] = 0.5×1 + 0.5×0 = 0.5। বাউন্ডারি চেক না থাকলে Python x[-1]=5 নিয়ে 3.0 দিতো!'
+        "sym": "x[n]",
+        "desc": "বর্তমান input sample; x বদলালে current output বদলায়।"
       },
       {
-        q: 'Transfer Function H(z) = Y(z)/X(z)-এর ক্ষেত্রে "Pole" কাকে বলে?',
-        opts: ['যে z-মানের জন্য Numerator শূন্য হয়', 'যে z-মানের জন্য Denominator শূন্য হয়', 'সবচেয়ে বড় sample মান', 'Sampling frequency'],
-        ans: 1,
-        exp: 'Denominator = 0 হলে Pole, আর Numerator = 0 হলে Zero।'
+        "sym": "x[n−1]",
+        "desc": "Previous input sample; আগের sample-এর অবদান যোগ করে।"
       },
       {
-        q: 'x[n] = aⁿu[n] এর Z-Transform X(z) এবং ROC কত?',
-        opts: ['1/(1 - az⁻¹), ROC: |z| > |a|', '1/(1 + az⁻¹), ROC: |z| < |a|', 'a/(1 - z), ROC: all z', 'z/(z + a), ROC: |z| = 1'],
-        ans: 0,
-        exp: 'Right-sided geometric sequence-এর জন্য X(z) = 1/(1 - az⁻¹) এবং ROC হলো |z| > |a|।'
+        "sym": "y[n]",
+        "desc": "বর্তমান output sample; current ও previous input-এর weighted sum।"
+      },
+      {
+        "sym": "z",
+        "desc": "Complex frequency variable; Z-domain expression-এ sequence-এর shift প্রকাশ করে।"
+      },
+      {
+        "sym": "H(z)",
+        "desc": "Transfer Function; input-output সম্পর্কের ratio, pole/zero দিয়ে system behaviour বিশ্লেষণ করা যায়।"
+      },
+      {
+        "sym": "ROC",
+        "desc": "Region of Convergence; কোন z-value-এ Z-transform series converge করে তা নির্ধারণ করে।"
       }
     ],
-    vivas: [
-      { q: 'What is a Transfer Function?', a: 'Initial rest condition ধরে LTI system-এর output-এর Z-transform এবং input-এর Z-transform-এর অনুপাত: H(z) = Y(z)/X(z)।' },
-      { q: 'n=0-এর জন্য x[n-1] নেওয়ার সময় Python-এ কী সতর্কতা লাগে?', a: 'অবশ্যই `if n-1 >= 0 else 0` চেক দিতে হবে, নাহলে Python negative index দিয়ে array-এর শেষ মান নিয়ে নেবে।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "y = np.zeros(len(x))",
+        "desc": "Output buffer তৈরি করে; শুরুতে সব output অজানা, তাই zero।"
+      },
+      {
+        "code": "x_previous = x[n-1] if n-1 >= 0 else 0",
+        "desc": "Previous input থাকলে নেয়, প্রথম sample-এ initial rest হিসেবে zero নেয়।"
+      },
+      {
+        "code": "y[n] = 0.5*x[n] + 0.5*x_previous",
+        "desc": "Difference Equation সরাসরি implement করে।"
+      },
+      {
+        "code": "H(z) = 0.5(1+z⁻¹)",
+        "desc": "Equation-এর Z-Transform থেকে current ও one-sample delay-এর transfer relation পাওয়া যায়।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: Boundary check বাদ দিয়ে x[n-1] ব্যবহার করলে n=0-তে?",
+        "a": "তাহলে: Python x[-1] হিসেবে শেষ input sample নেবে, initial zero নয়; প্রথম output ভুল হবে।"
+      },
+      {
+        "q": "যদি: 0.5*x[n-1] term বাদ দিলে?",
+        "a": "তাহলে: System y[n]=0.5x[n] হবে; previous input-এর smoothing contribution থাকবে না, Transfer Function-ও 0.5 হয়ে যাবে।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "Difference Equation কী প্রকাশ করে?",
+        "code": "",
+        "opts": [
+          "শুধু continuous frequency",
+          "বর্তমান/পূর্ববর্তী input-output sample-এর সম্পর্ক",
+          "শুধু graph colour",
+          "শুধু array length"
+        ],
+        "ans": 1,
+        "exp": "Difference Equation discrete sample-গুলোর temporal relation প্রকাশ করে। অন্য বিকল্পগুলো এর সংজ্ঞা নয়।"
+      },
+      {
+        "q": "y[n]=0.5x[n]+0.5x[n−1] এ n=0-তে previous input না থাকলে বইয়ের code কী নেয়?",
+        "code": "",
+        "opts": [
+          "শেষ input sample",
+          "1",
+          "0",
+          "Error বাধ্যতামূলক"
+        ],
+        "ans": 2,
+        "exp": "Initial rest/boundary condition হিসেবে previous input 0 নেওয়া হয়। Python negative index ব্যবহার করলে শেষ element আসত, যা এখানে ভুল।"
+      },
+      {
+        "q": "Transfer Function-এর সংজ্ঞা কোনটি?",
+        "code": "",
+        "opts": [
+          "H(z)=X(z)/Y(z)",
+          "H(z)=Y(z)/X(z)",
+          "H(z)=X(z)+Y(z)",
+          "H(z)=Y(z)−X(z)"
+        ],
+        "ans": 1,
+        "exp": "Initial rest condition-এ output-এর Z-transform divided by input-এর Z-transform। A উল্টো ratio।"
+      },
+      {
+        "q": "কোডে bug কোথায়?",
+        "code": "y[n] = 0.5*x[n] + 0.5*x[n-1]",
+        "opts": [
+          "n=0 boundary check নেই",
+          "0.5 ভুল",
+          "y array লাগবে না",
+          "for loop নিষিদ্ধ"
+        ],
+        "ans": 0,
+        "exp": "n=0-তে x[-1] শেষ element নেবে। Previous sample না থাকলে conditional expression দিয়ে zero দিতে হবে।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "Difference Equation কী?",
+        "a": "বর্তমান বা আগের input-output sample-এর মধ্যে সম্পর্ক প্রকাশকারী equation। মনে রাখো: বর্তমান ফল, আগের sample-এর ওপরও নির্ভর করতে পারে।"
+      },
+      {
+        "q": "Impulse Response কী?",
+        "a": "Unit impulse input দিলে system-এর যে output পাওয়া যায়। মনে রাখো: δ[n] ঢোকাও, h[n] বের হয়।"
+      },
+      {
+        "q": "Z-Transform ও Transfer Function কী?",
+        "a": "Z-Transform sequence-কে complex frequency domain-এ নেয়; H(z)=Y(z)/X(z) হলো Transfer Function। মনে রাখো: Z-transform representation, H(z) system relation।"
+      }
     ]
   },
   {
-    id: 11,
-    chapter: 'Ch 12 • Exp 12 + Extra',
-    title: 'Digital Filters (FIR, IIR, LPF, HPF) ও Window',
-    subtitle: '6-Point Avg/Diff, Recursive LPF (+0.95) vs HPF (−0.95) ও Rectangular Window',
-    xpReward: 150,
-    presetId: 'exp12_filters',
-    realAnalogy: 'ছাঁকনি বা হেডফোনের Equalizer ভাবো! Low-Pass Filter (LPF) হলো নয়েজ মুছে মসৃণ ভয়েস রাখা (শুধু লো ফ্রিকোয়েন্সি পাস); High-Pass Filter (HPF) হলো হঠাৎ পরিবর্তন বা ঝনঝনে হাই সাউন্ড পাস করা। আর Rectangular Window হলো ভিডিও থেকে নির্দিষ্ট ১০ সেকেন্ড ক্লিপ কেটে নেওয়া!',
-    osAnalogy: 'FIR Filter (যেমন 6-point averaging) হলো Stateless / Ring-Buffer ফাংশন—শুধু আগের ইনপুট দেখে, তাই সবসময় Stable। আর IIR Filter (`y[i] = feedback*y[i-1] + 0.05*x[i]`) হলো Stateful Recursive ফাংশন—আগের নিজের আউটপুট `y[i-1]`-এর ওপর নির্ভর করে!',
-    formula: 'LPF: y[n]=0.95y[n−1]+0.05x[n]  |  HPF: y[n]=−0.95y[n−1]+0.05x[n]',
-    formulaNote: 'শুধু feedback এর চিহ্ন +0.95 থেকে -0.95 করলেই Recursive LPF বদলে Recursive HPF হয়ে যায়!',
-    tweakMode: 'filters',
-    tweakExplain: 'নিচে Input (Step / Low Freq / High Freq) এবং Filter বদলে দেখো—LPF কীভাবে High-frequency কমিয়ে দেয় আর HPF কীভাবে High-frequency পাস করে!',
-    quizzes: [
+    "id": 11,
+    "chapter": "Chapter 12 • Experiment 12",
+    "title": "Digital Filters (FIR, IIR, LPF, HPF) ও Rectangular Window",
+    "subtitle": "6-Point Avg/Diff, Recursive LPF (+0.95) vs HPF (−0.95) ও Rectangular Window",
+    "xpReward": 150,
+    "presetId": "exp12_filters",
+    "tweakMode": "filters",
+    "tweakExplain": "নিচে Input (Step / Low Freq / High Freq) এবং Filter বদলে দেখো—LPF কীভাবে High-frequency কমিয়ে দেয় আর HPF কীভাবে High-frequency পাস করে!",
+    "realAnalogy": "একটি পানির filter কল্পনা করো। বড় ময়লা আটকে দিয়ে দরকারি পানি যেতে দেয়। Digital Filter-ও signal-এর কিছু frequency component pass করে, কিছু attenuate করে। LPF ধীর পরিবর্তন/low frequency রাখে, HPF দ্রুত পরিবর্তন/high frequency রাখে। Moving Average অনেক sample-এর গড় নিয়ে signal smooth করে, আর Rectangular Window নির্দিষ্ট সময়ের data অংশ কেটে analysis-এর জন্য নেয়।",
+    "osAnalogy": "FIR filter হলো finite input history-এর ওপর কাজ করা non-recursive function: নির্দিষ্ট সংখ্যক আগের input sample লাগে। IIR filter recursive state-এর মতো, কারণ previous output-ও বর্তমান output-এ ফিরে আসে। Buffer-এ previous input/output রাখতে হয়। Recursive code-এ loop order এবং i>0 boundary check জরুরি। Rectangular Window-কে array slicing বা buffer segment selection-এর মতো ভাবো: নির্দিষ্ট N sample রাখা হয়, বাইরের অংশ zero।",
+    "deepBreakdown": [
+      "Digital Filter input signal-এর frequency component বদলায়। LPF low frequency pass করে এবং high frequency attenuate করে; HPF high frequency pass করে এবং low frequency কমায়।",
+      "FIR = Finite Impulse Response; সাধারণত input sample-এর weighted sum, non-recursive হতে পারে এবং সাধারণত inherently stable। IIR = Infinite Impulse Response; input ও previous output ব্যবহার করে, recursive এবং stability coefficient/pole-এর ওপর নির্ভরশীল।",
+      "Six-point averaging: y[n]=(x[n]+x[n−1]+...+x[n−5])/6। শেষ ছয় sample-এর average দ্রুত পরিবর্তন smooth করে; এটি FIR low-pass filter।",
+      "বইয়ের recursive LPF: y[n]=0.95y[n−1]+0.05x[n]; recursive HPF হিসেবে Lab sheet-এ y[n]=−0.95y[n−1]+0.05x[n] দেওয়া। Previous output y[n−1] ব্যবহারের কারণেই recursive।",
+      "Rectangular Window w[n]=1, 0≤n≤N−1; অন্যথায় 0। এটি নির্দিষ্ট finite segment নির্বাচন করে; abrupt boundary-এর কারণে frequency spectrum-এ spectral leakage দেখা দিতে পারে।"
+    ],
+    "formula": "FIR averaging: y[n]=(Σₖ₌₀⁵ x[n−k])/6  |  Recursive LPF: y[n]=0.95y[n−1]+0.05x[n]  |  Rectangular: w[n]=1 for 0≤n≤N−1",
+    "symbolTable": [
       {
-        q: 'Recursive filter ফাংশনে y[i] = feedback*y[i-1] + 0.05*x[i]। Lab Sheet অনুযায়ী HPF পেতে feedback কত দিতে হবে?',
-        opts: ['+0.95', '-0.95', '0.05', '6.0'],
-        ans: 1,
-        exp: 'feedback = +0.95 দিলে Recursive LPF, আর feedback = -0.95 দিলে Lab Sheet-এর Recursive HPF!'
+        "sym": "x[n]",
+        "desc": "বর্তমান input sample; input বদলালে filter output বদলায়।"
       },
       {
-        q: 'FIR এবং IIR ফিল্টারের মধ্যে কোনটি সাধারণত Inherently (স্বাভাবিকভাবেই) Stable?',
-        opts: ['IIR Filter', 'FIR Filter', 'দুটিই Unstable', 'কোনোটিই নয়'],
-        ans: 1,
-        exp: 'FIR শুধু finite input sample-এর weighted sum (non-recursive), তাই এটি inherently stable।'
+        "sym": "x[n−k]",
+        "desc": "আগের input sample; averaging-এ আরও history নিলে smoothing বাড়তে পারে।"
       },
       {
-        q: 'Rectangular Window ব্যবহার করলে Spectrum-এ কোন সমস্যাটি দেখা দিতে পারে?',
-        opts: ['Aliasing', 'Spectral Leakage', 'Quantization noise', 'Overflow'],
-        ans: 1,
-        exp: 'Rectangular window-এর abrupt (হঠাৎ) boundary-এর কারণে frequency spectrum-এ spectral leakage দেখা দেয়।'
+        "sym": "y[n−1]",
+        "desc": "Previous output; feedback coefficient বাড়লে output-এর memory/feedback প্রভাব বাড়ে।"
+      },
+      {
+        "sym": "0.95/0.05",
+        "desc": "Feedback ও input weight; coefficient বদলালে response smoothness ও dynamics বদলায়।"
+      },
+      {
+        "sym": "N",
+        "desc": "Window length; N বাড়ালে analysis segment দীর্ঘ হয়।"
+      },
+      {
+        "sym": "w[n]",
+        "desc": "Window weight; 1 হলে sample রাখা হয়, 0 হলে বাদ পড়ে।"
       }
     ],
-    vivas: [
-      { q: 'FIR ও IIR-এর মূল পার্থক্য কী?', a: 'FIR (Finite Impulse Response) শুধু input sample ব্যবহার করে ও non-recursive; IIR (Infinite Impulse Response) previous output (feedback)-ও ব্যবহার করে ও recursive।' },
-      { q: 'Six-point averaging filter কোন ধরনের ফিল্টার?', a: 'এটি একটি FIR Low-Pass Filter—শেষ ৬টি sample-এর গড় নিয়ে noise smooth করে।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "vals = [x[i-k] for k in range(6) if i-k >= 0]",
+        "desc": "বর্তমান sample থেকে আগের সর্বোচ্চ পাঁচটি valid sample সংগ্রহ করে; boundary check আছে।"
+      },
+      {
+        "code": "y[i] = sum(vals)/6",
+        "desc": "Collected sample-গুলোর যোগফলকে 6 দিয়ে ভাগ করে moving average হিসাব করে।"
+      },
+      {
+        "code": "prev = y[i-1] if i > 0 else 0",
+        "desc": "Recursive filter-এর previous output নেয়; প্রথম sample-এ zero state।"
+      },
+      {
+        "code": "y[i] = feedback*prev + 0.05*x[i]",
+        "desc": "Feedback coefficient ও current input দিয়ে নতুন output তৈরি করে।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: recursive filter-এ feedback=0.95 থেকে 0.5 করলে?",
+        "a": "তাহলে: Previous output-এর প্রভাব কমবে এবং current input-এর তুলনায় response কম স্মoothed/কম দীর্ঘ-memory হবে।"
+      },
+      {
+        "q": "যদি: i>0 boundary check বাদ দিলে?",
+        "a": "তাহলে: i=0-তে y[-1] শেষ output cell থেকে পড়বে, যা zero initial state নয়; recursive filter-এর প্রথম output ভুল হবে।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "LPF কী pass করে?",
+        "code": "",
+        "opts": [
+          "High frequency",
+          "Low frequency",
+          "সব frequency সমানভাবে",
+          "কোনো frequency নয়"
+        ],
+        "ans": 1,
+        "exp": "LPF low frequency pass করে এবং high frequency attenuate করে। HPF-এর কাজ বিপরীত।"
+      },
+      {
+        "q": "FIR-এর পূর্ণরূপ কী?",
+        "code": "",
+        "opts": [
+          "Fast Input Response",
+          "Finite Impulse Response",
+          "Frequency Internal Ratio",
+          "Filtered Infinite Response"
+        ],
+        "ans": 1,
+        "exp": "FIR-এর অর্থ Finite Impulse Response। এটি সাধারণত finite input sample-এর weighted sum।"
+      },
+      {
+        "q": "এই code-এ recursive filter-এর আগের output কোথায়?",
+        "code": "prev = y[i-1] if i>0 else 0",
+        "opts": [
+          "x[i]",
+          "y[i-1]",
+          "feedback",
+          "len(x)"
+        ],
+        "ans": 1,
+        "exp": "y[i−1] হলো previous output, যা feedback path তৈরি করে। x[i] current input।"
+      },
+      {
+        "q": "বইয়ের Six-Point Differencing equation সম্পর্কে কোন বক্তব্যটি সঠিক?",
+        "code": "",
+        "opts": [
+          "বই নির্দিষ্ট coefficient equation দিয়েছে",
+          "x[n]−x[n−5] নিশ্চিত standard six-point formula",
+          "বই বলেছে নির্দিষ্ট equation স্পষ্ট নয়; teacher-এর formula যাচাই করতে হবে",
+          "এটি অবশ্যই LPF"
+        ],
+        "ans": 2,
+        "exp": "বই স্পষ্ট সতর্ক করেছে যে formal Lab-এ coefficient equation নেই; x[n]−x[n−5] illustrative example, teacher-এর prescribed formula নয়।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "FIR ও IIR-এর পার্থক্য কী?",
+        "a": "FIR finite input history-এর weighted sum; IIR previous output feedback-ও ব্যবহার করে। মনে রাখো: FIR input-only, IIR feedback থাকতে পারে।"
+      },
+      {
+        "q": "LPF ও HPF কী করে?",
+        "a": "LPF low frequency pass করে; HPF high frequency pass করে। মনে রাখো: L=Low, H=High।"
+      },
+      {
+        "q": "Rectangular Window কেন ব্যবহার হয়?",
+        "a": "Finite-length data segment select করতে; DFT/FFT-এর আগে নির্দিষ্ট অংশ নেওয়া যায়। মনে রাখো: নির্দিষ্ট sample রাখে, বাইরের অংশ zero।"
+      }
     ]
   },
   {
-    id: 12,
-    chapter: 'Ch 13–14 • Exp 13 & 14',
-    title: 'Final Boss: Manual DFT ও Recursive Radix-2 FFT',
-    subtitle: 'Magnitude/Phase/Power Spectrum, O(N²) vs O(N log₂N), Twiddle Factor',
-    xpReward: 200,
-    presetId: 'exp14_fft',
-    realAnalogy: 'একটা প্রিজমের ভেতর দিয়ে সাদা আলো গেলে যেমন ৭টা আলাদা রঙ বের হয়ে আসে, তেমনি DFT একটা জটিল সাউন্ড ওয়েভকে ভেঙে বলে দেয় এর ভেতর কোন ফ্রিকোয়েন্সি কতটুকু আছে! আর FFT হলো সেই একই কাজ সুপার-ফাস্ট শর্টকাটে করা।',
-    osAnalogy: 'DSA-এর Bubble Sort বনাম Merge Sort মনে আছে? Manual DFT হলো দুটো Nested Loop = O(N²)। আর Recursive Radix-2 FFT হলো হুবহু **Merge Sort (Divide & Conquer)**! অ্যারেটাকে `x[0::2]` (even) ও `x[1::2]` (odd) ভাগে ভেঙে Recursive কল করে Twiddle Factor দিয়ে জোড়া লাগায় ⇒ Complexity নেমে আসে O(N log₂N)-এ!',
-    formula: 'X[k] = Σ x[n]e^(−j2πkn/N)  |  fₖ = k·fs/N  |  W_N^k = e^(−j2πk/N)',
-    formulaNote: 'মনে রাখবে: FFT আলাদা কোনো transform নয়; এটি DFT দ্রুত হিসাব করার algorithm! Radix-2-এ N অবশ্যই 2-এর power হতে হবে।',
-    tweakMode: 'dft_fft',
-    tweakExplain: 'Signal frequency f0 ও Sample size N বদলে দেখো DFT Magnitude Spectrum-এ ঠিক k = f0 এবং k = N − f0-এ পিক তৈরি হচ্ছে, আর নিচে O(N²) বনাম O(N log₂N) অপারেশন পার্থক্য দেখো!',
-    quizzes: [
+    "id": 12,
+    "chapter": "Chapter 13–14 • Experiment 13 & 14",
+    "title": "Manual DFT ও Recursive Radix-2 FFT",
+    "subtitle": "Magnitude/Phase/Power Spectrum, O(N²) vs O(N log₂N), Twiddle Factor",
+    "xpReward": 200,
+    "presetId": "exp14_fft",
+    "tweakMode": "dft_fft",
+    "tweakExplain": "Signal frequency f0 ও Sample size N বদলে দেখো DFT Magnitude Spectrum-এ ঠিক k = f0 এবং k = N − f0-এ পিক তৈরি হচ্ছে, আর নিচে O(N²) বনাম O(N log₂N) অপারেশন পার্থক্য দেখো!",
+    "realAnalogy": "একটি জটিল গানকে আলাদা আলাদা বাদ্যযন্ত্রের শব্দে ভাগ করে বুঝতে চাও। Time-domain waveform বলে শব্দ সময়ের সঙ্গে কীভাবে বদলেছে; Frequency-domain বলে কোন frequency কতটা আছে। DFT প্রতিটি frequency bin-এর জন্য পুরো sample sequence পরীক্ষা করে। FFT একই ফল দ্রুত পেতে কাজকে ছোট ছোট even/odd অংশে ভাগ করে, যেন বড় কাজকে Divide & Conquer পদ্ধতিতে সমাধান করা।",
+    "osAnalogy": "Manual DFT-এর দুইটি nested loop হলো N×N কাজ: প্রতিটি frequency bin k-এর জন্য সব time sample n পরীক্ষা হয়। FFT হলো Divide & Conquer এবং Recursion-এর উদাহরণ: array-কে even-index ও odd-index ভাগে ভেঙে ছোট problem solve করে, তারপর combine করে। Base case N=1 recursion থামায়, যেমন recursive function-এর termination condition। x[0::2] ও x[1::2] হলো 0-based index mapping; input length power of 2 না হলে Radix-2 split শেষ পর্যন্ত valid base case-এ পৌঁছাবে না।",
+    "deepBreakdown": [
+      "DFT finite-length discrete signal-কে frequency components-এ প্রকাশ করে। Time domain sample-এর পরিবর্তন দেখায়; Frequency domain কোন frequency কতটা আছে তা দেখায়।",
+      "X[k]=Σₙ₌₀ᴺ⁻¹ x[n]e^(−j2πkn/N)। N হলো sample count, n হলো time index, k হলো frequency-bin index, j imaginary unit।",
+      "DFT থেকে Magnitude=|X[k]|, Phase=angle(X[k]), Power=|X[k]|²। Frequency bin-এর frequency fk=kfs/N; bin spacing fs/N।",
+      "Manual DFT-তে outer loop k এবং inner loop n চলে; প্রতিটি pair-এর জন্য angle=−2πkn/N এবং complex exponential হিসাব করে total-এ যোগ হয়। Direct DFT complexity O(N²)।",
+      "Radix-2 FFT DFT দ্রুত calculate করার algorithm, আলাদা transform নয়। N অবশ্যই 2-এর power; even/odd split recursively হয়; Twiddle Factor WN^k=e^(−j2πk/N) দিয়ে দুই অংশ combine হয়। Complexity O(N log₂N)।"
+    ],
+    "formula": "DFT: X[k]=Σₙ₌₀ᴺ⁻¹ x[n]e^(−j2πkn/N)  |  fk=kfs/N  |  WNᵏ=e^(−j2πk/N)",
+    "symbolTable": [
       {
-        q: 'Radix-2 Recursive FFT চালানোর জন্য Input length N-এর বাধ্যতামূলক শর্ত কী?',
-        opts: ['N যেকোনো জোড় সংখ্যা হতে হবে', 'N অবশ্যই 2-এর power হতে হবে (2, 4, 8, 16...)', 'N বিজোড় হতে হবে', 'N অবশ্যই 100 হতে হবে'],
-        ans: 1,
-        exp: 'প্রতি ধাপে even/odd অর্ধেক করতে হয় বলে N অবশ্যই 2-এর power হতে হবে।'
+        "sym": "N",
+        "desc": "Sample সংখ্যা; DFT-এর bin সংখ্যা N, direct calculation cost প্রায় N²।"
       },
       {
-        q: 'Direct DFT এবং Radix-2 FFT-এর Time Complexity যথাক্রমে কত?',
-        opts: ['O(N) এবং O(1)', 'O(N²) এবং O(N log₂N)', 'O(N log₂N) এবং O(N²)', 'O(2^N) এবং O(N²)'],
-        ans: 1,
-        exp: 'Direct DFT nested loop-এ O(N²), আর Divide-and-Conquer Radix-2 FFT হলো O(N log₂N)।'
+        "sym": "n",
+        "desc": "Time sample index; inner loop-এ 0 থেকে N−1 যায়।"
       },
       {
-        q: 'Exam-এ Manual FFT বা Manual DFT চাইলে নিচের কোনটি করলে মার্কস কাটা যাবে?',
-        opts: ['x[0::2] ও x[1::2] স্লাইসিং ব্যবহার করা', 'ফাংশনের ভেতর np.fft.fft() কল করে দেওয়া', 'Twiddle factor np.exp(-2j*np.pi*...) লেখা', 'Base case if N == 1: return x লেখা'],
-        ans: 1,
-        exp: 'Manual implementation চাইলে ফাংশনের ভেতর built-in np.fft.fft() ব্যবহার করা নিষিদ্ধ (শুধু শেষে verification-এর জন্য তুলনা করা যায়)।'
+        "sym": "k",
+        "desc": "Frequency bin index; k বদলালে আলাদা frequency component পাওয়া যায়।"
+      },
+      {
+        "sym": "fs",
+        "desc": "Sampling frequency; fs বাড়ালে একই N-এ bin spacing বাড়ে।"
+      },
+      {
+        "sym": "j",
+        "desc": "Imaginary unit; complex frequency component প্রকাশে লাগে।"
+      },
+      {
+        "sym": "W_N^k",
+        "desc": "Twiddle Factor; k অনুযায়ী phase rotation দেয়, FFT combine-এ ব্যবহৃত।"
       }
     ],
-    vivas: [
-      { q: 'DFT এবং FFT-এর মধ্যে সম্পর্ক কী?', a: 'FFT আলাদা কোনো transform নয়; এটি O(N log₂N) সময়ে DFT দ্রুত গণনা করার Divide-and-Conquer algorithm।' },
-      { q: 'Twiddle factor কী?', a: 'FFT-তে even ও odd অংশের রেজাল্ট combine করার জন্য ব্যবহৃত complex exponential factor: W_N^k = e^(-j2πk/N)।' }
+    "codeIntro": "নিচের লাইনগুলো বইয়ের implementation pattern থেকে নেওয়া। প্রতিটি লাইন নিজে টাইপ করে variable ও output trace করো।",
+    "codeIntuition": [
+      {
+        "code": "for k in range(N):",
+        "desc": "প্রতিটি frequency bin-এর DFT value হিসাব শুরু করে।"
+      },
+      {
+        "code": "for n in range(N):",
+        "desc": "প্রতিটি bin-এর জন্য সব input sample পরীক্ষা করে; nested loop-ই direct DFT-এর কাজ বাড়ায়।"
+      },
+      {
+        "code": "X[k] += x[n]*(cos(angle)+1j*sin(angle))",
+        "desc": "Complex exponential-এর সমতুল্য অংশ দিয়ে weighted sample যোগ করে।"
+      },
+      {
+        "code": "X_even=fft_radix2(x[0::2]); X_odd=fft_radix2(x[1::2])",
+        "desc": "Even-index ও odd-index sample আলাদা করে recursive FFT চালায়।"
+      },
+      {
+        "code": "factor=np.exp(-2j*np.pi*np.arange(N//2)/N)",
+        "desc": "প্রতিটি k-এর Twiddle Factor তৈরি করে; even/odd result combine-এ লাগে।"
+      }
+    ],
+    "whatIfPairs": [
+      {
+        "q": "যদি: FFT input length N=10 দিলে?",
+        "a": "তাহলে: Radix-2 split করতে করতে odd length দেখা দেবে এবং ValueError হবে; input length 2-এর power, যেমন 8 বা 16, হতে হবে।"
+      },
+      {
+        "q": "যদি: Base case if N==1 বাদ দিলে?",
+        "a": "তাহলে: Recursion থামার নির্দিষ্ট condition থাকবে না; function আরও ছোট array-তে call করতে গিয়ে invalid/অনন্ত recursion ঘটাতে পারে।"
+      }
+    ],
+    "quizzes": [
+      {
+        "q": "DFT কী করে?",
+        "code": "",
+        "opts": [
+          "Time-domain signal-কে frequency components-এ প্রকাশ করে",
+          "শুধু signal amplify করে",
+          "শুধু noise delete করে",
+          "শুধু sample count বাড়ায়"
+        ],
+        "ans": 0,
+        "exp": "DFT finite discrete sequence-কে frequency-domain representation-এ রূপান্তর করে। এটি নিজে amplifier বা noise remover নয়।"
+      },
+      {
+        "q": "N=32, fs=320 Hz হলে bin spacing কত?",
+        "code": "",
+        "opts": [
+          "5 Hz",
+          "10 Hz",
+          "20 Hz",
+          "32 Hz"
+        ],
+        "ans": 1,
+        "exp": "Δf=fs/N=320/32=10 Hz।"
+      },
+      {
+        "q": "Radix-2 FFT-তে কোন input length গ্রহণযোগ্য?",
+        "code": "",
+        "opts": [
+          "10",
+          "12",
+          "16",
+          "18"
+        ],
+        "ans": 2,
+        "exp": "Radix-2-এর জন্য N অবশ্যই 2-এর power: 2,4,8,16,32...। 10,12,18 এই শর্ত পূরণ করে না।"
+      },
+      {
+        "q": "এই FFT code-এ recursion থামানোর জন্য কোন line দরকার?",
+        "code": "if N == 1: return x",
+        "opts": [
+          "N==0",
+          "N==1",
+          "N>1",
+          "N%2==1"
+        ],
+        "ans": 1,
+        "exp": "N=1 হলো base case; তখন এক-element DFT সরাসরি array-টি ফেরত দেয়। Base case না থাকলে recursive split থামবে না।"
+      }
+    ],
+    "vivas": [
+      {
+        "q": "DFT কী?",
+        "a": "Finite discrete sequence-এর frequency-domain representation বের করার mathematical transform। মনে রাখো: Time samples থেকে frequency bins।"
+      },
+      {
+        "q": "FFT কী এবং DFT থেকে আলাদা কি?",
+        "a": "FFT হলো DFT দ্রুত calculate করার algorithm, আলাদা transform নয়। মনে রাখো: একই result, দ্রুত পদ্ধতি।"
+      },
+      {
+        "q": "Twiddle Factor কী?",
+        "a": "FFT combine step-এ ব্যবহৃত complex factor WN^k=e^(−j2πk/N)। মনে রাখো: Even ও odd result-এর phase rotation।"
+      },
+      {
+        "q": "Radix-2 FFT-এর শর্ত কী?",
+        "a": "Input length N অবশ্যই 2-এর power হতে হবে এবং even/odd split recursively করা হয়। মনে রাখো: N=2^m।"
+      }
     ]
   }
 ];
@@ -3629,29 +4949,39 @@ function renderStage() {
   const box = document.getElementById('stageContent');
 
   if (currentStage === 0) {
-    // STAGE 1: REAL-LIFE + OS/PROGRAMMING ANALOGY
+    // STAGE 1: REAL-LIFE + OS/PROGRAMMING ANALOGY + DEEP BREAKDOWN + FORMULA & SYMBOL DECODER
     rec.stages[0] = true; saveState();
+    const esc = (str) => String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     box.innerHTML = `
-      <div class="analogy-grid">
-        <div class="analogy-box real">
-          <h3>🌍 রিয়েল-লাইফ উদাহরণ</h3>
-          <p>${lvl.realAnalogy}</p>
-        </div>
-        <div class="analogy-box os">
-          <h3>💻 তোমার জানা OS ও প্রোগ্রামিং-এর সাথে মিল</h3>
-          <p>${lvl.osAnalogy}</p>
-        </div>
+      <div class="analogy-box real mb-3">
+        <h3>🌍 ১. বাস্তব জীবনের গল্প (Real-Life Analogy)</h3>
+        <p>${esc(lvl.realAnalogy)}</p>
+      </div>
+
+      <div class="deep-card">
+        <h3>🧠 ২. ধাপে ধাপে সহজ ব্যাখ্যা (Deep Concept Breakdown)</h3>
+        <ul class="deep-list">
+          ${(lvl.deepBreakdown || []).map(pt => `<li>${esc(pt)}</li>`).join('')}
+        </ul>
       </div>
 
       <div class="formula-banner">
-        <div class="text-xs" style="font-weight:800;color:var(--amber);">📐 EXAM FORMULA & KEY RULE</div>
-        <div class="formula-math">${lvl.formula}</div>
-        <div class="text-xs text-muted mt-2">${lvl.formulaNote}</div>
+        <div class="text-xs" style="font-weight:800;color:var(--amber);">📐 ৩. FORMULA & SYMBOL DECODER</div>
+        <div class="formula-math">${esc(lvl.formula)}</div>
+        ${(lvl.symbolTable && lvl.symbolTable.length) ? `
+          <div class="sym-table-wrap">
+            <table class="sym-table">
+              <thead><tr><th>Symbol</th><th>অর্থ ও গ্রাফে প্রভাব</th></tr></thead>
+              <tbody>
+                ${lvl.symbolTable.map(r => `<tr><td>${esc(r.sym)}</td><td>${esc(r.desc)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : ''}
       </div>
 
       <div class="flex-between mt-4">
         <button class="btn btn-ghost btn-sm" id="openInSandboxFromStage">🧪 পুরো Python কোড ল্যাবে দেখো</button>
-        <button class="btn btn-primary" id="nextStageBtn">পরের ধাপ: লাইভ টুইক ল্যাব →</button>
+        <button class="btn btn-primary" id="nextStageBtn">পরের ধাপ: লাইভ টুইক ও কোড লজিক →</button>
       </div>`;
 
     document.getElementById('openInSandboxFromStage').addEventListener('click', () => {
@@ -3674,23 +5004,147 @@ function renderStage() {
   }
 }
 
+let lastInlineSubplots = [];
+
 function renderInteractiveTweakStage(lvl, box) {
+  const esc = (str) => String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const presetObj = CODE_PRESETS.find(p => p.id === lvl.presetId);
+  const fullModuleCode = presetObj ? presetObj.code : '';
+  const tweaks = (presetObj && presetObj.tweaks) ? presetObj.tweaks : [];
+
   box.innerHTML = `
     <div class="canvas-shell mb-3">
       <div class="canvas-wrap"><canvas id="stageCanvas"></canvas></div>
     </div>
     <div id="stageControls"></div>
     <div class="tweak-banner safe" id="stageInsightBox">
-      <div class="text-sm" id="stageInsightText">${lvl.tweakExplain}</div>
+      <div class="text-sm" id="stageInsightText">${esc(lvl.tweakExplain)}</div>
     </div>
     <div class="code-box mb-3" id="stageLiveCode"></div>
+
+    ${(fullModuleCode || (lvl.codeIntuition && lvl.codeIntuition.length)) ? `
+      <div class="deep-card" id="inlinePlaygroundCard">
+        <div class="flex-between mb-2">
+          <h3 style="margin-bottom:0;">📄 ৪. সম্পূর্ণ Python কোড, লাইভ আউটপুট ও ব্যাখ্যা</h3>
+          ${fullModuleCode ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-emerald btn-sm" id="runInlineCodeBtn">▶ Run Code</button>
+              <button class="btn btn-ghost btn-sm" id="resetInlineCodeBtn">↺ Reset</button>
+              <button class="btn btn-ghost btn-sm" id="copyModuleCodeBtn">📋 Copy</button>
+            </div>` : ''}
+        </div>
+
+        ${fullModuleCode ? `
+          ${tweaks.length ? `
+            <div class="snippet-bar mb-2" id="inlineTweaksBar">
+              <span class="text-xs text-muted" style="align-self:center;font-weight:700;">⚡ ১-ট্যাপ টুইক:</span>
+              ${tweaks.map((t, ti) => `<button class="chip" data-iti="${ti}">${esc(t.label)}</button>`).join('')}
+            </div>` : ''}
+          <div class="sandbox-grid mb-3">
+            <div>
+              <div class="text-xs text-muted mb-2" style="font-weight:700;">এখানেই কোড এডিট করে "▶ Run Code" চাপো — নতুন পেজে যেতে হবে না!</div>
+              <textarea id="inlineCodeEditor" class="code-editor" style="min-height:240px;" spellcheck="false" aria-label="Module Python Code Editor">${esc(fullModuleCode)}</textarea>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="flex-between">
+                <span class="text-xs" style="font-weight:800;color:var(--emerald);">📈 LIVE OUTPUT GRAPH</span>
+                <span class="badge badge-cyan" id="inlinePlotBadge">Ready</span>
+              </div>
+              <div class="canvas-shell">
+                <div class="canvas-wrap"><canvas id="inlineOutCanvas"></canvas></div>
+              </div>
+              <div class="console-out" id="inlineOutConsole" style="min-height:64px;max-height:140px;"></div>
+            </div>
+          </div>` : ''}
+
+        ${(lvl.codeIntuition && lvl.codeIntuition.length) ? `
+          <div class="text-xs" style="font-weight:800;color:var(--amber);margin:12px 0 8px;">🔍 কোডটি কীভাবে কাজ করছে (লাইন-বাই-লাইন ব্যাখ্যা):</div>
+          ${lvl.codeIntro ? `<p class="text-xs text-muted mb-2">${esc(lvl.codeIntro)}</p>` : ''}
+          <div class="intuition-grid">
+            ${lvl.codeIntuition.map(ci => `
+              <div class="intuition-item">
+                <div class="intuition-code">${esc(ci.code)}</div>
+                <div class="text-xs" style="color:#cbd5e1;line-height:1.5;">${esc(ci.desc)}</div>
+              </div>
+            `).join('')}
+          </div>` : ''}
+      </div>` : ''}
+
+    ${(lvl.whatIfPairs && lvl.whatIfPairs.length) ? `
+      <div class="whatif-grid">
+        ${lvl.whatIfPairs.map(w => `
+          <div class="whatif-card">
+            <div class="whatif-q">🔀 ${esc(w.q)}</div>
+            <div class="whatif-a">${esc(w.a)}</div>
+          </div>
+        `).join('')}
+      </div>` : ''}
+
     <div class="flex-between">
       <button class="btn btn-violet btn-sm" id="editInFullSandboxBtn">💻 নিজে কোড লিখে টুইক করো</button>
-      <button class="btn btn-primary" id="goQuizStageBtn">কুইজ ও বাগ-হান্ট টেস্ট দাও →</button>
+      <button class="btn btn-primary" id="goQuizStageBtn">কুইজ ও বাগ-হান্ট টেস্ট দাও (৪টি প্রশ্ন) →</button>
     </div>`;
 
+  function runInlineModuleCode(countReward = true) {
+    const ed = document.getElementById('inlineCodeEditor');
+    const cnv = document.getElementById('inlineOutCanvas');
+    const cons = document.getElementById('inlineOutConsole');
+    const bdg = document.getElementById('inlinePlotBadge');
+    if (!ed || !cnv) return;
+    const res = DSPPythonRunner.run(ed.value);
+    lastInlineSubplots = res.subplots;
+    drawPlots(cnv, res.subplots);
+    if (res.ok) {
+      cons.classList.remove('error');
+      cons.textContent = res.logs.length ? res.logs.join('\n') : '✅ কোড সফলভাবে রান হয়েছে! উপরের লাইভ গ্রাফ দেখো।';
+      bdg.textContent = `${res.subplots.length} Plot(s) OK`;
+      if (countReward) {
+        SFX.run();
+        state.codeRuns++;
+        if (state.codeRuns <= 10) addXP(10, 'ইনলাইন কোড টুইক!');
+        else saveState();
+      }
+    } else {
+      cons.classList.add('error');
+      cons.textContent = `❌ Error: ${res.error}` + (res.logs.length ? '\n' + res.logs.join('\n') : '');
+      bdg.textContent = 'Error';
+      if (countReward) SFX.wrong();
+    }
+  }
+
+  if (fullModuleCode) {
+    document.getElementById('runInlineCodeBtn').addEventListener('click', () => runInlineModuleCode(true));
+    document.getElementById('resetInlineCodeBtn').addEventListener('click', () => {
+      SFX.click();
+      document.getElementById('inlineCodeEditor').value = fullModuleCode;
+      runInlineModuleCode(false);
+    });
+    document.getElementById('copyModuleCodeBtn').addEventListener('click', () => {
+      SFX.click();
+      copyTextSafe(document.getElementById('inlineCodeEditor').value);
+    });
+    const twBar = document.getElementById('inlineTweaksBar');
+    if (twBar) {
+      twBar.querySelectorAll('.chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          const tw = tweaks[Number(ch.dataset.iti)];
+          const ed = document.getElementById('inlineCodeEditor');
+          if (tw.full) ed.value = tw.full;
+          else if (tw.find) ed.value = fullModuleCode.replace(tw.find, tw.replace);
+          runInlineModuleCode(true);
+        });
+      });
+    }
+    runInlineModuleCode(false);
+  }
+
+  // Same-page jump to inline code editor instead of switching to another page!
   document.getElementById('editInFullSandboxBtn').addEventListener('click', () => {
-    SFX.click(); openSandboxWithPreset(lvl.presetId);
+    SFX.click();
+    const card = document.getElementById('inlinePlaygroundCard');
+    const ed = document.getElementById('inlineCodeEditor');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (ed) setTimeout(() => ed.focus(), 250);
   });
   document.getElementById('goQuizStageBtn').addEventListener('click', () => {
     SFX.click(); currentStage = 2; renderStage();
@@ -4057,6 +5511,7 @@ function renderQuizStage(lvl, box) {
       ${lvl.quizzes.map((q, qi) => `
         <div class="quiz-card" data-qi="${qi}">
           <div class="quiz-q">${qi + 1}. ${q.q}</div>
+          ${q.code ? `<div class="quiz-code-snippet">${q.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>` : ''}
           <div class="options-list">
             ${q.opts.map((op, oi) => `
               <button class="opt-btn" data-qi="${qi}" data-oi="${oi}">
@@ -4433,6 +5888,7 @@ function startBlitzGame() {
           <span class="badge badge-emerald">Score: +${score} XP</span>
         </div>
         <div class="quiz-q">${q.q}</div>
+        ${q.code ? `<div class="quiz-code-snippet">${q.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>` : ''}
         <div class="options-list">
           ${q.opts.map((op, oi) => `<button class="opt-btn" data-oi="${oi}"><span class="opt-key">${String.fromCharCode(65+oi)}</span><span>${op}</span></button>`).join('')}
         </div>
@@ -4674,6 +6130,8 @@ window.addEventListener('DOMContentLoaded', () => {
     } else if (activeView === 'level' && currentStage === 1) {
       const lvl = LEVELS.find(l => l.id === currentLevelId);
       if (lvl) setupLevelInteractiveWidget(lvl);
+      const ic = document.getElementById('inlineOutCanvas');
+      if (ic && lastInlineSubplots.length) drawPlots(ic, lastInlineSubplots);
     }
   });
 
