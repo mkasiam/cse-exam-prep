@@ -1,0 +1,4684 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DSP Lab Quest — গেম খেলে DSP Lab মাস্টারি</title>
+  <style>
+    :root {
+      --bg: #090e1a;
+      --bg-elev: #111827;
+      --bg-card: #162033;
+      --bg-card-hover: #1d2a42;
+      --border: #263550;
+      --border-strong: #374c70;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --violet: #8b5cf6;
+      --violet-soft: rgba(139, 92, 246, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --blue: #3b82f6;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --font-sans: 'Inter', 'Noto Sans Bengali', 'Hind Siliguri', 'Kalpurush', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.09), transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(139, 92, 246, 0.09), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.06), transparent 40%);
+      padding-bottom: 84px;
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 32px; }
+    }
+
+    /* Top HUD Header */
+    .top-hud {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 14, 26, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hud-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+      display: block;
+    }
+
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+      background: var(--bg-elev);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(6,182,212,0.22), rgba(139,92,246,0.22));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(6,182,212,0.45);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stat-pill.streak { color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .stat-pill.xp { color: var(--emerald); border-color: rgba(16,185,129,0.35); }
+    .stat-pill.hearts { color: var(--rose); border-color: rgba(244,63,94,0.35); cursor: pointer; }
+    .stat-pill.sound-btn { cursor: pointer; color: var(--text-muted); padding: 5px 8px; }
+    .stat-pill.sound-btn:hover { color: var(--text); border-color: var(--cyan); }
+
+    @media (max-width: 420px) {
+      .brand-text span { display: none; }
+      .stat-pill { padding: 4px 7px; font-size: 11px; }
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      gap: 4px;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-nav { display: none; }
+    }
+
+    .m-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .m-nav-btn .ico { font-size: 18px; line-height: 1; }
+    .m-nav-btn.active {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+    }
+
+    .view { display: none; animation: fadeIn 0.22s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Common Components */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      min-height: 42px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
+    }
+    .btn-violet {
+      background: linear-gradient(135deg, var(--violet), #6d28d9);
+      color: #fff;
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber), #d97706);
+      color: #090e1a;
+    }
+    .btn-ghost {
+      background: var(--bg-elev);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--cyan); background: var(--bg-card-hover); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; min-height: 34px; border-radius: 8px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .badge-cyan { background: var(--cyan-soft); color: #22d3ee; border: 1px solid rgba(6,182,212,0.3); }
+    .badge-violet { background: var(--violet-soft); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+    .badge-emerald { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-amber { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-rose { background: var(--rose-soft); color: #fb7185; border: 1px solid rgba(244,63,94,0.3); }
+
+    /* Hero Banner on Map */
+    .hero-card {
+      background: linear-gradient(135deg, #13223a 0%, #171a38 55%, #112432 100%);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-card {
+        grid-template-columns: 1.5fr 1fr;
+        align-items: center;
+        padding: 22px 24px;
+      }
+    }
+
+    .hero-title { font-size: 20px; font-weight: 800; line-height: 1.25; margin: 6px 0; }
+    @media (min-width: 768px) { .hero-title { font-size: 24px; } }
+    .hero-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px; }
+
+    .xp-bar-wrap {
+      background: rgba(9, 14, 26, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #0b1222;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Daily Quests Strip */
+    .quests-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .quest-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .quest-mini.done { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.08); }
+
+    /* Map Controls */
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-dot {
+      width: 34px;
+      height: 19px;
+      background: #334155;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .switch-dot::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .toggle-pill.on .switch-dot { background: var(--emerald); }
+    .toggle-pill.on .switch-dot::after { transform: translateX(15px); }
+
+    /* Level Grid */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) { .levels-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .levels-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .level-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .level-card:hover:not(.locked) {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      box-shadow: 0 12px 26px rgba(6, 182, 212, 0.15);
+    }
+
+    .level-card.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), var(--bg-card));
+    }
+
+    .level-card.recommended {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.4), 0 10px 26px rgba(6, 182, 212, 0.18);
+    }
+
+    .level-card.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.3);
+    }
+
+    .level-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .level-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      background: var(--cyan-soft);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      flex-shrink: 0;
+    }
+
+    .level-card.completed .level-num {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .level-title { font-size: 15.5px; font-weight: 800; line-height: 1.3; margin-top: 2px; }
+    .level-sub { font-size: 12.5px; color: var(--text-muted); }
+    .level-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .stars { color: var(--amber); letter-spacing: 2px; font-size: 14px; }
+    .stars .dim { color: #334155; }
+
+    /* Level Player View */
+    .stage-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+
+    .step-tab {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .step-tab.active {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .step-tab.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34d399;
+    }
+
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 768px) { .analogy-grid { grid-template-columns: 1fr 1fr; } }
+
+    .analogy-box {
+      border-radius: 14px;
+      padding: 15px;
+      border: 1px solid var(--border);
+    }
+    .analogy-box.real {
+      background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(17,24,39,0.9));
+      border-color: rgba(6, 182, 212, 0.35);
+    }
+    .analogy-box.os {
+      background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(17,24,39,0.9));
+      border-color: rgba(139, 92, 246, 0.38);
+    }
+    .analogy-box h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .analogy-box p { font-size: 13.5px; color: #dbeafe; }
+
+    .formula-banner {
+      background: #0b1324;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .formula-math {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: #fde68a;
+      margin: 4px 0;
+      word-break: break-word;
+    }
+
+    /* Interactive Canvas Container */
+    .canvas-shell {
+      background: #060b14;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 250px;
+    }
+    @media (min-width: 768px) { .canvas-wrap { height: 290px; } }
+    .canvas-wrap.tall { height: 320px; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Controls / Sliders */
+    .controls-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .ctrl-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .ctrl-val { color: var(--cyan); font-family: var(--font-mono); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .tweak-banner {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tweak-banner.safe {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    /* Code Display & Editor */
+    .code-box {
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .code-hl {
+      background: rgba(245, 158, 11, 0.22);
+      border-left: 3px solid var(--amber);
+      display: block;
+      margin: 0 -14px;
+      padding: 0 11px;
+    }
+
+    .code-hl-err {
+      background: rgba(244, 63, 94, 0.22);
+      border-left: 3px solid var(--rose);
+      display: block;
+      margin: 0 -14px;
+      padding: 0 11px;
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q { font-size: 15.5px; font-weight: 700; margin-bottom: 12px; line-height: 1.45; }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--cyan); background: var(--bg-card-hover); }
+    .opt-btn.correct { border-color: var(--emerald); background: var(--emerald-soft); color: #fff; }
+    .opt-btn.wrong { border-color: var(--rose); background: var(--rose-soft); color: #fff; }
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.07);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .explain-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      display: none;
+    }
+    .explain-box.show { display: block; animation: fadeIn 0.2s ease; }
+
+    /* Viva Cards */
+    .viva-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 768px) { .viva-grid { grid-template-columns: 1fr 1fr; } }
+
+    .viva-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.18s;
+    }
+    .viva-card:hover { border-color: var(--cyan); }
+    .viva-card.mastered { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.07); }
+    .viva-ans {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      color: #a7f3d0;
+      font-size: 13.5px;
+      display: none;
+    }
+    .viva-card.flipped .viva-ans { display: block; }
+
+    /* Sandbox Layout */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 960px) {
+      .sandbox-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+    }
+
+    .code-editor {
+      width: 100%;
+      min-height: 280px;
+      background: #060a14;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      tab-size: 4;
+    }
+    .code-editor:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(6,182,212,0.2); }
+
+    .console-out {
+      background: #050810;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #a7f3d0;
+      min-height: 82px;
+      max-height: 190px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .console-out.error { color: #fda4af; border-color: rgba(244, 63, 94, 0.5); }
+
+    .snippet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .chip {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: all 0.15s;
+    }
+    .chip:hover { color: #fff; border-color: var(--cyan); background: var(--cyan-soft); }
+
+    /* Line Reorder Cards */
+    .reorder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .reorder-line {
+      background: #080f1e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .reorder-line.changed { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+
+    .move-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .move-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .move-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    select.styled-select {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
+    }
+
+    /* Tracker & Badges */
+    .stats-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 768px) { .stats-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi-val { font-size: 24px; font-weight: 800; margin: 2px 0; }
+    .kpi-lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) { .badges-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .ach-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      text-align: center;
+      opacity: 0.45;
+      transition: all 0.2s;
+    }
+    .ach-card.unlocked {
+      opacity: 1;
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(180deg, rgba(245,158,11,0.12), var(--bg-elev));
+    }
+    .ach-ico { font-size: 28px; margin-bottom: 4px; }
+    .ach-name { font-size: 12.5px; font-weight: 800; }
+    .ach-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      top: 70px;
+      right: 16px;
+      z-index: 100;
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transform: translateY(-16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 320px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(5, 8, 16, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .text-sm { font-size: 13px; }
+    .text-xs { font-size: 11.5px; }
+    .text-muted { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="hud-inner">
+      <div class="brand" id="brandHomeBtn">
+        <div class="brand-logo">∿</div>
+        <div class="brand-text">
+          <h1>DSP Lab Quest</h1>
+          <span>Bangla Gamified Lab Mastery</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="map">🗺️ মিশন ম্যাপ</button>
+        <button class="nav-btn" data-view="sandbox">🧪 কোড ও টুইক ল্যাব</button>
+        <button class="nav-btn" data-view="blitz">⚡ ব্লিটজ ও ভাইভা</button>
+        <button class="nav-btn" data-view="tracker">📊 প্রগ্রেস ট্র্যাকার</button>
+      </nav>
+
+      <div class="hud-stats">
+        <div class="stat-pill streak" title="ডেইলি স্ট্রিক ও কম্বো">🔥 <span id="hudStreak">1</span></div>
+        <div class="stat-pill xp" title="মোট XP">⚡ <span id="hudXp">0</span></div>
+        <div class="stat-pill hearts" id="heartsPill" title="হেলথ / এনার্জি (রিফিল করতে ক্লিক করো)">❤️ <span id="hudHearts">5</span></div>
+        <button class="stat-pill sound-btn" id="soundToggleBtn" title="সাউন্ড অন/অফ">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div class="toast" id="toastEl"></div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox">
+      <div class="flex-between mb-2">
+        <h3 id="modalTitle" style="font-size:17px;font-weight:800;"></h3>
+        <button class="btn btn-ghost btn-sm" id="modalCloseBtn">✕</button>
+      </div>
+      <div id="modalBody" class="text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- VIEW 1: MISSION MAP -->
+    <section class="view active" id="view-map">
+      <div class="hero-card">
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-cyan" id="rankBadge">🎯 Signal Rookie</span>
+            <span class="badge badge-violet" id="comboBadge">Combo: 1x</span>
+          </div>
+          <h2 class="hero-title">বাইরে থেকেও মোবাইলে গেম খেলেই DSP Lab কমপ্লিট!</h2>
+          <p class="hero-sub">তোমার DSP Lab Study Book-এর ১৪টি এক্সপেরিমেন্ট + Viva + Code Tweak সব ১২টি ছোট লেভেলে। রিয়েল-লাইফ + OS ও প্রোগ্রামিং-এর উদাহরণ দিয়ে শিখো।</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="continueQuestBtn">▶ পরের মিশন শুরু করো</button>
+            <button class="btn btn-ghost" id="quickSandboxBtn">🧪 লাইভ কোড টুইক করো</button>
+          </div>
+        </div>
+        <div class="xp-bar-wrap">
+          <div class="flex-between mb-2">
+            <span class="text-xs" style="font-weight:700;color:var(--cyan);">EXAM READINESS</span>
+            <span class="text-sm" style="font-weight:800;color:var(--emerald);" id="readinessPct">0%</span>
+          </div>
+          <div class="progress-track mb-2"><div class="progress-fill" id="readinessBar" style="width:0%"></div></div>
+          <div class="flex-between text-xs text-muted">
+            <span id="levelsDoneTxt">0 / 12 লেভেল কমপ্লিট</span>
+            <span id="starsTotalTxt">⭐ 0 / 36</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Missions -->
+      <div class="quests-strip" id="dailyQuestsStrip"></div>
+
+      <!-- Map Toolbar -->
+      <div class="map-toolbar">
+        <div>
+          <h3 style="font-size:17px;font-weight:800;">🗺️ ১২-লেভেল DSP ল্যাব রোডম্যাপ</h3>
+          <p class="text-xs text-muted">প্রতিটি লেভেল ৩–৫ মিনিটে শেষ করা যাবে: গল্প → লাইভ টুইক → কুইজ → ভাইভা</p>
+        </div>
+        <div class="toggle-pill" id="unlockAllToggle" title="সব লেভেল একসাথে আনলক করে যেকোনো টপিকে যাও">
+          <span>🚀 Exam Rush (সব লেভেল খোলা)</span>
+          <div class="switch-dot"></div>
+        </div>
+      </div>
+
+      <div class="levels-grid" id="levelsGrid"></div>
+    </section>
+
+    <!-- VIEW 2: LEVEL PLAYER -->
+    <section class="view" id="view-level">
+      <div class="flex-between mb-2">
+        <button class="btn btn-ghost btn-sm" id="backToMapBtn">← ম্যাপে ফিরুন</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-cyan" id="lvlBadgeNum">Level 1</span>
+          <span class="badge badge-amber" id="lvlXpReward">+120 XP</span>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <h2 id="lvlTitle" style="font-size:19px;font-weight:800;"></h2>
+        <p id="lvlSub" class="text-sm text-muted mt-2"></p>
+
+        <div class="stage-stepper">
+          <button class="step-tab active" data-stage="0">১. গল্প ও OS</button>
+          <button class="step-tab" data-stage="1">২. লাইভ টুইক</button>
+          <button class="step-tab" data-stage="2">৩. কুইজ ও বাগ</button>
+          <button class="step-tab" data-stage="3">৪. ভাইভা চেক</button>
+        </div>
+
+        <div id="stageContent"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CODE & LINE-TWEAK SANDBOX -->
+    <section class="view" id="view-sandbox">
+      <div class="flex-between mb-3">
+        <div>
+          <h2 style="font-size:19px;font-weight:800;">🧪 লাইভ Python-DSP কোড ও লাইন-টুইক ল্যাব</h2>
+          <p class="text-xs text-muted">কোড এডিট করো, লাইন আগে-পরে সাজাও, প্যারামিটার বদলাও — সাথে সাথে গ্রাফ ও আউটপুট দেখো (১০০% অফলাইন)!</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary btn-sm" id="sbModeEditorBtn">💻 কোড এডিটর</button>
+          <button class="btn btn-ghost btn-sm" id="sbModeOrderBtn">🔀 লাইন অদল-বদল ল্যাব</button>
+        </div>
+      </div>
+
+      <!-- Mode A: Full Code Editor -->
+      <div id="sandboxEditorMode">
+        <div class="card mb-3">
+          <div class="flex-between mb-2" style="gap:8px;">
+            <div style="flex:1;min-width:220px;">
+              <label class="text-xs text-muted" for="presetSelect" style="display:block;margin-bottom:4px;font-weight:700;">📚 বইয়ের ১৪টি Lab Experiment থেকে বেছে নাও:</label>
+              <select id="presetSelect" class="styled-select"></select>
+            </div>
+            <div style="display:flex;gap:6px;align-self:flex-end;">
+              <button class="btn btn-emerald" id="runCodeBtn">▶ Run Code</button>
+              <button class="btn btn-ghost btn-sm" id="resetPresetBtn">↺ Reset</button>
+            </div>
+          </div>
+
+          <div class="snippet-bar" id="quickTweaksBar"></div>
+        </div>
+
+        <div class="sandbox-grid">
+          <div class="card">
+            <div class="flex-between mb-2">
+              <span class="text-xs" style="font-weight:800;color:var(--cyan);">PYTHON / NUMPY / MATPLOTLIB CODE</span>
+              <span class="text-xs text-muted">মোবাইলে কুইক চিপস ট্যাপ করেও টুইক করতে পারো</span>
+            </div>
+            <textarea id="codeEditor" class="code-editor" spellcheck="false" aria-label="Python DSP Code Editor"></textarea>
+            <div class="snippet-bar mt-2">
+              <button class="chip" data-insert="plt.stem(n, x)">+ plt.stem()</button>
+              <button class="chip" data-insert="plt.plot(t, x)">+ plt.plot()</button>
+              <button class="chip" data-insert="np.convolve(x, h, mode='full')">+ np.convolve()</button>
+              <button class="chip" data-insert="np.correlate(x, y, mode='full')">+ np.correlate()</button>
+              <button class="chip" data-insert="print('Result =', y)">+ print()</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="flex-between mb-2">
+                <span class="text-xs" style="font-weight:800;color:var(--emerald);">📈 LIVE MATPLOTLIB OUTPUT</span>
+                <span class="badge badge-cyan" id="plotInfoBadge">Ready</span>
+              </div>
+              <div class="canvas-shell">
+                <div class="canvas-wrap tall"><canvas id="sandboxCanvas"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="flex-between mb-2">
+                <span class="text-xs" style="font-weight:800;color:var(--amber);">🖥️ CONSOLE OUTPUT & DSP INSIGHT</span>
+                <button class="btn btn-ghost btn-sm" id="copyCodeBtn">📋 Copy Code</button>
+              </div>
+              <div class="console-out" id="sandboxConsole">▶ "Run Code" বাটনে ক্লিক করে আউটপুট দেখো...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B: Interactive Line-Order & Tweak Simulator -->
+      <div id="sandboxOrderMode" style="display:none;">
+        <div class="card mb-3">
+          <label class="text-xs text-muted" for="orderChallengeSelect" style="display:block;margin-bottom:5px;font-weight:700;">🔀 কোন লাইন-অদল-বদল এক্সপেরিমেন্ট দেখতে চাও?</label>
+          <select id="orderChallengeSelect" class="styled-select"></select>
+        </div>
+
+        <div class="sandbox-grid">
+          <div class="card">
+            <div class="flex-between mb-2">
+              <span class="text-xs" style="font-weight:800;color:var(--amber);">লাইনগুলো ▲ / ▼ চেপে আগে-পরে নাও</span>
+              <button class="btn btn-ghost btn-sm" id="resetOrderBtn">↺ মূল অর্ডার</button>
+            </div>
+            <div class="reorder-list" id="reorderList"></div>
+            <div id="orderExplainBox" class="explain-box show mt-3"></div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between mb-2">
+              <span class="text-xs" style="font-weight:800;color:var(--cyan);">⚡ লাইভ আউটপুট তুলনা (Original vs Tweaked)</span>
+              <span class="badge badge-emerald" id="orderStatusBadge">সঠিক অর্ডার</span>
+            </div>
+            <div class="canvas-shell">
+              <div class="canvas-wrap tall"><canvas id="orderCanvas"></canvas></div>
+            </div>
+            <div class="console-out mt-3" id="orderConsole"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BLITZ & VIVA ARENA -->
+    <section class="view" id="view-blitz">
+      <div class="card mb-3">
+        <div class="flex-between">
+          <div>
+            <h2 style="font-size:19px;font-weight:800;">⚡ ৬০-সেকেন্ড ব্লিটজ ও ভাইভা অ্যারেনা</h2>
+            <p class="text-xs text-muted">বাইরে বাসে/হাঁটতে হাঁটতে দ্রুত রিভিশন — কম সময়ে সর্বোচ্চ রিটেইন!</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="arenaBlitzBtn">⏱️ ৬০ সে. ব্লিটজ</button>
+            <button class="btn btn-ghost btn-sm" id="arenaVivaBtn">🎤 ভাইভা ব্যাংক</button>
+            <button class="btn btn-ghost btn-sm" id="arenaMistakesBtn">🚨 Common Mistakes</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="arenaContent"></div>
+    </section>
+
+    <!-- VIEW 5: PROGRESS TRACKER -->
+    <section class="view" id="view-tracker">
+      <div class="stats-4">
+        <div class="kpi-card">
+          <div class="kpi-lbl">মোট XP</div>
+          <div class="kpi-val" style="color:var(--emerald);" id="trXp">0</div>
+          <div class="text-xs text-muted" id="trRank">Signal Rookie</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">কুইজ একুরেসি</div>
+          <div class="kpi-val" style="color:var(--cyan);" id="trAcc">0%</div>
+          <div class="text-xs text-muted" id="trAnsCount">0 প্রশ্ন উত্তর দিয়েছো</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">কোড রান ও টুইক</div>
+          <div class="kpi-val" style="color:var(--violet);" id="trRuns">0</div>
+          <div class="text-xs text-muted">হাতে-কলমে প্র্যাকটিস</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">ভাইভা মাস্টার্ড</div>
+          <div class="kpi-val" style="color:var(--amber);" id="trViva">0</div>
+          <div class="text-xs text-muted" id="trVivaTotal">মোট ২৫টির মধ্যে</div>
+        </div>
+      </div>
+
+      <div class="sandbox-grid">
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:10px;">📈 টপিক-ভিত্তিক মাস্টারি</h3>
+          <div id="topicMasteryList" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:8px;">🎯 দুর্বল জায়গা (Weak-Spot Radar)</h3>
+            <div id="weakSpotsList" class="text-sm text-muted"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:10px;">🏆 অ্যাচিভমেন্ট ব্যাজ</h3>
+            <div class="badges-grid" id="badgesGrid"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:6px;">🔄 মোবাইল ↔ ল্যাপটপ প্রগ্রেস সিঙ্ক</h3>
+            <p class="text-xs text-muted mb-2">বাইরে মোবাইলে খেলে বাসায় ল্যাপটপে একই প্রগ্রেস নিতে কোড এক্সপোর্ট/ইমপোর্ট করো।</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="exportProgressBtn">📤 Export Sync Code</button>
+              <button class="btn btn-ghost btn-sm" id="importProgressBtn">📥 Import Sync Code</button>
+              <button class="btn btn-ghost btn-sm" id="resetProgressBtn" style="color:var(--rose);">🗑️ Reset All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="m-nav-btn active" data-view="map"><span class="ico">🗺️</span><span>ম্যাপ</span></button>
+    <button class="m-nav-btn" data-view="sandbox"><span class="ico">🧪</span><span>কোড ল্যাব</span></button>
+    <button class="m-nav-btn" data-view="blitz"><span class="ico">⚡</span><span>ব্লিটজ</span></button>
+    <button class="m-nav-btn" data-view="tracker"><span class="ico">📊</span><span>ট্র্যাকার</span></button>
+  </nav>
+
+<script>
+/* ============================================================================
+   1. SYNTHESIZED WEB AUDIO SFX ENGINE (Zero external audio files!)
+   ============================================================================ */
+const SFX = (() => {
+  let ctx = null;
+  let muted = false;
+  function ensure() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+    const c = ensure();
+    if (!c) return;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+    g.gain.setValueAtTime(gainVal, c.currentTime + delay);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(c.currentTime + delay);
+    osc.stop(c.currentTime + delay + dur);
+  }
+  return {
+    setMuted(m) { muted = m; },
+    isMuted() { return muted; },
+    click() { tone(520, 0.045, 'triangle', 0.04); },
+    correct() { tone(523.25, 0.1, 'sine', 0.09, 0); tone(659.25, 0.14, 'sine', 0.09, 0.08); },
+    wrong() { tone(220, 0.14, 'sawtooth', 0.06, 0); tone(180, 0.18, 'sawtooth', 0.05, 0.1); },
+    levelUp() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.16, 'triangle', 0.09, i * 0.09));
+    },
+    run() { tone(440, 0.06, 'sine', 0.05, 0); tone(660, 0.08, 'sine', 0.05, 0.05); }
+  };
+})();
+
+/* ============================================================================
+   2. CURRICULUM DATA — ALL 12 LEVELS FROM DSP_Lab_Beginner_to_Exam_Ready_Bangla.pdf
+   ============================================================================ */
+const LEVELS = [
+  {
+    id: 1,
+    chapter: 'Ch 1–3',
+    title: 'Signal, Python ও Lab Blueprint',
+    subtitle: 'Continuous vs Discrete, NumPy Array, plt.plot() বনাম plt.stem()',
+    xpReward: 100,
+    presetId: 'lab0_blueprint',
+    realAnalogy: 'তোমার ফোনের ভয়েস নোট বা বুকের ECG হলো Continuous Signal—প্রতিটি মাইক্রোসেকেন্ডে এর মান আছে। আর তুমি যখন প্রতি সেকেন্ডে ঘড়ির কাঁটা দেখে তাপমাত্রা খাতায় টুকে রাখো, সেটাই Discrete Signal x[n]!',
+    osAnalogy: 'OS-এর CPU Clock Tick-এর কথা ভাবো! বাস্তব সময় Continuous, কিন্তু CPU কাজ করে নির্দিষ্ট Clock Tick (n = 0, 1, 2...) ধরে। আর Python-এর NumPy Array হলো C-এর Array-এর সুপারপাওয়ার ভার্সন—লুপ ছাড়াই x * 2 করলে সব এলিমেন্ট একসাথে গুণ হয়!',
+    formula: 'Continuous: x(t)  |  Discrete: x[n]  |  t = np.arange(0, 1, 1/fs)',
+    formulaNote: 'মনে রাখবে: Continuous-এর জন্য plt.plot(t, x) আর Discrete-এর জন্য অবশ্যই plt.stem(n, x)।',
+    tweakMode: 'plot_vs_stem',
+    tweakExplain: 'Discrete signal-এ plt.plot() দিলে পয়েন্টগুলো লাইন দিয়ে জুড়ে যায়, যা দেখতে continuous মনে হয়। Exam-এ Discrete signal-এ plt.stem() না দিলে মার্কস কাটা যায়!',
+    quizzes: [
+      {
+        q: 'Discrete-time signal x[n] গ্রাফে দেখানোর জন্য Exam-এ কোন ফাংশন ব্যবহার করা বাধ্যতামূলক?',
+        opts: ['plt.plot(n, x)', 'plt.stem(n, x)', 'plt.bar(n, x)', 'plt.line(n, x)'],
+        ans: 1,
+        exp: 'Discrete signal শুধু integer sample index n-এ সংজ্ঞায়িত, তাই stick/stem দেখাতে plt.stem(n, x) ব্যবহার করতে হয়।'
+      },
+      {
+        q: 'বগ হান্ট! Python-এ x-এর স্কয়ার (x²) বের করতে গিয়ে কেউ লিখলো y = x^2। এতে কী হবে?',
+        opts: ['সঠিকভাবে x-এর বর্গ বের হবে', 'Syntax Error দিবে', '^ হলো Bitwise XOR অপারেটর—ভুল উত্তর আসবে!', 'NumPy স্বয়ংক্রিয়ভাবে ঠিক করে নিবে'],
+        ans: 2,
+        exp: 'C/Python-এ ^ হলো Bitwise XOR! পাওয়ার বা বর্গ করতে অবশ্যই x**2 লিখতে হবে।'
+      },
+      {
+        q: 'x = [10, 20, 30, 40] হলে Python-এ x[2] এর মান কত?',
+        opts: ['20', '30', '10', '40'],
+        ans: 1,
+        exp: 'C-এর মতোই Python-এ Array Index 0 থেকে শুরু হয়: x[0]=10, x[1]=20, x[2]=30।'
+      }
+    ],
+    vivas: [
+      { q: 'What is DSP?', a: 'Digital Signal Processing — digital sample আকারে signal analyze ও process করা।' },
+      { q: 'plt.plot() আর plt.stem()-এর পার্থক্য কী?', a: 'plt.plot() continuous-looking line আঁকে; plt.stem() প্রতিটি discrete sample-কে আলাদা stick/stem হিসেবে দেখায়।' }
+    ]
+  },
+  {
+    id: 2,
+    chapter: 'Ch 4 • Exp 1 & 3',
+    title: 'Sinusoidal Wave ও Three-Phase Signal',
+    subtitle: 'Amplitude (A), Frequency (f), Phase (φ) ও 120° Three-Phase AC',
+    xpReward: 120,
+    presetId: 'exp1_sine',
+    realAnalogy: 'সিলিং ফ্যানের কথা ভাবো: ব্লেড কত জোরে ঘুরছে সেটা Frequency (f), বাতাসের জোর কত সেটা Amplitude (A), আর ৩টা ব্লেড একে অপরের থেকে ঠিক 120° দূরে বসানো—এটাই Three-Phase Signal!',
+    osAnalogy: 'OS-এর Periodic Timer Interrupt-এর মতোই Sine wave নির্দিষ্ট Time Period (T = 1/f) পরপর রিপিট হয়। আর Lab code-এ আলাদা ৩টা কোড না লিখে C/Python-এর `for` loop চালিয়ে phases = [0, 120, -120] দিয়ে np.deg2rad() করলেই ৩টা ওয়েভ এক গ্রাফে চলে আসে!',
+    formula: 'x(t) = A sin(2πft + φ)   |   T = 1/f   |   rad = deg × π/180',
+    formulaNote: 'A বদলালে height বদলায়, f বদলালে প্রতি সেকেন্ডে cycle সংখ্যা বদলায়, φ বদলালে wave বাম/ডানে সরে যায়।',
+    tweakMode: 'sine_explorer',
+    tweakExplain: 'স্লাইডার ঘুরিয়ে দেখো: A বাড়ালে শুধু উচ্চতা বাড়ে, f বাড়ালে ওয়েভ ঘন হয়, আর Three-Phase অন করলে 0°, +120°, -120° তিনটি ওয়েভ একসাথে দেখাবে!',
+    quizzes: [
+      {
+        q: 'Lab Sheet-এ দেওয়া আছে x(t) = sin(20πt)। এই সিগন্যালের Frequency f কত Hz?',
+        opts: ['20 Hz', '10 Hz', '40 Hz', '5 Hz'],
+        ans: 1,
+        exp: 'x(t) = sin(2πft)-এর সাথে তুলনা করলে 2πf = 20π ⇒ f = 10 Hz!'
+      },
+      {
+        q: 'Phase φ পরিবর্তন করলে Sine wave-এ কী পরিবর্তন ঘটে?',
+        opts: ['Wave-এর উচ্চতা বাড়ে', 'Cycle সংখ্যা বাড়ে', 'Wave শুধু ডানে বা বামে shift হয়', 'Wave উল্টে গিয়ে square wave হয়'],
+        ans: 2,
+        exp: 'Phase φ শুধু horizontal shift ঘটায়; Amplitude ও Frequency অপরিবর্তিত থাকে।'
+      },
+      {
+        q: 'Three-phase signal-এ তিনটি ওয়েভের Phase difference কত?',
+        opts: ['90° (π/2 rad)', '120° (2π/3 rad)', '180° (π rad)', '60° (π/3 rad)'],
+        ans: 1,
+        exp: 'Three-phase signal-এ phases হয় 0°, +120°, -120° অর্থাৎ 120° বা 2π/3 radian।'
+      }
+    ],
+    vivas: [
+      { q: 'Time period-এর formula কী?', a: 'T = 1/f (একটি পূর্ণ cycle সম্পন্ন হতে যে সময় লাগে)।' },
+      { q: 'Python-এ degree থেকে radian কীভাবে করে?', a: 'np.deg2rad(degree) অথবা degree * np.pi / 180।' }
+    ]
+  },
+  {
+    id: 3,
+    chapter: 'Ch 5.1–5.5 • Exp 2',
+    title: 'Sampling, Nyquist Rate ও Aliasing',
+    subtitle: 'fs ≥ 2fmax শর্ত, 3cos(100πt) ও Multi-tone Sampling',
+    xpReward: 130,
+    presetId: 'exp2_sampling',
+    realAnalogy: 'সিনেমা বা রিলসে দেখেছো—গাড়ির চাকা সামনে ঘুরলেও ক্যামেরার FPS কম থাকলে চাকা উল্টো দিকে ঘুরছে মনে হয়! এটাই Aliasing! খুব কম স্যাম্পল নিলে আসল হাই-ফ্রিকোয়েন্সি সিগন্যাল ভুল লো-ফ্রিকোয়েন্সি হিসেবে ধরা পড়ে।',
+    osAnalogy: 'OS-এর Polling বা Round-Robin Scheduling-এর মতো ভাবো: কোনো প্রসেস যদি প্রতি সেকেন্ডে ৫০ বার স্টেট বদলায় (f=50Hz), আর OS যদি প্রতি সেকেন্ডে মাত্র ৬০ বার চেক করে (fs=60Hz < 100Hz), তাহলে OS মাঝের পরিবর্তন মিস করে ভুল প্যাটার্ন দেখবে! কমপক্ষে 2×fmax রেটে স্যাম্পল নিতেই হবে।',
+    formula: 'Ts = 1/fs   |   x[n] = x(nTs)   |   Nyquist Rate = 2fmax (fs ≥ 2fmax)',
+    formulaNote: 'Exp 2(a): x(t)=3cos(100πt) ⇒ f=50 Hz ⇒ Nyquist=100 Hz। তাই fs=400 (ভালো), fs=100 (ঠিক Nyquist), fs=60 (Aliasing!)।',
+    tweakMode: 'sampling_aliasing',
+    tweakExplain: 'fs স্লাইডার কমিয়ে 60 Hz-এ নামিয়ে দেখো! লাল স্যাম্পল পয়েন্টগুলো যোগ করলে আসল 50 Hz ওয়েভের বদলে একটা নকল 10 Hz ওয়েভ (Aliasing) তৈরি হয়ে যাবে!',
+    quizzes: [
+      {
+        q: 'x(t) = 3cos(2000πt) + 5sin(6000πt) + 10cos(12000πt) — এই Multi-tone সিগন্যালের Nyquist Rate কত?',
+        opts: ['6000 Hz', '12000 Hz', '2000 Hz', '15000 Hz'],
+        ans: 1,
+        exp: 'তিনটি component হলো 1000 Hz, 3000 Hz, 6000 Hz। সর্বোচ্চ fmax = 6000 Hz, তাই Nyquist Rate = 2 × 6000 = 12000 Hz!'
+      },
+      {
+        q: '50 Hz সিগন্যালকে fs = 60 Hz-এ স্যাম্পল করলে কী ঘটবে?',
+        opts: ['নিখুঁতভাবে রিকনস্ট্রাক্ট করা যাবে', 'ঠিক Nyquist শর্ত পূরণ হবে', 'Aliasing ঘটবে এবং আসল frequency উদ্ধার করা যাবে না', 'Amplitude দ্বিগুণ হয়ে যাবে'],
+        ans: 2,
+        exp: '50 Hz-এর Nyquist Rate হলো 100 Hz। 60 Hz < 100 Hz হওয়ায় Aliasing distortion ঘটবে।'
+      },
+      {
+        q: 'কোনটি Sampling Period Ts-এর সঠিক সূত্র?',
+        opts: ['Ts = 2 × fs', 'Ts = 1 / fs', 'Ts = fs / 2', 'Ts = fs²'],
+        ans: 1,
+        exp: 'প্রতি সেকেন্ডে fs-টি স্যাম্পল নেওয়া হলে, পরপর দুটি স্যাম্পলের ব্যবধান Ts = 1/fs সেকেন্ড।'
+      }
+    ],
+    vivas: [
+      { q: 'State Nyquist Sampling Theorem.', a: 'Aliasing এড়াতে sampling frequency fs অবশ্যই signal-এর সর্বোচ্চ frequency fmax-এর অন্তত দ্বিগুণ হতে হবে (fs ≥ 2fmax)।' },
+      { q: 'What is Aliasing?', a: 'Insufficient sampling (fs < 2fmax)-এর কারণে high-frequency signal ভুলভাবে lower-frequency signal হিসেবে দেখা দেওয়ার distortion।' }
+    ]
+  },
+  {
+    id: 4,
+    chapter: 'Ch 5.6–5.7 • Extra',
+    title: 'Quantization ও A/D Conversion (ADC)',
+    subtitle: 'Bit depth (B), L = 2^B Levels, Step Size Δ ও ADC-এর ৪ ধাপ',
+    xpReward: 110,
+    presetId: 'exp2_quant',
+    realAnalogy: 'তুমি র‍্যাম্প (ঢালু রাস্তা) দিয়ে না হেঁটে সিঁড়ি দিয়ে উঠছো! Sampling হলো সময়ের অক্ষকে ভাগ করা, আর Quantization হলো উচ্চতাকে (Amplitude) নির্দিষ্ট সিঁড়ির ধাপে (level) রাউন্ড করে ফেলা। সিঁড়ির ধাপ যত বেশি (Bit বেশি), ঢাল তত মসৃণ!',
+    osAnalogy: 'প্রোগ্রামিং-এ `float` ভ্যালুকে সীমিত বিটের `int` বা Fixed-point-এ স্টোর করার মতো! 3-bit মানে কম্পিউটারের মেমোরিতে মাত্র 2³ = 8টা আলাদা সংখ্যা রাখা যাবে। আর ADC-র ৪ ধাপ (Anti-aliasing Filter → Sampling → Quantization → Binary Encoding) ঠিক একটা ৪-স্টেজ ডেটা পাইপলাইন!',
+    formula: 'L = 2^B   |   Δ = (Vmax − Vmin) / L',
+    formulaNote: 'Exam Difference: Sampling = সময় discrete করা; Quantization = amplitude discrete করা; Encoding = binary bit-এ লেখা।',
+    tweakMode: 'quantization',
+    tweakExplain: 'Bit depth B = 2 থেকে বাড়িয়ে 5 করে দেখো: সিঁড়ির ধাপ L = 2^B বাড়ছে, আর আসল ওয়েভের সাথে Quantization Error দ্রুত কমে যাচ্ছে!',
+    quizzes: [
+      {
+        q: 'একটি 4-bit Uniform Quantizer-এ মোট কয়টি Quantization Level (L) থাকবে?',
+        opts: ['8টি', '16টি', '4টি', '32টি'],
+        ans: 1,
+        exp: 'L = 2^B = 2^4 = 16টি level।'
+      },
+      {
+        q: 'ADC (Analog-to-Digital Conversion)-এর একদম প্রথম ধাপ কোনটি?',
+        opts: ['Binary Encoding', 'Quantization', 'Anti-aliasing Low-Pass Filter', 'FFT'],
+        ans: 2,
+        exp: 'Sampling-এর আগেই অপ্রয়োজনীয় high-frequency কমাতে Anti-aliasing low-pass filter ব্যবহার করা হয়।'
+      },
+      {
+        q: 'Sampling এবং Quantization-এর মূল পার্থক্য কী?',
+        opts: ['Sampling সময়কে discrete করে, Quantization amplitude-কে discrete করে', 'দুটিই একই কাজ করে', 'Sampling binary বানায়, Quantization গ্রাফ আঁকে', 'Quantization আগে হয়, Sampling পরে হয়'],
+        ans: 0,
+        exp: 'Sampling = Time axis discrete করা; Quantization = Amplitude axis-কে finite level-এ round করা।'
+      }
+    ],
+    vivas: [
+      { q: 'What is Quantization?', a: 'Sample-এর continuous amplitude-কে নির্দিষ্ট finite discrete level-এ round/map করা।' },
+      { q: 'ADC-এর ৪টি ধাপ পরপর বলো।', a: '1) Anti-aliasing Filter, 2) Sampling, 3) Quantization, 4) Binary Encoding।' }
+    ]
+  },
+  {
+    id: 5,
+    chapter: 'Ch 6 • Exp 4 & 5',
+    title: 'Elementary Discrete Signals ও Representation',
+    subtitle: 'Impulse δ[n], Step u[n], Ramp r[n], Exponential aⁿu[n] ও ৩ রূপ',
+    xpReward: 120,
+    presetId: 'exp4_elementary',
+    realAnalogy: 'Impulse δ[n] হলো এক সেকেন্ডের হাততালি বা ক্যামেরার ফ্ল্যাশ; Step u[n] হলো লাইটের সুইচ ON করে রাখা; Ramp r[n] হলো সিএনজি মিটারের মতো ক্রমাগত বাড়া; আর Exponential হলো গরম চা ঠান্ডা হওয়া (|a|<1) বা গুজব ছড়ানো (a>1)!',
+    osAnalogy: 'OS-এ একটা সিঙ্গেল Hardware Interrupt হলো Unit Impulse δ[n]! আর Python-এ `(n == 0).astype(int)` হলো এক লাইনে Boolean mask-কে 0/1 অ্যারে বানানো—কোনো লুপ ছাড়াই! আর Functional (সূত্র), Tabular (টেবিল), Graphical (stem plot) হলো একই ডেটার ৩টা ভিউ (MVC-র মতো)।',
+    formula: 'δ[n]=1 (n=0) | u[n]=1 (n≥0) | r[n]=n·u[n] | x[n]=aⁿu[n]',
+    formulaNote: '|a|<1 হলে magnitude কমে, a>1 হলে বাড়ে, আর a negative হলে sign পালাক্রমে (+, −, +, −) বদলায়।',
+    tweakMode: 'elementary',
+    tweakExplain: 'চারটি বেসিক সিগন্যাল সুইচ করে দেখো এবং Exponential-এ a-এর মান নেগেটিভ (-0.8) ও 1-এর বড় (1.15) করে আচরণ লক্ষ্য করো!',
+    quizzes: [
+      {
+        q: 'Python-এ n = np.arange(-5, 6) দেওয়া আছে। Unit Step u[n] তৈরি করার সবচেয়ে ছোট সঠিক লাইন কোনটি?',
+        opts: ['(n == 0).astype(int)', '(n >= 0).astype(int)', 'n * (n >= 0)', '(n > 1).astype(int)'],
+        ans: 1,
+        exp: 'u[n] = 1 হয় n ≥ 0-এর জন্য, তাই (n >= 0).astype(int) সঠিক।'
+      },
+      {
+        q: 'x[n] = (-0.8)^n · u[n] সিগন্যালটির আচরণ কেমন হবে?',
+        opts: ['সব মান পজিটিভ এবং বাড়বে', 'Sign পালাক্রমে বদলাবে এবং magnitude কমবে', 'Sign পালাক্রমে বদলাবে এবং magnitude বাড়বে', 'সব মান শূন্য হবে'],
+        ans: 1,
+        exp: 'যেহেতু a নেগেটিভ (-0.8) তাই sign (+, −) alternate করবে, আর |a| = 0.8 < 1 হওয়ায় magnitude কমবে।'
+      },
+      {
+        q: 'Discrete signal প্রকাশের তিনটি পদ্ধতি কী কী?',
+        opts: ['Linear, Non-linear, Recursive', 'Functional, Tabular, Graphical', 'FIR, IIR, FFT', 'Analog, Digital, Binary'],
+        ans: 1,
+        exp: 'Functional (equation), Tabular (n ও x[n] টেবিল) এবং Graphical (stem plot)।'
+      }
+    ],
+    vivas: [
+      { q: 'Unit Impulse δ[n] কী এবং কেন গুরুত্বপূর্ণ?', a: 'শুধু n=0-তে 1, বাকি সব n-এ 0। কোনো LTI system-এর impulse response h[n] বের করতে এটি ব্যবহৃত হয়।' },
+      { q: 'Unit Ramp কীভাবে Unit Step থেকে পাওয়া যায়?', a: 'r[n] = n · u[n] (অর্থাৎ কোডে ramp = n * step)।' }
+    ]
+  },
+  {
+    id: 6,
+    chapter: 'Ch 7 • Exp 6 & 7',
+    title: 'Time Shifting ও Signal Folding',
+    subtitle: 'Delay x[n−k], Advance x[n+k], Folding x[−n] ও Order of Operations',
+    xpReward: 130,
+    presetId: 'exp6_shift_fold',
+    realAnalogy: 'ক্রিকেট লাইভ স্ট্রিম ২ সেকেন্ড পরে দেখানো হলো Delay x[n−2] (ডানে সরে); আগে দেখে ফেলা হলো Advance x[n+2] (বামে সরে); আর কোনো ভয়েস নোট উল্টো করে বাজানো হলো Folding x[−n]!',
+    osAnalogy: 'C/Python-এ শুধু Array এলিমেন্ট শিফট করলে দুই পাশের (edge) ডেটা হারিয়ে যায় (Buffer overflow/truncation)! তাই Safe Indexing-এ ডেটা `x.copy()` ঠিক রেখে শুধু index array `nd = n + k` বদলানো হয়—ঠিক যেভাবে OS-এ Virtual Address mapping বদলালে ফিজিক্যাল ডেটা নষ্ট হয় না!',
+    formula: 'Delay: y[n]=x[n−k] (nd=n+k) | Advance: y[n]=x[n+k] (na=n−k) | Fold: y[n]=x[−n] (nf=−n)',
+    formulaNote: 'সতর্কতা: আগে Fold পরে Delay করলে x[−(n−k)] = x[k−n] হয়—যা আগে Delay পরে Fold করার সমান নয়!',
+    tweakMode: 'shift_fold',
+    tweakExplain: 'নিচে "Order Swap" টগল করে দেখো: আগে Fold পরে Delay (ডানে সরে) আর আগে Delay পরে Fold (বামে চলে যায়!)—অর্ডার বদলালেই গ্রাফ পুরো উল্টে যায়!',
+    quizzes: [
+      {
+        q: 'y[n] = x[n − 3] সিগন্যালটিকে কোন দিকে সরায়?',
+        opts: ['বামদিকে ৩ sample (Advance)', 'ডানদিকে ৩ sample (Delay)', 'উল্টে দেয় (Folding)', 'উপরে ৩ ঘর ওঠায়'],
+        ans: 1,
+        exp: 'মাইনাস (−k) মানে Delay, অর্থাৎ সিগন্যাল ডানদিকে (Right side) সরে যায়।'
+      },
+      {
+        q: 'Safe indexing পদ্ধতিতে x[n − 2] (Delay by 2) প্লট করতে index array n-কে কী করতে হয়?',
+        opts: ['nd = n - 2', 'nd = n + 2', 'nd = -n', 'nd = 2 * n'],
+        ans: 1,
+        exp: 'ডানদিকে ২ ঘর সরাতে প্রতিটি sample-এর নতুন অবস্থান হবে n + 2, তাই nd = n + 2।'
+      },
+      {
+        q: 'আগে Folding (x[-n]) এবং তারপর k sample Delay করলে কোন equation তৈরি হয়?',
+        opts: ['x[-n - k]', 'x[-(n - k)] = x[k - n]', 'x[n - k]', 'x[n + k]'],
+        ans: 1,
+        exp: 'n-কে (n-k) দিয়ে প্রতিস্থাপন করলে x[-(n-k)] = x[k-n] হয়।'
+      }
+    ],
+    vivas: [
+      { q: 'Delay এবং Advance কোন দিকে হয়?', a: 'Delay হয় Right side (ডানদিকে), আর Advance হয় Left side (বামদিকে)।' },
+      { q: 'আগে Fold পরে Delay আর আগে Delay পরে Fold কি একই?', a: 'না! Order গুরুত্বপূর্ণ: Fold→Delay দেয় x[k−n], কিন্তু Delay→Fold দেয় x[−n−k]।' }
+    ]
+  },
+  {
+    id: 7,
+    chapter: 'Ch 8 • Exp 8 & 8(a)',
+    title: 'Linear Convolution — সবচেয়ে গুরুত্বপূর্ণ Lab!',
+    subtitle: 'Built-in np.convolve() এবং Manual Nested Loop (y[i+j] += x[i]*h[j])',
+    xpReward: 150,
+    presetId: 'exp8_conv',
+    realAnalogy: 'একটা খালি টাইলস করা রুমে তুমি হাততালি দিলে ৩ বার প্রতিধ্বনি (Echo = h[n]) হয়। এখন তুমি যদি পরপর ৩টা শব্দ বলো (Input = x[n]), প্রতিটি শব্দের প্রতিধ্বনি আগের শব্দের প্রতিধ্বনির সাথে মিশে গিয়ে যে মোট শব্দ শোনা যায়, সেটাই Linear Convolution y[n]!',
+    osAnalogy: 'প্রোগ্রামিং-এর একদম ক্ল্যাসিক Nested Loop + Accumulator প্যাটার্ন! Output অ্যারের সাইজ হবে N + M − 1 (ঠিক দুইটা পলিমিয়াল গুণের মতো)। আর লুপের ভেতরে `y[i+j] += x[i] * h[j]` লিখতে হবে—যদি ভুলে `+=` এর বদলে `=` লেখো, তবে আগের ভ্যালু overwrite হয়ে যাবে (Race/Overwrite bug)!',
+    formula: 'y[n] = Σₖ x[k]·h[n−k]   |   Output Length = N + M − 1',
+    formulaNote: 'Lab উদাহরণ: x=[1,2,3], h=[1,1,1] ⇒ N+M−1 = 5 ⇒ y = [1, 3, 6, 5, 3]।',
+    tweakMode: 'convolution',
+    tweakExplain: 'নিচে "Overwrite Bug (=)" বাটন অন করে দেখো: += এর বদলে = লিখলে কীভাবে সঠিক উত্তর [1,3,6,5,3] নষ্ট হয়ে [1,2,3,3,3] হয়ে যায়!',
+    quizzes: [
+      {
+        q: 'x-এর length 4 এবং h-এর length 3 হলে Linear Convolution-এর output length কত হবে?',
+        opts: ['7', '6', '12', '4'],
+        ans: 1,
+        exp: 'Output length = N + M − 1 = 4 + 3 − 1 = 6।'
+      },
+      {
+        q: 'Manual Convolution-এ x=[1,2,3], h=[1,1,1] হলে y[2]-এর মান কত?',
+        opts: ['3', '5', '6', '1'],
+        ans: 2,
+        exp: 'y[2] = x[0]h[2] + x[1]h[1] + x[2]h[0] = 1×1 + 2×1 + 3×1 = 6। সম্পূর্ণ y = [1, 3, 6, 5, 3]।'
+      },
+      {
+        q: 'বগ হান্ট! Nested loop-এর ভেতর y[i+j] += x[i]*h[j] এর বদলে y[i+j] = x[i]*h[j] লিখলে কী সমস্যা হবে?',
+        opts: ['IndexError হবে', 'আগের যোগফল (contribution) overwrite হয়ে যাবে', 'Infinite loop হবে', 'কোনো সমস্যা হবে না'],
+        ans: 1,
+        exp: 'একই output index (i+j)-এ একাধিক (i,j) পেয়ার যোগ হয়। = লিখলে আগের মান মুছে যায়।'
+      }
+    ],
+    vivas: [
+      { q: 'Manual convolution-এ y[i+j] কেন ব্যবহার করা হয়?', a: 'কারণ input-এর index i এবং impulse response-এর index j একসাথে output-এর n = i + j অবস্থানে contribution দেয়।' },
+      { q: 'Impulse response কী?', a: 'কোনো system-এ unit impulse δ[n] ইনপুট দিলে যে আউটপুট পাওয়া যায়, সেটিই impulse response h[n]।' }
+    ]
+  },
+  {
+    id: 8,
+    chapter: 'Ch 9 • Exp 9',
+    title: 'LTI System ও BIBO Stability',
+    subtitle: 'Σ|h[n]| < ∞, h[n]=aⁿu[n] এবং ৮টি a-value এর আচরণ',
+    xpReward: 130,
+    presetId: 'exp9_stability',
+    realAnalogy: 'মাইক্রোফোন স্পিকারের খুব কাছে নিলে বিকট আওয়াজ বাড়তেই থাকে—এটাই Unstable system (|a| ≥ 1)! আর সাধারণ রুমে হাততালি দিলে আওয়াজ ধীরে ধীরে থেমে যায়—এটাই BIBO Stable system (|a| < 1)।',
+    osAnalogy: 'OS-এ একটা প্রোগ্রামের Memory Leak বা Infinite Recursion-এর মতো ভাবো! Bounded Input (সীমিত রিকোয়েস্ট) দিলে যদি মেমোরি/আউটপুট অসীম পর্যন্ত বাড়তে থাকে তবে সিস্টেম ক্র্যাশ (Unstable)। আর যোগফল Σ|h[n]| সসীম হলে সিস্টেম Stable! মনে রাখবে: শুধু ২০টা স্যাম্পলের গ্রাফ দেখে নয়, গাণিতিক শর্ত |a| < 1 দিয়ে যাচাই করতে হবে।',
+    formula: 'BIBO Stable ⇔ Σ |h[n]| < ∞   |   h[n]=aⁿu[n] এর জন্য |a| < 1',
+    formulaNote: 'Lab-এর ৮টি মান: Stable = {-0.8, -0.5, 0, 0.5, 0.8} | Unstable = {-1.2, 1.0, 1.2}।',
+    tweakMode: 'stability',
+    tweakExplain: 'Lab-এর ৮টি a-ভ্যালু (-1.2 থেকে 1.2) ট্যাপ করে দেখো! বিশেষ করে a = 1.0 দেখতে ফ্ল্যাট হলেও এর অসীম যোগফল ∞, তাই এটি Unstable!',
+    quizzes: [
+      {
+        q: 'h[n] = (1.0)ⁿ u[n] — এই সিস্টেমটি Stable নাকি Unstable?',
+        opts: ['Stable, কারণ মান সবসময় 1 থাকে', 'Unstable, কারণ Σ|h[n]| = 1+1+1+... = ∞ (|a|<1 নয়)', 'শুধু n<30 এর জন্য Stable', 'বলা সম্ভব নয়'],
+        ans: 1,
+        exp: 'সবচেয়ে কমন Exam ট্র্যাপ! a = 1.0 হলে |a| < 1 শর্ত মানে না, অসীম যোগফল diverge করে, তাই Unstable।'
+      },
+      {
+        q: 'নিচের কোন a মানের জন্য h[n] = aⁿu[n] সিস্টেমটি Stable হবে?',
+        opts: ['a = -1.2', 'a = 1.0', 'a = -0.8', 'a = 1.2'],
+        ans: 2,
+        exp: '|-0.8| = 0.8 < 1। নেগেটিভ হওয়ায় সাইন বদলাবে, কিন্তু magnitude কমে গিয়ে যোগফল finite হবে—তাই Stable!'
+      },
+      {
+        q: 'BIBO-এর পূর্ণরূপ কী?',
+        opts: ['Binary Input Binary Output', 'Bounded Input Bounded Output', 'Basic Impulse Basic Output', 'Buffered Input Buffered Output'],
+        ans: 1,
+        exp: 'Bounded Input, Bounded Output — সীমিত ইনপুটের জন্য আউটপুটও সীমিত থাকবে।'
+      }
+    ],
+    vivas: [
+      { q: 'LTI-এর পূর্ণরূপ কী?', a: 'Linear Time-Invariant (Superposition মেনে চলে এবং input delay করলে output-ও একই delay হয়)।' },
+      { q: 'শুধু Finite গ্রাফ দেখে কি Stability চূড়ান্ত বলা যায়?', a: 'না! Finite plot শুধু আচরণ দেখায়; চূড়ান্ত সিদ্ধান্তের জন্য গাণিতিক শর্ত Σ|h[n]| < ∞ বা |a| < 1 ব্যবহার করতে হবে।' }
+    ]
+  },
+  {
+    id: 9,
+    chapter: 'Ch 10 • Exp 10',
+    title: 'Cross-Correlation (Signal Matching)',
+    subtitle: 'Similarity ও Lag নির্ণয়, np.correlate() বনাম Manual Loop',
+    xpReward: 130,
+    presetId: 'exp10_corr',
+    realAnalogy: 'Shazam অ্যাপ কীভাবে ৩ সেকেন্ড গান শুনে পুরো গানের নাম বলে দেয়? কিংবা রাডার কীভাবে বোঝে প্লেন কত দূরে? একটা সিগন্যালকে আরেকটার ওপর স্লাইড করে দেখে কোন Lag-এ মিল (Similarity) সবচেয়ে বেশি—এটাই Cross-Correlation!',
+    osAnalogy: 'প্রোগ্রামিং-এ String Pattern Matching (sliding window) এর মতো! Convolution-এ একটা অ্যারে উল্টে (fold) নিতে হয়, কিন্তু Correlation-এ কোনো folding নেই—সরাসরি স্লাইড করে ডট প্রোডাক্ট নেওয়া হয়। আর `0 <= j < len(y)` বাউন্ডারি চেক ঠিক C-এর Array Bounds Check!',
+    formula: 'rₓᵧ[l] = Σₙ x[n]·y[n−l]   |   lags = np.arange(-(len(y)-1), len(x))',
+    formulaNote: 'Convolution = LTI output (folding আছে); Correlation = Similarity/Delay estimation (folding নেই)।',
+    tweakMode: 'correlation',
+    tweakExplain: 'Lag স্লাইডার সরিয়ে দেখো কোন Lag-এ x=[1,2,3] আর y=[0,1,2]-এর মিল (Peak Correlation) সবচেয়ে বেশি হয়!',
+    quizzes: [
+      {
+        q: 'Convolution এবং Cross-Correlation-এর মূল পার্থক্য কী?',
+        opts: ['Convolution-এ একটি সিগন্যাল fold করা হয়, Correlation-এ সাধারণত fold করা হয় না', 'Correlation-এ লুপ লাগে না', 'Convolution শুধু audio-তে ব্যবহৃত হয়', 'কোনো পার্থক্য নেই'],
+        ans: 0,
+        exp: 'Convolution (x[k]h[n-k])-এ folding আছে এবং এটি LTI output বের করে; Correlation similarity ও lag মাপে।'
+      },
+      {
+        q: 'x=[1,2,3] (len=3) এবং y=[0,1,2] (len=3) হলে full cross-correlation-এ lags কোন রেঞ্জে থাকবে?',
+        opts: ['0 থেকে 4', '-2 থেকে +2', '-3 থেকে +3', '1 থেকে 5'],
+        ans: 1,
+        exp: 'lags = np.arange(-(len(y)-1), len(x)) = np.arange(-2, 3) ⇒ [-2, -1, 0, 1, 2]।'
+      },
+      {
+        q: 'Radar বা Delay Estimation-এ কোন অপারেশনটি সবচেয়ে বেশি ব্যবহৃত হয়?',
+        opts: ['Quantization', 'Cross-Correlation', 'Folding', 'High-Pass Filter'],
+        ans: 1,
+        exp: 'দুটি সিগন্যালের মধ্যে সময়ের ব্যবধান (lag) ও মিল মাপতে Cross-Correlation ব্যবহৃত হয়।'
+      }
+    ],
+    vivas: [
+      { q: 'What is Cross-Correlation?', a: 'দুটি সিগন্যালের similarity বা মিল পরিমাপ করা এবং কোন lag-এ মিল সর্বোচ্চ তা নির্ণয় করা।' },
+      { q: 'np.correlate()-এর সাথে manual কোড না মিললে কী চেক করতে হবে?', a: 'Lag sign convention (r[k] = Σ x[n]y[n-k] নাকি x[n]y[n+k]) এবং lag array-এর অর্ডার।' }
+    ]
+  },
+  {
+    id: 10,
+    chapter: 'Ch 11 • Exp 11 + Extra',
+    title: 'Difference Equation, Z-Transform ও Transfer Function',
+    subtitle: 'y[n]=0.5x[n]+0.5x[n−1], H(z)=Y(z)/X(z), Poles & Zeros',
+    xpReward: 140,
+    presetId: 'exp11_diffeq',
+    realAnalogy: 'ধরো আজকের খরচ আর গতকালের খরচের গড় বের করছো: y[n] = 0.5x[n] + 0.5x[n−1]। বর্তমান আউটপুট যখন বর্তমান ও আগের ইনপুটের ওপর নির্ভর করে, সেটাই Difference Equation!',
+    osAnalogy: 'প্রোগ্রামিং-এ `n = 0` এর সময় `x[n - 1]` মানে `x[-1]`! C-তে এটা Segmentation Fault বা Garbage Value দিতো, আর Python-এ `x[-1]` চুপচাপ অ্যারের একদম শেষ এলিমেন্ট নিয়ে নেয়—মারাত্মক Silent Bug! তাই লিখতেই হবে: `x_previous = x[n-1] if n-1 >= 0 else 0`!',
+    formula: 'y[n] = 0.5x[n] + 0.5x[n−1]  ⇒  H(z) = Y(z)/X(z) = 0.5(1 + z⁻¹)',
+    formulaNote: 'Zero: Numerator = 0 হলে; Pole: Denominator = 0 হলে (Pole লোকেশন Stability নির্ধারণ করে)।',
+    tweakMode: 'diffeq',
+    tweakExplain: 'নিচে "Remove Boundary Check" বাটন চেপে দেখো! n=0-এ `if n-1>=0 else 0` বাদ দিলে Python-এ `x[-1]` শেষ ভ্যালু (5) টেনে এনে y[0] কীভাবে নষ্ট করে দেয়!',
+    quizzes: [
+      {
+        q: 'y[n] = 0.5x[n] + 0.5x[n-1] সিস্টেমে x = [1, 2, 3, 4, 5] দিলে y[0] এর সঠিক মান কত (initial rest ধরে)?',
+        opts: ['3.0', '0.5', '1.0', '0.0'],
+        ans: 1,
+        exp: 'n=0 তে x[-1]=0 ধরতে হয়। তাই y[0] = 0.5×1 + 0.5×0 = 0.5। বাউন্ডারি চেক না থাকলে Python x[-1]=5 নিয়ে 3.0 দিতো!'
+      },
+      {
+        q: 'Transfer Function H(z) = Y(z)/X(z)-এর ক্ষেত্রে "Pole" কাকে বলে?',
+        opts: ['যে z-মানের জন্য Numerator শূন্য হয়', 'যে z-মানের জন্য Denominator শূন্য হয়', 'সবচেয়ে বড় sample মান', 'Sampling frequency'],
+        ans: 1,
+        exp: 'Denominator = 0 হলে Pole, আর Numerator = 0 হলে Zero।'
+      },
+      {
+        q: 'x[n] = aⁿu[n] এর Z-Transform X(z) এবং ROC কত?',
+        opts: ['1/(1 - az⁻¹), ROC: |z| > |a|', '1/(1 + az⁻¹), ROC: |z| < |a|', 'a/(1 - z), ROC: all z', 'z/(z + a), ROC: |z| = 1'],
+        ans: 0,
+        exp: 'Right-sided geometric sequence-এর জন্য X(z) = 1/(1 - az⁻¹) এবং ROC হলো |z| > |a|।'
+      }
+    ],
+    vivas: [
+      { q: 'What is a Transfer Function?', a: 'Initial rest condition ধরে LTI system-এর output-এর Z-transform এবং input-এর Z-transform-এর অনুপাত: H(z) = Y(z)/X(z)।' },
+      { q: 'n=0-এর জন্য x[n-1] নেওয়ার সময় Python-এ কী সতর্কতা লাগে?', a: 'অবশ্যই `if n-1 >= 0 else 0` চেক দিতে হবে, নাহলে Python negative index দিয়ে array-এর শেষ মান নিয়ে নেবে।' }
+    ]
+  },
+  {
+    id: 11,
+    chapter: 'Ch 12 • Exp 12 + Extra',
+    title: 'Digital Filters (FIR, IIR, LPF, HPF) ও Window',
+    subtitle: '6-Point Avg/Diff, Recursive LPF (+0.95) vs HPF (−0.95) ও Rectangular Window',
+    xpReward: 150,
+    presetId: 'exp12_filters',
+    realAnalogy: 'ছাঁকনি বা হেডফোনের Equalizer ভাবো! Low-Pass Filter (LPF) হলো নয়েজ মুছে মসৃণ ভয়েস রাখা (শুধু লো ফ্রিকোয়েন্সি পাস); High-Pass Filter (HPF) হলো হঠাৎ পরিবর্তন বা ঝনঝনে হাই সাউন্ড পাস করা। আর Rectangular Window হলো ভিডিও থেকে নির্দিষ্ট ১০ সেকেন্ড ক্লিপ কেটে নেওয়া!',
+    osAnalogy: 'FIR Filter (যেমন 6-point averaging) হলো Stateless / Ring-Buffer ফাংশন—শুধু আগের ইনপুট দেখে, তাই সবসময় Stable। আর IIR Filter (`y[i] = feedback*y[i-1] + 0.05*x[i]`) হলো Stateful Recursive ফাংশন—আগের নিজের আউটপুট `y[i-1]`-এর ওপর নির্ভর করে!',
+    formula: 'LPF: y[n]=0.95y[n−1]+0.05x[n]  |  HPF: y[n]=−0.95y[n−1]+0.05x[n]',
+    formulaNote: 'শুধু feedback এর চিহ্ন +0.95 থেকে -0.95 করলেই Recursive LPF বদলে Recursive HPF হয়ে যায়!',
+    tweakMode: 'filters',
+    tweakExplain: 'নিচে Input (Step / Low Freq / High Freq) এবং Filter বদলে দেখো—LPF কীভাবে High-frequency কমিয়ে দেয় আর HPF কীভাবে High-frequency পাস করে!',
+    quizzes: [
+      {
+        q: 'Recursive filter ফাংশনে y[i] = feedback*y[i-1] + 0.05*x[i]। Lab Sheet অনুযায়ী HPF পেতে feedback কত দিতে হবে?',
+        opts: ['+0.95', '-0.95', '0.05', '6.0'],
+        ans: 1,
+        exp: 'feedback = +0.95 দিলে Recursive LPF, আর feedback = -0.95 দিলে Lab Sheet-এর Recursive HPF!'
+      },
+      {
+        q: 'FIR এবং IIR ফিল্টারের মধ্যে কোনটি সাধারণত Inherently (স্বাভাবিকভাবেই) Stable?',
+        opts: ['IIR Filter', 'FIR Filter', 'দুটিই Unstable', 'কোনোটিই নয়'],
+        ans: 1,
+        exp: 'FIR শুধু finite input sample-এর weighted sum (non-recursive), তাই এটি inherently stable।'
+      },
+      {
+        q: 'Rectangular Window ব্যবহার করলে Spectrum-এ কোন সমস্যাটি দেখা দিতে পারে?',
+        opts: ['Aliasing', 'Spectral Leakage', 'Quantization noise', 'Overflow'],
+        ans: 1,
+        exp: 'Rectangular window-এর abrupt (হঠাৎ) boundary-এর কারণে frequency spectrum-এ spectral leakage দেখা দেয়।'
+      }
+    ],
+    vivas: [
+      { q: 'FIR ও IIR-এর মূল পার্থক্য কী?', a: 'FIR (Finite Impulse Response) শুধু input sample ব্যবহার করে ও non-recursive; IIR (Infinite Impulse Response) previous output (feedback)-ও ব্যবহার করে ও recursive।' },
+      { q: 'Six-point averaging filter কোন ধরনের ফিল্টার?', a: 'এটি একটি FIR Low-Pass Filter—শেষ ৬টি sample-এর গড় নিয়ে noise smooth করে।' }
+    ]
+  },
+  {
+    id: 12,
+    chapter: 'Ch 13–14 • Exp 13 & 14',
+    title: 'Final Boss: Manual DFT ও Recursive Radix-2 FFT',
+    subtitle: 'Magnitude/Phase/Power Spectrum, O(N²) vs O(N log₂N), Twiddle Factor',
+    xpReward: 200,
+    presetId: 'exp14_fft',
+    realAnalogy: 'একটা প্রিজমের ভেতর দিয়ে সাদা আলো গেলে যেমন ৭টা আলাদা রঙ বের হয়ে আসে, তেমনি DFT একটা জটিল সাউন্ড ওয়েভকে ভেঙে বলে দেয় এর ভেতর কোন ফ্রিকোয়েন্সি কতটুকু আছে! আর FFT হলো সেই একই কাজ সুপার-ফাস্ট শর্টকাটে করা।',
+    osAnalogy: 'DSA-এর Bubble Sort বনাম Merge Sort মনে আছে? Manual DFT হলো দুটো Nested Loop = O(N²)। আর Recursive Radix-2 FFT হলো হুবহু **Merge Sort (Divide & Conquer)**! অ্যারেটাকে `x[0::2]` (even) ও `x[1::2]` (odd) ভাগে ভেঙে Recursive কল করে Twiddle Factor দিয়ে জোড়া লাগায় ⇒ Complexity নেমে আসে O(N log₂N)-এ!',
+    formula: 'X[k] = Σ x[n]e^(−j2πkn/N)  |  fₖ = k·fs/N  |  W_N^k = e^(−j2πk/N)',
+    formulaNote: 'মনে রাখবে: FFT আলাদা কোনো transform নয়; এটি DFT দ্রুত হিসাব করার algorithm! Radix-2-এ N অবশ্যই 2-এর power হতে হবে।',
+    tweakMode: 'dft_fft',
+    tweakExplain: 'Signal frequency f0 ও Sample size N বদলে দেখো DFT Magnitude Spectrum-এ ঠিক k = f0 এবং k = N − f0-এ পিক তৈরি হচ্ছে, আর নিচে O(N²) বনাম O(N log₂N) অপারেশন পার্থক্য দেখো!',
+    quizzes: [
+      {
+        q: 'Radix-2 Recursive FFT চালানোর জন্য Input length N-এর বাধ্যতামূলক শর্ত কী?',
+        opts: ['N যেকোনো জোড় সংখ্যা হতে হবে', 'N অবশ্যই 2-এর power হতে হবে (2, 4, 8, 16...)', 'N বিজোড় হতে হবে', 'N অবশ্যই 100 হতে হবে'],
+        ans: 1,
+        exp: 'প্রতি ধাপে even/odd অর্ধেক করতে হয় বলে N অবশ্যই 2-এর power হতে হবে।'
+      },
+      {
+        q: 'Direct DFT এবং Radix-2 FFT-এর Time Complexity যথাক্রমে কত?',
+        opts: ['O(N) এবং O(1)', 'O(N²) এবং O(N log₂N)', 'O(N log₂N) এবং O(N²)', 'O(2^N) এবং O(N²)'],
+        ans: 1,
+        exp: 'Direct DFT nested loop-এ O(N²), আর Divide-and-Conquer Radix-2 FFT হলো O(N log₂N)।'
+      },
+      {
+        q: 'Exam-এ Manual FFT বা Manual DFT চাইলে নিচের কোনটি করলে মার্কস কাটা যাবে?',
+        opts: ['x[0::2] ও x[1::2] স্লাইসিং ব্যবহার করা', 'ফাংশনের ভেতর np.fft.fft() কল করে দেওয়া', 'Twiddle factor np.exp(-2j*np.pi*...) লেখা', 'Base case if N == 1: return x লেখা'],
+        ans: 1,
+        exp: 'Manual implementation চাইলে ফাংশনের ভেতর built-in np.fft.fft() ব্যবহার করা নিষিদ্ধ (শুধু শেষে verification-এর জন্য তুলনা করা যায়)।'
+      }
+    ],
+    vivas: [
+      { q: 'DFT এবং FFT-এর মধ্যে সম্পর্ক কী?', a: 'FFT আলাদা কোনো transform নয়; এটি O(N log₂N) সময়ে DFT দ্রুত গণনা করার Divide-and-Conquer algorithm।' },
+      { q: 'Twiddle factor কী?', a: 'FFT-তে even ও odd অংশের রেজাল্ট combine করার জন্য ব্যবহৃত complex exponential factor: W_N^k = e^(-j2πk/N)।' }
+    ]
+  }
+];
+
+/* ============================================================================
+   3. LAB CODE PRESETS (EXACT CODE FROM THE ATTACHED PDF!)
+   ============================================================================ */
+const CODE_PRESETS = [
+  {
+    id: 'lab0_blueprint',
+    name: 'Ch 3: Common Lab Blueprint (Sine Signal)',
+    tweaks: [
+      { label: 'Amplitude A=4 করো', find: 'A = 2', replace: 'A = 4' },
+      { label: 'Frequency f=12 করো', find: 'f = 5', replace: 'f = 12' },
+      { label: 'Phase pi/2 যোগ করো', find: 'phi = 0', replace: 'phi = np.pi/2' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Parameters
+A = 2
+f = 5
+phi = 0
+
+# 2. Time array
+fs = 1000
+t = np.arange(0, 1, 1/fs)
+
+# 3. Signal generation
+x = A * np.sin(2*np.pi*f*t + phi)
+
+# 4. Plot
+plt.plot(t, x, label='A=2, f=5Hz')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude')
+plt.title('Sinusoidal Signal')
+plt.grid(True)
+plt.legend()
+plt.show()`
+  },
+  {
+    id: 'exp1_sine',
+    name: 'Exp 1 & 3: Amplitude, Frequency & 3-Phase',
+    tweaks: [
+      { label: 'Three-Phase (5 Hz) চালাও', full: `import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.arange(0, 1, 0.002)
+f = 5
+phases = [0, 120, -120]
+
+for phase in phases:
+    phi = np.deg2rad(phase)
+    x = np.sin(2*np.pi*f*t + phi)
+    plt.plot(t, x, label=f'{phase} deg')
+
+plt.title('Three-Phase Signals at 5 Hz')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude')
+plt.legend()
+plt.grid(True)
+plt.show()` },
+      { label: 'Frequency [25,50,75] দেখো', full: `import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.arange(0, 0.12, 0.0005)
+A = 1
+for f in [25, 50, 75]:
+    x = A * np.sin(2*np.pi*f*t)
+    plt.plot(t, x, label=f'f = {f} Hz')
+
+plt.title('Frequency Variation')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude')
+plt.legend()
+plt.grid(True)
+plt.show()` }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.arange(0, 0.5, 0.002)
+f = 5
+
+for A in [1, 2, 3]:
+    x = A * np.sin(2*np.pi*f*t)
+    plt.plot(t, x, label=f'A = {A}')
+
+plt.title('Exp 1(a): Amplitude Variation')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude')
+plt.grid(True)
+plt.legend()
+plt.show()`
+  },
+  {
+    id: 'exp2_sampling',
+    name: 'Exp 2(a): Sampling & Aliasing (400, 100, 60 Hz)',
+    tweaks: [
+      { label: 'fs=60 (Aliasing) জুম করো', find: 'fs_values = [400, 100, 60]', replace: 'fs_values = [60]' },
+      { label: 'f=80 Hz করে দেখো', find: 'f = 50', replace: 'f = 80' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+f = 50
+A = 3
+fs_values = [400, 100, 60]
+t_cont = np.arange(0, 0.1, 0.0005)
+x_cont = A * np.cos(2*np.pi*f*t_cont)
+
+for i, fs in enumerate(fs_values, 1):
+    ts = np.arange(0, 0.1, 1/fs)
+    xs = A * np.cos(2*np.pi*f*ts)
+    plt.subplot(3, 1, i)
+    plt.plot(t_cont, x_cont, label='Original 50Hz')
+    plt.stem(ts, xs, label=f'fs={fs}Hz')
+    plt.title(f'Sampling frequency = {fs} Hz')
+    plt.grid(True)
+    plt.legend()
+
+plt.show()`
+  },
+  {
+    id: 'exp2_quant',
+    name: 'Ch 5.6: Uniform Quantization (3-bit / 4-bit)',
+    tweaks: [
+      { label: 'B = 2-bit (খসখসে)', find: 'B = 3', replace: 'B = 2' },
+      { label: 'B = 4-bit (মসৃণ)', find: 'B = 3', replace: 'B = 4' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+B = 3
+L = 2**B
+vmin, vmax = -1, 1
+delta = (vmax - vmin) / L
+
+t = np.linspace(0, 1, 250)
+x = 0.9 * np.sin(2*np.pi*3*t)
+levels = vmin + delta/2 + delta*np.arange(L)
+index = np.clip(np.floor((x - vmin)/delta).astype(int), 0, L-1)
+xq = levels[index]
+
+print('Bit depth B =', B, 'Levels L =', L, 'Step delta =', delta)
+plt.plot(t, x, label='Original')
+plt.step(t, xq, label='Quantized')
+plt.title(f'Uniform Quantization ({B}-bit, L={L})')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude')
+plt.legend()
+plt.grid(True)
+plt.show()`
+  },
+  {
+    id: 'exp4_elementary',
+    name: 'Exp 4: Impulse, Step, Ramp, Exponential',
+    tweaks: [
+      { label: 'a = -0.8 (Alternating)', find: 'a = 0.8', replace: 'a = -0.8' },
+      { label: 'a = 1.15 (Growing)', find: 'a = 0.8', replace: 'a = 1.15' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+n = np.arange(-10, 11)
+impulse = (n == 0).astype(int)
+step = (n >= 0).astype(int)
+ramp = n * step
+a = 0.8
+exponential = (a**n) * step
+
+signals = [impulse, step, ramp, exponential]
+titles = ['Unit Impulse', 'Unit Step', 'Unit Ramp', 'Exponential']
+
+for i, (sig, title) in enumerate(zip(signals, titles), 1):
+    plt.subplot(2, 2, i)
+    plt.stem(n, sig)
+    plt.title(title)
+    plt.xlabel('n')
+    plt.grid(True)
+
+plt.show()`
+  },
+  {
+    id: 'exp6_shift_fold',
+    name: 'Exp 6–7: Safe Indexing Shift & Folding',
+    tweaks: [
+      { label: 'Delay by 4 করো', find: 'nd = n + 2', replace: 'nd = n + 4' },
+      { label: 'Advance by 3 করো', find: 'na = n - 2', replace: 'na = n - 3' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+n = np.arange(-5, 6)
+x = np.array([0, 0, 1, 2, 3, 4, 3, 2, 1, 0, 0])
+
+nd = n + 2
+xd = x.copy()
+
+na = n - 2
+xa = x.copy()
+
+nf = -n
+xf = x.copy()
+
+plt.subplot(2, 2, 1)
+plt.stem(n, x)
+plt.title('Original x[n]')
+
+plt.subplot(2, 2, 2)
+plt.stem(nd, xd)
+plt.title('Delay by 2: x[n-2]')
+
+plt.subplot(2, 2, 3)
+plt.stem(na, xa)
+plt.title('Advance by 2: x[n+2]')
+
+plt.subplot(2, 2, 4)
+plt.stem(nf, xf)
+plt.title('Folded: x[-n]')
+plt.show()`
+  },
+  {
+    id: 'exp8_conv',
+    name: 'Exp 8: Manual Nested-Loop Convolution',
+    tweaks: [
+      { label: '🚨 += বদলে = দিয়ে বাগ দেখো', find: 'y[i + j] += x[i] * h[j]', replace: 'y[i + j] = x[i] * h[j]' },
+      { label: 'x=[2,1,3], h=[1,2] (Mock 9)', find: 'x = np.array([1, 2, 3])\nh = np.array([1, 1, 1])', replace: 'x = np.array([2, 1, 3])\nh = np.array([1, 2])' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.array([1, 2, 3])
+h = np.array([1, 1, 1])
+
+N = len(x)
+M = len(h)
+y = np.zeros(N + M - 1)
+
+for i in range(N):
+    for j in range(M):
+        y[i + j] += x[i] * h[j]
+
+print('Manual convolution =', y)
+print('Built-in np.convolve =', np.convolve(x, h, mode='full'))
+
+ny = np.arange(len(y))
+plt.stem(ny, y, label='y[n]')
+plt.title('Linear Convolution (Manual)')
+plt.xlabel('n')
+plt.ylabel('y[n]')
+plt.grid(True)
+plt.show()`
+  },
+  {
+    id: 'exp9_stability',
+    name: 'Exp 9: LTI BIBO Stability (4 a-values)',
+    tweaks: [
+      { label: 'নেগেটিভ a গুলো দেখো', find: 'a_values = [0.5, 0.8, 1.0, 1.2]', replace: 'a_values = [-1.2, -0.8, -0.5, 0.8]' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+n = np.arange(0, 25)
+a_values = [0.5, 0.8, 1.0, 1.2]
+
+for i, a in enumerate(a_values, 1):
+    h = a**n
+    status = 'Stable' if abs(a) < 1 else 'Unstable'
+    print(f'a={a} -> {status} (sum={np.round(np.sum(np.abs(h)), 2)})')
+    plt.subplot(2, 2, i)
+    plt.stem(n, h)
+    plt.title(f'a={a} : {status}')
+    plt.grid(True)
+
+plt.show()`
+  },
+  {
+    id: 'exp10_corr',
+    name: 'Exp 10: Cross-Correlation (Manual & Built-in)',
+    tweaks: [
+      { label: 'x ও y একই দিয়ে Auto-corr দেখো', find: 'y = np.array([0, 1, 2])', replace: 'y = np.array([1, 2, 3])' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.array([1, 2, 3])
+y = np.array([0, 1, 2])
+
+lags = np.arange(-(len(y)-1), len(x))
+r_manual = []
+
+for lag in lags:
+    total = 0
+    for n in range(len(x)):
+        j = n - lag
+        if 0 <= j < len(y):
+            total += x[n] * y[j]
+    r_manual.append(total)
+
+print('Lags:', lags)
+print('Manual correlation:', r_manual)
+print('NumPy correlation:', np.correlate(x, y, mode='full'))
+
+plt.stem(lags, r_manual)
+plt.title('Cross-Correlation')
+plt.xlabel('Lag')
+plt.ylabel('Correlation')
+plt.grid(True)
+plt.show()`
+  },
+  {
+    id: 'exp11_diffeq',
+    name: 'Exp 11: Difference Equation y[n]=0.5x[n]+0.5x[n-1]',
+    tweaks: [
+      { label: '🚨 Boundary চেক বাদ দিয়ে Python x[-1] বাগ দেখো', find: 'x_previous = x[n-1] if n-1 >= 0 else 0', replace: 'x_previous = x[n-1]' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.array([1, 2, 3, 4, 5])
+y = np.zeros(len(x))
+
+for n in range(len(x)):
+    x_previous = x[n-1] if n-1 >= 0 else 0
+    y[n] = 0.5*x[n] + 0.5*x_previous
+
+print('Input:', x)
+print('Output:', y)
+
+idx = np.arange(len(x))
+plt.stem(idx, x, label='Input x[n]')
+plt.stem(idx, y, label='Output y[n]')
+plt.title('Difference Equation System')
+plt.xlabel('n')
+plt.legend()
+plt.grid(True)
+plt.show()`
+  },
+  {
+    id: 'exp12_filters',
+    name: 'Exp 12: 4 Digital Filters (FIR Avg/Diff, IIR LPF/HPF)',
+    tweaks: [
+      { label: 'Step Input দাও', find: 'x = np.cos(7*np.pi*n/8)', replace: 'x = np.where(n >= 20, 1.0, 0.0)' },
+      { label: 'Low-Freq Input দাও', find: 'x = np.cos(7*np.pi*n/8)', replace: 'x = np.cos(np.pi*n/8)' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+N = 60
+n = np.arange(N)
+x = np.cos(7*np.pi*n/8)
+
+def moving_average_6(x):
+    y = np.zeros(len(x))
+    for i in range(len(x)):
+        vals = [x[i-k] for k in range(6) if i-k >= 0]
+        y[i] = sum(vals)/6
+    return y
+
+def differencing_6(x):
+    y = np.zeros(len(x))
+    for i in range(len(x)):
+        old = x[i-5] if i >= 5 else 0
+        y[i] = x[i] - old
+    return y
+
+def recursive_filter(x, feedback):
+    y = np.zeros(len(x))
+    for i in range(len(x)):
+        prev = y[i-1] if i > 0 else 0
+        y[i] = feedback*prev + 0.05*x[i]
+    return y
+
+plt.subplot(2, 2, 1)
+plt.plot(n, x, label='In')
+plt.plot(n, moving_average_6(x), label='6-pt Avg')
+plt.title('6-pt Averaging (FIR LPF)')
+plt.legend()
+
+plt.subplot(2, 2, 2)
+plt.plot(n, x, label='In')
+plt.plot(n, differencing_6(x), label='6-pt Diff')
+plt.title('6-pt Differencing')
+plt.legend()
+
+plt.subplot(2, 2, 3)
+plt.plot(n, x, label='In')
+plt.plot(n, recursive_filter(x, 0.95), label='LPF +0.95')
+plt.title('Recursive LPF')
+plt.legend()
+
+plt.subplot(2, 2, 4)
+plt.plot(n, x, label='In')
+plt.plot(n, recursive_filter(x, -0.95), label='HPF -0.95')
+plt.title('Recursive HPF')
+plt.legend()
+plt.show()`
+  },
+  {
+    id: 'exp13_dft',
+    name: 'Exp 13: Manual DFT (Magnitude, Phase, Power)',
+    tweaks: [
+      { label: 'Frequency bin f0=8 করো', find: 'f0 = 4', replace: 'f0 = 8' },
+      { label: 'N = 16 করো', find: 'N = 32', replace: 'N = 16' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+def dft_manual(x):
+    N = len(x)
+    X = np.zeros(N, dtype=complex)
+    for k in range(N):
+        total = 0
+        for n in range(N):
+            angle = -2*np.pi*k*n/N
+            total += x[n] * (np.cos(angle) + 1j*np.sin(angle))
+        X[k] = total
+    return X
+
+N = 32
+n = np.arange(N)
+f0 = 4
+x = np.cos(2*np.pi*f0*n/N)
+X = dft_manual(x)
+k = np.arange(N)
+
+print('Peak Magnitude =', np.round(np.abs(X)[f0], 2), 'at bin k =', f0)
+plt.subplot(3, 1, 1)
+plt.stem(k, np.abs(X))
+plt.title('Magnitude Spectrum |X[k]|')
+
+plt.subplot(3, 1, 2)
+plt.stem(k, np.angle(X))
+plt.title('Phase Spectrum')
+
+plt.subplot(3, 1, 3)
+plt.stem(k, np.abs(X)**2)
+plt.title('Power Spectrum |X[k]|^2')
+plt.show()`
+  },
+  {
+    id: 'exp14_fft',
+    name: 'Exp 14: Recursive Radix-2 FFT (Divide & Conquer)',
+    tweaks: [
+      { label: 'Cosine 8-pt ইনপুট দাও', find: 'x = np.array([1, 2, 3, 4, 0, 0, 0, 0])', replace: 'x = np.cos(2*np.pi*2*np.arange(8)/8)' }
+    ],
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+def fft_radix2(x):
+    N = len(x)
+    if N == 1:
+        return x
+    X_even = fft_radix2(x[0::2])
+    X_odd = fft_radix2(x[1::2])
+    factor = np.exp(-2j*np.pi*np.arange(N//2)/N)
+    first = X_even + factor*X_odd
+    second = X_even - factor*X_odd
+    return np.concatenate([first, second])
+
+x = np.array([1, 2, 3, 4, 0, 0, 0, 0])
+X = fft_radix2(x)
+print('Radix-2 FFT =', np.round(X, 3))
+print('Magnitude =', np.round(np.abs(X), 3))
+
+plt.stem(np.arange(len(X)), np.abs(X))
+plt.title('Recursive Radix-2 FFT Magnitude')
+plt.xlabel('Frequency bin k')
+plt.ylabel('|X[k]|')
+plt.grid(True)
+plt.show()`
+  }
+];
+
+/* ============================================================================
+   4. LINE-ORDER & TWEAK SIMULATOR CHALLENGES (Tap ▲/▼ to see output change!)
+   ============================================================================ */
+const ORDER_CHALLENGES = [
+  {
+    id: 'fold_shift',
+    title: 'Exp 7: আগে Fold পরে Delay vs আগে Delay পরে Fold',
+    desc: 'লাইন ২ ও ৩-এর অর্ডার বদলে দেখো—আগে Fold করে Delay করলে আর আগে Delay করে Fold করলে গ্রাফ কোন দিকে চলে যায়!',
+    lines: [
+      { id: 'init', text: 'n = np.arange(-2, 4); x = [1, 2, 4, 3, 1, 0]', fixed: true },
+      { id: 'fold', text: 'n = -n          # Step A: Folding (উল্টে দেওয়া)' },
+      { id: 'delay', text: 'n = n + 2       # Step B: Delay by 2 (ডানে সরানো)' }
+    ],
+    evaluate(orderIds) {
+      const baseN = [-2, -1, 0, 1, 2, 3];
+      const x = [1, 2, 4, 3, 1, 0];
+      let n = [...baseN];
+      orderIds.forEach(id => {
+        if (id === 'fold') n = n.map(v => -v);
+        if (id === 'delay') n = n.map(v => v + 2);
+      });
+      const foldIdx = orderIds.indexOf('fold');
+      const delayIdx = orderIds.indexOf('delay');
+      const isFoldFirst = foldIdx < delayIdx;
+      const origN = baseN.map(v => -v + 2);
+      return {
+        isOriginal: isFoldFirst,
+        badge: isFoldFirst ? 'আগে Fold → পরে Delay: x[2−n]' : '⚠️ আগে Delay → পরে Fold: x[−n−2]',
+        explain: isFoldFirst
+          ? '✅ মূল অর্ডার: প্রথমে n = -n করে সিগন্যাল উল্টানো হয়েছে, তারপর +2 করে ডানদিকে ২ ঘর সরানো হয়েছে। পিক (মান 4) এখন n = 2-এ আছে!'
+          : '🔥 দারুণ টুইক! আগে n = n + 2 করে ডানে সরানোর পর n = -n করায় পুরো সিগন্যাল উল্টে বামদিকে চলে গেছে! পিক (মান 4) এখন n = -2-এ! এটাই প্রমাণ করে Fold এবং Shift Commutative নয়।',
+        console: `Original (Fold→Delay) n: [${origN.join(', ')}]\nYour Order            n: [${n.join(', ')}]\nx values               : [${x.join(', ')}]`,
+        series: [
+          { x: origN, y: x, type: 'stem', color: '#475569', label: 'Original (Fold→Delay)' },
+          { x: n, y: x, type: 'stem', color: isFoldFirst ? '#10b981' : '#f43f5e', label: 'Your Order' }
+        ]
+      };
+    }
+  },
+  {
+    id: 'conv_order',
+    title: 'Exp 8: Convolution-এ Reset লাইন লুপের ভেতরে ঢুকে গেলে কী হয়?',
+    desc: 'y = np.zeros(N+M-1) লাইনটি লুপের আগে বনাম লুপের ভেতরে নিলে কী ঘটে দেখো!',
+    lines: [
+      { id: 'zero', text: 'y = np.zeros(5)              # Output অ্যারে ০ দিয়ে ইনিশিয়ালাইজ' },
+      { id: 'loop', text: 'for i in range(3):           # Outer loop (x এর জন্য)' },
+      { id: 'acc', text: '    for j in range(3): y[i+j] += x[i]*h[j]' }
+    ],
+    evaluate(orderIds) {
+      const x = [1, 2, 3], h = [1, 1, 1];
+      const origY = [1, 3, 6, 5, 3];
+      const zIdx = orderIds.indexOf('zero');
+      const lIdx = orderIds.indexOf('loop');
+      const aIdx = orderIds.indexOf('acc');
+      let y = [0, 0, 0, 0, 0];
+      let explain = '', badge = '', isOrig = false;
+      if (zIdx < lIdx && lIdx < aIdx) {
+        y = [...origY]; isOrig = true;
+        badge = '✅ সঠিক অর্ডার: y = [1, 3, 6, 5, 3]';
+        explain = '✅ একদম ঠিক! লুপের আগেই y = zeros(5) তৈরি হয়েছে, তাই সব (i, j) পেয়ার সঠিকভাবে যোগ হতে পেরেছে।';
+      } else if (lIdx < zIdx && zIdx < aIdx) {
+        // Reset happens inside outer loop! Only last i=2 survives
+        y = [0, 0, 3, 3, 3];
+        badge = '🐛 বাগ! লুপের ভেতর Reset হচ্ছে';
+        explain = '🚨 দেখো কী হলো! y = np.zeros(5) লাইনটা outer loop-এর ভেতরে ঢুকে যাওয়ায় প্রতিবার i বাড়ার সাথে সাথে আগের সব যোগফল মুছে ০ হয়ে গেছে! শেষে শুধু i=2-এর মান [0,0,3,3,3] টিকে আছে!';
+      } else if (aIdx < zIdx) {
+        y = [0, 0, 0, 0, 0];
+        badge = '💀 সব আউটপুট মুছে ০ হয়ে গেছে!';
+        explain = '🚨 যোগ করার পরে y = np.zeros(5) চালালে পুরো রেজাল্ট ওভাররাইট হয়ে [0, 0, 0, 0, 0] হয়ে যাবে!';
+      } else {
+        y = [1, 2, 3, 0, 0];
+        badge = '⚠️ লুপ অর্ডার ভাঙা!';
+        explain = '⚠️ Inner calculation লাইনটি outer loop-এর আগে থাকলে i ডিফাইনই হয়নি (NameError / আংশিক হিসাব)!';
+      }
+      return {
+        isOriginal: isOrig, badge, explain,
+        console: `Expected y: [${origY.join(', ')}]\nYour y    : [${y.join(', ')}]`,
+        series: [
+          { x: [0,1,2,3,4], y: origY, type: 'stem', color: '#475569', label: 'Expected [1,3,6,5,3]' },
+          { x: [0,1,2,3,4], y: y, type: 'stem', color: isOrig ? '#10b981' : '#f43f5e', label: 'Your Order' }
+        ]
+      };
+    }
+  },
+  {
+    id: 'iir_update',
+    title: 'Exp 12: Recursive LPF-এ prev = y[i-1] আগে না পরে?',
+    desc: 'y[i] হিসাব করার আগে prev পড়া বনাম y[i] = 0.05*x[i] আগে লিখে ফেলার প্রভাব দেখো!',
+    lines: [
+      { id: 'prev', text: 'prev = y[i-1] if i > 0 else 0   # আগের আউটপুট পড়া' },
+      { id: 'calc', text: 'y[i] = 0.95*prev + 0.05*x[i]    # Recursive LPF আপডেট' },
+      { id: 'scale', text: 'y[i] = y[i] * 1.0               # ফাইনাল আউটপুট স্টোর' }
+    ],
+    evaluate(orderIds) {
+      const N = 25;
+      const n = Array.from({length: N}, (_, i) => i);
+      const x = n.map(i => i >= 5 ? 1.0 : 0.0);
+      const origY = new Array(N).fill(0);
+      for (let i = 0; i < N; i++) origY[i] = 0.95 * (i > 0 ? origY[i-1] : 0) + 0.05 * x[i];
+
+      const pIdx = orderIds.indexOf('prev');
+      const cIdx = orderIds.indexOf('calc');
+      let y = new Array(N).fill(0);
+      let isOrig = pIdx < cIdx;
+      if (isOrig) {
+        y = [...origY];
+      } else {
+        // prev used before updating (stale prev = 0 initially, delayed by 1 more step or broken)
+        let prev = 0;
+        for (let i = 0; i < N; i++) {
+          y[i] = 0.95 * prev + 0.05 * x[i];
+          prev = (i > 0 ? y[i-1] : 0); // 2-step lag!
+        }
+      }
+      return {
+        isOriginal: isOrig,
+        badge: isOrig ? '✅ সঠিক 1-Step Feedback' : '⚠️ Stale prev — ২ ধাপ পিছিয়ে গেছে!',
+        explain: isOrig
+          ? '✅ সঠিক! প্রথমে y[i-1] থেকে prev নেওয়া হয়েছে, তারপর y[i] = 0.95*prev + 0.05*x[i] আপডেট হয়েছে। Step ইনপুটে মসৃণ চার্জিং কার্ভ দেখা যাচ্ছে।'
+          : '🔥 দেখো কী হলো! prev আপডেটটা y[i] হিসাব করার পরে চলে যাওয়ায় প্রতিবার একধাপ পুরোনো (y[i-2]) ভ্যালু ব্যবহার হচ্ছে—ফলে ফিল্টারের রেসপন্স ধীর ও বিকৃত হয়ে গেছে!',
+        console: `y[10] Expected: ${origY[10].toFixed(4)} | Your Order: ${y[10].toFixed(4)}\ny[24] Expected: ${origY[24].toFixed(4)} | Your Order: ${y[24].toFixed(4)}`,
+        series: [
+          { x: n, y: origY, type: 'plot', color: '#475569', label: 'Expected LPF' },
+          { x: n, y: y, type: 'plot', color: isOrig ? '#10b981' : '#f59e0b', label: 'Your Order' }
+        ]
+      };
+    }
+  }
+];
+
+/* ============================================================================
+   5. COMMON PYTHON MISTAKES (FROM CHAPTER 16) & FULL VIVA BANK (CHAPTER 17)
+   ============================================================================ */
+const COMMON_MISTAKES = [
+  { wrong: 'pi লিখে দেওয়া', why: 'Python সরাসরি pi চিনবে না (NameError)', fix: 'np.pi' },
+  { wrong: 'x^2 লেখা', why: '^ হলো Bitwise XOR অপারেটর', fix: 'x**2' },
+  { wrong: 'Array index 1 থেকে শুরু ভাবা', why: 'Python index 0 থেকে শুরু হয়', fix: 'x[0] প্রথম element' },
+  { wrong: 'stem-এর বদলে plot', why: 'Discrete sample visually ভুল বোঝাতে পারে', fix: 'plt.stem(n, x)' },
+  { wrong: 'loop-এ y[i+j] = ...', why: 'আগের যোগফল overwrite হয়ে যায়', fix: 'y[i+j] += ...' },
+  { wrong: 'np.fft.fft() দিয়ে manual FFT', why: 'Manual implementation হয় না, মার্কস কাটা যায়', fix: 'Recursive even/odd split' },
+  { wrong: 'fs < 2fmax নেওয়া', why: 'Aliasing ঘটে, আসল ফ্রিকোয়েন্সি হারায়', fix: 'fs >= 2*fmax' },
+  { wrong: 'n-1 boundary চেক না দেওয়া', why: 'Python-এ x[-1] শেষ এলিমেন্ট নিয়ে নেয়!', fix: 'if n > 0 else 0' }
+];
+
+const EXTRA_VIVAS = [
+  { q: 'What is a signal?', a: 'A measurable quantity that carries information (যেমন sound, ECG, temperature)।' },
+  { q: 'What is sampling?', a: 'Continuous-time signal থেকে নির্দিষ্ট সময় পরপর sample নেওয়া।' },
+  { q: 'What is sampling frequency?', a: 'প্রতি second-এ নেওয়া sample-এর সংখ্যা; এর unit Hertz (Hz)।' },
+  { q: 'What is ADC?', a: 'Analog-to-Digital Converter — analog signal-কে digital binary data-তে রূপান্তর করে।' },
+  { q: 'What is unit step?', a: 'u[n] = 1 for n ≥ 0 এবং 0 for n < 0।' },
+  { q: 'What is convolution?', a: 'দুটি sequence-এর weighted overlap sum; LTI system-এর output নির্ণয়ে ব্যবহৃত হয়।' },
+  { q: 'What is BIBO stability?', a: 'Bounded input দিলে bounded output পাওয়া (Σ|h[n]| < ∞)।' },
+  { q: 'What is a difference equation?', a: 'বর্তমান ও পূর্ববর্তী input-output sample-এর গাণিতিক সম্পর্ক।' },
+  { q: 'What is Z-transform?', a: 'Discrete-time sequence-এর complex frequency-domain representation।' },
+  { q: 'What does LPF do?', a: 'Low frequency pass করে এবং high frequency attenuate (কমায়) করে।' },
+  { q: 'What does HPF do?', a: 'High frequency pass করে এবং low frequency attenuate করে।' },
+  { q: 'Why is rectangular window used?', a: 'Finite segment select করার জন্য; DFT/FFT analysis-এর আগে data কেটে নেওয়া হয়।' }
+];
+
+const ACHIEVEMENTS = [
+  { id: 'first_blood', ico: '🚀', name: 'Signal Ignition', desc: 'প্রথম লেভেল কমপ্লিট করো' },
+  { id: 'code_tweaker', ico: '🧪', name: 'Code Hacker', desc: 'ল্যাবে ৩ বার কোড রান করো' },
+  { id: 'combo_5', ico: '🔥', name: 'On Fire 5x', desc: 'টানা ৫টি প্রশ্নের সঠিক উত্তর' },
+  { id: 'halfway', ico: '⚡', name: 'Nyquist Master', desc: '৬টি লেভেল কমপ্লিট করো' },
+  { id: 'viva_pro', ico: '🎤', name: 'Viva Ready', desc: '১০টি ভাইভা কার্ড মাস্টার করো' },
+  { id: 'order_lab', ico: '🔀', name: 'Logic Twister', desc: 'লাইন অদল-বদল এক্সপেরিমেন্ট চালাও' },
+  { id: 'blitz_hero', ico: '⏱️', name: 'Blitz Survivor', desc: '৬০-সেকেন্ড ব্লিটজে ৫০+ XP পাও' },
+  { id: 'fft_boss', ico: '👑', name: 'FFT Grandmaster', desc: '১২টি লেভেলই কমপ্লিট করো' }
+];
+
+/* ============================================================================
+   6. PERSISTENT GAME STATE & TRACKING ENGINE
+   ============================================================================ */
+const STORAGE_KEY = 'dsp_lab_quest_v1';
+const defaultState = () => ({
+  xp: 0,
+  streak: 1,
+  lastPlayDay: new Date().toDateString(),
+  hearts: 5,
+  combo: 0,
+  maxCombo: 0,
+  unlockAll: false,
+  completedLevels: {},   // { [id]: { stars: 1..3, stages: [bool,bool,bool,bool] } }
+  quizStats: { right: 0, total: 0 },
+  weakTopics: {},        // { [levelId]: wrongCount }
+  codeRuns: 0,
+  orderTweaks: 0,
+  vivaMastered: {},      // { [key]: true }
+  badges: {},            // { [badgeId]: true }
+  dailyQuestsClaimed: {} // { [questId]: true }
+});
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const merged = { ...defaultState(), ...parsed };
+    // Daily streak check
+    const today = new Date().toDateString();
+    if (merged.lastPlayDay !== today) {
+      const diff = (new Date(today) - new Date(merged.lastPlayDay)) / 86400000;
+      merged.streak = diff === 1 ? merged.streak + 1 : 1;
+      merged.lastPlayDay = today;
+      merged.dailyQuestsClaimed = {};
+    }
+    return merged;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  checkAchievements();
+  updateHUD();
+}
+
+function getRank(xp) {
+  if (xp >= 1600) return '👑 FFT Grandmaster';
+  if (xp >= 1100) return '🎛️ Filter Architect';
+  if (xp >= 650) return '⚙️ LTI Engineer';
+  if (xp >= 280) return '📡 Wave Hacker';
+  return '🎯 Signal Rookie';
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function addXP(amount, reason = '') {
+  const mult = state.combo >= 5 ? 2 : state.combo >= 3 ? 1.5 : 1;
+  const gained = Math.round(amount * mult);
+  state.xp += gained;
+  saveState();
+  showToast(`+${gained} XP${mult > 1 ? ` (${mult}x Combo!)` : ''}${reason ? ' — ' + reason : ''}`);
+}
+
+function checkAchievements() {
+  const doneCount = Object.values(state.completedLevels).filter(v => v && v.stars > 0).length;
+  const vivaCount = Object.keys(state.vivaMastered).length;
+  const unlock = (id) => {
+    if (!state.badges[id]) {
+      state.badges[id] = true;
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (a) showToast(`🏆 ব্যাজ আনলক: ${a.name}!`);
+    }
+  };
+  if (doneCount >= 1) unlock('first_blood');
+  if (state.codeRuns >= 3) unlock('code_tweaker');
+  if (state.maxCombo >= 5) unlock('combo_5');
+  if (doneCount >= 6) unlock('halfway');
+  if (vivaCount >= 10) unlock('viva_pro');
+  if (state.orderTweaks >= 1) unlock('order_lab');
+  if (doneCount >= 12) unlock('fft_boss');
+}
+
+function updateHUD() {
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudXp').textContent = state.xp;
+  document.getElementById('hudHearts').textContent = state.hearts;
+  document.getElementById('rankBadge').textContent = getRank(state.xp);
+  const mult = state.combo >= 5 ? '2x 🔥' : state.combo >= 3 ? '1.5x ⚡' : '1x';
+  document.getElementById('comboBadge').textContent = `Combo: ${state.combo} (${mult})`;
+
+  const doneCount = Object.values(state.completedLevels).filter(v => v && v.stars > 0).length;
+  const totalStars = Object.values(state.completedLevels).reduce((s, v) => s + (v.stars || 0), 0);
+  const vivaCount = Object.keys(state.vivaMastered).length;
+  const readiness = Math.min(100, Math.round((doneCount / 12) * 65 + Math.min(1, state.codeRuns / 6) * 20 + Math.min(1, vivaCount / 15) * 15));
+
+  document.getElementById('readinessPct').textContent = readiness + '%';
+  document.getElementById('readinessBar').style.width = readiness + '%';
+  document.getElementById('levelsDoneTxt').textContent = `${doneCount} / 12 লেভেল কমপ্লিট`;
+  document.getElementById('starsTotalTxt').textContent = `⭐ ${totalStars} / 36`;
+}
+
+/* ============================================================================
+   7. CRISP HIGH-DPI HTML5 CANVAS PLOTTER (Supports Subplots, Plot, Stem, Step)
+   ============================================================================ */
+function drawPlots(canvas, subplots) {
+  if (!canvas) return;
+  const parent = canvas.parentElement;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(260, parent.clientWidth);
+  const h = Math.max(200, parent.clientHeight);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // Background
+  ctx.fillStyle = '#060b14';
+  ctx.fillRect(0, 0, w, h);
+
+  if (!subplots || !subplots.length) {
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('প্লট দেখানোর জন্য Run Code ক্লিক করো', w / 2, h / 2);
+    return;
+  }
+
+  // Determine grid layout
+  const maxRows = Math.max(...subplots.map(s => s.rows || 1));
+  const maxCols = Math.max(...subplots.map(s => s.cols || 1));
+  const cellW = w / maxCols;
+  const cellH = h / maxRows;
+
+  const palette = ['#06b6d4', '#f59e0b', '#10b981', '#a78bfa', '#f43f5e', '#38bdf8'];
+
+  subplots.forEach((sp, spIdx) => {
+    const idx = (sp.index || (spIdx + 1)) - 1;
+    const r = Math.floor(idx / maxCols);
+    const c = idx % maxCols;
+    const ox = c * cellW;
+    const oy = r * cellH;
+    const padL = 42, padR = 14, padT = 26, padB = 26;
+    const pw = Math.max(40, cellW - padL - padR);
+    const ph = Math.max(35, cellH - padT - padB);
+
+    // Subplot border
+    ctx.strokeStyle = 'rgba(38, 53, 80, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(ox + 2, oy + 2, cellW - 4, cellH - 4);
+
+    // Gather bounds
+    let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+    sp.series.forEach(ser => {
+      for (let i = 0; i < ser.x.length; i++) {
+        const xv = Number(ser.x[i]), yv = Number(ser.y[i]);
+        if (!isFinite(xv) || !isFinite(yv)) continue;
+        if (xv < xMin) xMin = xv;
+        if (xv > xMax) xMax = xv;
+        if (yv < yMin) yMin = yv;
+        if (yv > yMax) yMax = yv;
+      }
+    });
+
+    if (!isFinite(xMin)) { xMin = 0; xMax = 1; yMin = -1; yMax = 1; }
+    if (xMin === xMax) { xMin -= 1; xMax += 1; }
+    if (yMin === yMax) { yMin -= 1; yMax += 1; }
+    const yPad = (yMax - yMin) * 0.14;
+    yMin -= yPad; yMax += yPad;
+
+    const mapX = v => ox + padL + ((v - xMin) / (xMax - xMin)) * pw;
+    const mapY = v => oy + padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const gy = oy + padT + (ph * g) / 4;
+      ctx.beginPath(); ctx.moveTo(ox + padL, gy); ctx.lineTo(ox + padL + pw, gy); ctx.stroke();
+      const gx = ox + padL + (pw * g) / 4;
+      ctx.beginPath(); ctx.moveTo(gx, oy + padT); ctx.lineTo(gx, oy + padT + ph); ctx.stroke();
+    }
+
+    // Zero baseline
+    if (yMin <= 0 && yMax >= 0) {
+      const zy = mapY(0);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(ox + padL, zy); ctx.lineTo(ox + padL + pw, zy); ctx.stroke();
+    }
+
+    // Y ticks
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.textAlign = 'right';
+    [yMax, (yMax + yMin) / 2, yMin].forEach((val, ti) => {
+      const ty = oy + padT + (ph * ti) / 2 + 3;
+      ctx.fillText(Math.abs(val) >= 100 ? val.toFixed(0) : val.toFixed(1), ox + padL - 5, ty);
+    });
+
+    // X ticks
+    ctx.textAlign = 'center';
+    [xMin, (xMin + xMax) / 2, xMax].forEach((val, ti) => {
+      const tx = ox + padL + (pw * ti) / 2;
+      ctx.fillText(Number.isInteger(val) ? String(val) : val.toFixed(2), tx, oy + padT + ph + 14);
+    });
+
+    // Title
+    if (sp.title) {
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 11.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sp.title, ox + padL + pw / 2, oy + 16);
+    }
+
+    // Draw each series
+    sp.series.forEach((ser, sIdx) => {
+      const col = ser.color || palette[sIdx % palette.length];
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+
+      if (ser.type === 'stem') {
+        const baseY = mapY(Math.max(yMin, Math.min(yMax, 0)));
+        ctx.lineWidth = 1.8;
+        for (let i = 0; i < ser.x.length; i++) {
+          const px = mapX(ser.x[i]), py = mapY(ser.y[i]);
+          if (!isFinite(px) || !isFinite(py)) continue;
+          ctx.beginPath(); ctx.moveTo(px, baseY); ctx.lineTo(px, py); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (ser.type === 'step') {
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < ser.x.length; i++) {
+          const px = mapX(ser.x[i]), py = mapY(ser.y[i]);
+          if (i === 0) ctx.moveTo(px, py);
+          else {
+            const prevY = mapY(ser.y[i - 1]);
+            ctx.lineTo(px, prevY);
+            ctx.lineTo(px, py);
+          }
+        }
+        ctx.stroke();
+      } else {
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < ser.x.length; i++) {
+          const px = mapX(ser.x[i]), py = mapY(ser.y[i]);
+          if (!isFinite(px) || !isFinite(py)) continue;
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    });
+
+    // Legend
+    const labeled = sp.series.filter(s => s.label);
+    if (labeled.length) {
+      let lx = ox + padL + 8;
+      const ly = oy + padT + 10;
+      ctx.font = '600 10px sans-serif';
+      ctx.textAlign = 'left';
+      labeled.forEach((ser, idx2) => {
+        const col = ser.color || palette[idx2 % palette.length];
+        ctx.fillStyle = col;
+        ctx.fillRect(lx, ly - 6, 8, 8);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(ser.label, lx + 11, ly + 1);
+        lx += ctx.measureText(ser.label).width + 20;
+      });
+    }
+  });
+}
+
+/* ============================================================================
+   8. IN-BROWSER PYTHON-DSP INTERPRETER (NUMPY + MATPLOTLIB + RECURSION!)
+   ============================================================================ */
+const DSPPythonRunner = (() => {
+  // Complex number helper
+  class C {
+    constructor(re, im = 0) { this.re = re; this.im = im; }
+    toString() {
+      const r = Number(this.re.toFixed(4));
+      const i = Number(this.im.toFixed(4));
+      if (Math.abs(i) < 1e-9) return String(r);
+      return `${r}${i >= 0 ? '+' : ''}${i}j`;
+    }
+  }
+  const isC = v => v instanceof C;
+  const toC = v => isC(v) ? v : new C(Number(v), 0);
+
+  function add(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => add(v, b[i]));
+      if (Array.isArray(a)) return a.map(v => add(v, b));
+      return b.map(v => add(a, v));
+    }
+    if (isC(a) || isC(b)) { const x = toC(a), y = toC(b); return new C(x.re + y.re, x.im + y.im); }
+    return a + b;
+  }
+  function sub(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => sub(v, b[i]));
+      if (Array.isArray(a)) return a.map(v => sub(v, b));
+      return b.map(v => sub(a, v));
+    }
+    if (isC(a) || isC(b)) { const x = toC(a), y = toC(b); return new C(x.re - y.re, x.im - y.im); }
+    return a - b;
+  }
+  function mul(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => mul(v, b[i]));
+      if (Array.isArray(a)) return a.map(v => mul(v, b));
+      return b.map(v => mul(a, v));
+    }
+    if (isC(a) || isC(b)) { const x = toC(a), y = toC(b); return new C(x.re*y.re - x.im*y.im, x.re*y.im + x.im*y.re); }
+    return a * b;
+  }
+  function div(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => div(v, b[i]));
+      if (Array.isArray(a)) return a.map(v => div(v, b));
+      return b.map(v => div(a, v));
+    }
+    if (isC(a) || isC(b)) {
+      const x = toC(a), y = toC(b), d = y.re*y.re + y.im*y.im;
+      return new C((x.re*y.re + x.im*y.im)/d, (x.im*y.re - x.re*y.im)/d);
+    }
+    return a / b;
+  }
+  function pow(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => pow(v, b[i]));
+      if (Array.isArray(a)) return a.map(v => pow(v, b));
+      return b.map(v => pow(a, v));
+    }
+    return Math.pow(a, b);
+  }
+  function neg(a) {
+    if (Array.isArray(a)) return a.map(neg);
+    if (isC(a)) return new C(-a.re, -a.im);
+    return -a;
+  }
+  function cmp(a, b, op) {
+    if (Array.isArray(a)) return attachMethods(a.map((v, i) => cmp(v, Array.isArray(b) ? b[i] : b, op)));
+    if (op === '==') return a === b;
+    if (op === '!=') return a !== b;
+    if (op === '>=') return a >= b;
+    if (op === '<=') return a <= b;
+    if (op === '>') return a > b;
+    if (op === '<') return a < b;
+    return false;
+  }
+  function attachMethods(arr) {
+    if (!Array.isArray(arr)) return arr;
+    arr.copy = () => attachMethods(arr.slice());
+    arr.append = (v) => { arr.push(v); };
+    arr.astype = (t) => attachMethods(arr.map(v => t === 'int' ? (v ? (typeof v === 'boolean' ? 1 : Math.trunc(v)) : 0) : Number(v)));
+    return arr;
+  }
+  function fmtVal(v) {
+    if (Array.isArray(v)) return '[' + v.map(fmtVal).join(', ') + ']';
+    if (isC(v)) return v.toString();
+    if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(4)));
+    return String(v);
+  }
+
+  function createEnv() {
+    const logs = [];
+    const subplotsMap = new Map();
+    let curSub = { rows: 1, cols: 1, index: 1 };
+
+    function getSub() {
+      const key = `${curSub.rows}-${curSub.cols}-${curSub.index}`;
+      if (!subplotsMap.has(key)) {
+        subplotsMap.set(key, { rows: curSub.rows, cols: curSub.cols, index: curSub.index, title: '', series: [] });
+      }
+      return subplotsMap.get(key);
+    }
+
+    const np = {
+      pi: Math.PI,
+      array: (a) => attachMethods(Array.isArray(a) ? a.slice() : [a]),
+      asarray: (a) => attachMethods(Array.isArray(a) ? a.slice() : [a]),
+      arange: (start, stop, step) => {
+        if (stop === undefined) { stop = start; start = 0; }
+        if (step === undefined) step = 1;
+        const out = [];
+        const limit = 4000;
+        if (step > 0) {
+          for (let v = start; v < stop - 1e-12 && out.length < limit; v += step) out.push(Number(v.toFixed(10)));
+        } else if (step < 0) {
+          for (let v = start; v > stop + 1e-12 && out.length < limit; v += step) out.push(Number(v.toFixed(10)));
+        }
+        return attachMethods(out);
+      },
+      linspace: (start, stop, num = 50) => {
+        const out = [];
+        if (num <= 1) return attachMethods([start]);
+        const step = (stop - start) / (num - 1);
+        for (let i = 0; i < num; i++) out.push(start + step * i);
+        return attachMethods(out);
+      },
+      zeros: (n) => attachMethods(new Array(Number(n)).fill(0)),
+      ones: (n) => attachMethods(new Array(Number(n)).fill(1)),
+      sin: (x) => Array.isArray(x) ? attachMethods(x.map(Math.sin)) : Math.sin(x),
+      cos: (x) => Array.isArray(x) ? attachMethods(x.map(Math.cos)) : Math.cos(x),
+      exp: (x) => {
+        const fn = v => isC(v) ? new C(Math.exp(v.re)*Math.cos(v.im), Math.exp(v.re)*Math.sin(v.im)) : Math.exp(v);
+        return Array.isArray(x) ? attachMethods(x.map(fn)) : fn(x);
+      },
+      abs: (x) => {
+        const fn = v => isC(v) ? Math.hypot(v.re, v.im) : Math.abs(v);
+        return Array.isArray(x) ? attachMethods(x.map(fn)) : fn(x);
+      },
+      angle: (x) => {
+        const fn = v => isC(v) ? Math.atan2(v.im, v.re) : Math.atan2(0, v);
+        return Array.isArray(x) ? attachMethods(x.map(fn)) : fn(x);
+      },
+      round: (x, d = 0) => {
+        const p = Math.pow(10, d);
+        const fn = v => isC(v) ? new C(Math.round(v.re*p)/p, Math.round(v.im*p)/p) : Math.round(v*p)/p;
+        return Array.isArray(x) ? attachMethods(x.map(fn)) : fn(x);
+      },
+      sum: (x) => Array.isArray(x) ? x.reduce((a, b) => add(a, b), 0) : x,
+      floor: (x) => Array.isArray(x) ? attachMethods(x.map(Math.floor)) : Math.floor(x),
+      clip: (x, lo, hi) => Array.isArray(x) ? attachMethods(x.map(v => Math.max(lo, Math.min(hi, v)))) : Math.max(lo, Math.min(hi, x)),
+      deg2rad: (d) => Array.isArray(d) ? attachMethods(d.map(v => v * Math.PI / 180)) : d * Math.PI / 180,
+      where: (cond, a, b) => attachMethods(cond.map((c, i) => c ? (Array.isArray(a) ? a[i] : a) : (Array.isArray(b) ? b[i] : b))),
+      concatenate: (list) => attachMethods(list.reduce((acc, cur) => acc.concat(cur), [])),
+      convolve: (a, b) => {
+        const out = new Array(a.length + b.length - 1).fill(0);
+        for (let i = 0; i < a.length; i++)
+          for (let j = 0; j < b.length; j++) out[i + j] += a[i] * b[j];
+        return attachMethods(out);
+      },
+      correlate: (a, b) => {
+        const out = [];
+        for (let lag = -(b.length - 1); lag < a.length; lag++) {
+          let s = 0;
+          for (let n = 0; n < a.length; n++) {
+            const j = n - lag;
+            if (j >= 0 && j < b.length) s += a[n] * b[j];
+          }
+          out.push(s);
+        }
+        return attachMethods(out);
+      },
+      fft: {
+        fft: (x) => {
+          const N = x.length;
+          const out = [];
+          for (let k = 0; k < N; k++) {
+            let s = new C(0, 0);
+            for (let n = 0; n < N; n++) {
+              const ang = -2 * Math.PI * k * n / N;
+              s = add(s, mul(x[n], new C(Math.cos(ang), Math.sin(ang))));
+            }
+            out.push(s);
+          }
+          return attachMethods(out);
+        }
+      }
+    };
+
+    const plt = {
+      figure: () => {},
+      subplot: (r, c, idx) => { curSub = { rows: r, cols: c, index: idx }; },
+      plot: (x, y, kwargs = {}) => {
+        if (y === undefined || (typeof y === 'object' && !Array.isArray(y))) {
+          kwargs = y || {}; y = x; x = np.arange(y.length);
+        }
+        getSub().series.push({ x: Array.from(x), y: Array.from(y).map(v => isC(v) ? v.re : v), type: 'plot', label: kwargs.label || '' });
+      },
+      stem: (x, y, kwargs = {}) => {
+        if (y === undefined || (typeof y === 'object' && !Array.isArray(y))) {
+          kwargs = y || {}; y = x; x = np.arange(y.length);
+        }
+        getSub().series.push({ x: Array.from(x), y: Array.from(y).map(v => isC(v) ? v.re : v), type: 'stem', label: kwargs.label || '' });
+      },
+      step: (x, y, kwargs = {}) => {
+        getSub().series.push({ x: Array.from(x), y: Array.from(y), type: 'step', label: kwargs.label || '' });
+      },
+      title: (t) => { getSub().title = String(t); },
+      xlabel: () => {}, ylabel: () => {}, grid: () => {}, legend: () => {}, tight_layout: () => {}, suptitle: () => {}, show: () => {}
+    };
+
+    const builtins = {
+      np, plt,
+      int: 'int', float: 'float', complex: 'complex',
+      len: (a) => a.length,
+      sum: (a) => a.reduce((s, v) => add(s, v), 0),
+      abs: (x) => np.abs(x),
+      range: (a, b, c = 1) => {
+        if (b === undefined) { b = a; a = 0; }
+        const out = [];
+        for (let i = a; i < b; i += c) out.push(i);
+        return out;
+      },
+      enumerate: (arr, start = 0) => arr.map((v, i) => [i + start, v]),
+      zip: (a, b) => a.map((v, i) => [v, b[i]]),
+      print: (...args) => logs.push(args.map(fmtVal).join(' '))
+    };
+    return { builtins, logs, subplotsMap };
+  }
+
+  // Recursive descent expression evaluator supporting Python syntax & NumPy ops
+  function evalExpr(expr, scope) {
+    expr = expr.trim();
+    if (!expr) return undefined;
+
+    // Inline ternary: A if COND else B (top-level only)
+    const tern = splitTopKeyword(expr, ' if ', ' else ');
+    if (tern) {
+      return evalExpr(tern.cond, scope) ? evalExpr(tern.a, scope) : evalExpr(tern.b, scope);
+    }
+
+    // List comprehension: [expr for var in iter (if cond)?]
+    if (expr.startsWith('[') && expr.endsWith(']')) {
+      const inner = expr.slice(1, -1).trim();
+      const compMatch = inner.match(/^(.+?)\s+for\s+([a-zA-Z_]\w*)\s+in\s+(.+?)(?:\s+if\s+(.+))?$/);
+      if (compMatch && isBalanced(compMatch[1])) {
+        const [, bodyExpr, varName, iterExpr, condExpr] = compMatch;
+        const it = evalExpr(iterExpr, scope);
+        const res = [];
+        for (const val of it) {
+          const local = Object.create(scope);
+          local[varName] = val;
+          if (!condExpr || evalExpr(condExpr, local)) res.push(evalExpr(bodyExpr, local));
+        }
+        return attachMethods(res);
+      }
+    }
+
+    // Chained comparison: a <= b < c
+    const chain = splitComparisons(expr);
+    if (chain) {
+      if (chain.ops.length === 1) {
+        return cmp(evalExpr(chain.parts[0], scope), evalExpr(chain.parts[1], scope), chain.ops[0]);
+      }
+      for (let i = 0; i < chain.ops.length; i++) {
+        if (!cmp(evalExpr(chain.parts[i], scope), evalExpr(chain.parts[i + 1], scope), chain.ops[i])) return false;
+      }
+      return true;
+    }
+
+    // Addition / Subtraction (left-to-right, lowest precedence after cmp)
+    const addSplit = splitBinaryRight(expr, ['+', '-']);
+    if (addSplit) {
+      const L = evalExpr(addSplit.left, scope);
+      const R = evalExpr(addSplit.right, scope);
+      return addSplit.op === '+' ? add(L, R) : sub(L, R);
+    }
+
+    // Multiplication / Division / Floor-div / Mod
+    const mulSplit = splitBinaryRight(expr, ['//', '*', '/', '%']);
+    if (mulSplit) {
+      const L = evalExpr(mulSplit.left, scope);
+      const R = evalExpr(mulSplit.right, scope);
+      if (mulSplit.op === '*') return mul(L, R);
+      if (mulSplit.op === '/') return div(L, R);
+      if (mulSplit.op === '//') return Math.floor(L / R);
+      if (mulSplit.op === '%') return L % R;
+    }
+
+    // Bitwise XOR ^ (so students actually see the x^2 bug!)
+    const xorSplit = splitBinaryRight(expr, ['^']);
+    if (xorSplit) {
+      const L = evalExpr(xorSplit.left, scope);
+      const R = evalExpr(xorSplit.right, scope);
+      if (Array.isArray(L)) return attachMethods(L.map(v => Math.trunc(v) ^ Math.trunc(R)));
+      return Math.trunc(L) ^ Math.trunc(R);
+    }
+
+    // Unary minus / plus
+    if (expr.startsWith('-')) return neg(evalExpr(expr.slice(1), scope));
+    if (expr.startsWith('+')) return evalExpr(expr.slice(1), scope);
+
+    // Power **
+    const powSplit = splitBinaryLeft(expr, ['**']);
+    if (powSplit) {
+      return pow(evalExpr(powSplit.left, scope), evalExpr(powSplit.right, scope));
+    }
+
+    // Parenthesized expression
+    if (expr.startsWith('(') && expr.endsWith(')') && matchingClose(expr, 0) === expr.length - 1) {
+      return evalExpr(expr.slice(1, -1), scope);
+    }
+
+    // List literal
+    if (expr.startsWith('[') && expr.endsWith(']') && matchingClose(expr, 0) === expr.length - 1) {
+      const inner = expr.slice(1, -1).trim();
+      if (!inner) return attachMethods([]);
+      return attachMethods(splitTopComma(inner).map(p => evalExpr(p, scope)));
+    }
+
+    // f-string
+    if ((expr.startsWith("f'") && expr.endsWith("'")) || (expr.startsWith('f"') && expr.endsWith('"'))) {
+      const raw = expr.slice(2, -1);
+      return raw.replace(/\{([^}]+)\}/g, (_, code) => {
+        const [ex, fmt] = code.split(':');
+        const val = evalExpr(ex, scope);
+        if (fmt && fmt.endsWith('f')) {
+          const dec = parseInt(fmt.replace('.', ''), 10) || 2;
+          return Number(val).toFixed(dec);
+        }
+        return fmtVal(val);
+      });
+    }
+
+    // String literal
+    if ((expr.startsWith("'") && expr.endsWith("'")) || (expr.startsWith('"') && expr.endsWith('"'))) {
+      return expr.slice(1, -1);
+    }
+
+    // Imaginary literal like 1j, 2j
+    if (/^\d+(\.\d+)?j$/.test(expr)) return new C(0, parseFloat(expr));
+
+    // Number literal
+    if (/^\d+(\.\d+)?(e[+-]?\d+)?$/i.test(expr)) return parseFloat(expr);
+
+    // Boolean
+    if (expr === 'True') return true;
+    if (expr === 'False') return false;
+
+    // Postfix chain: calls (), indexing [], attributes .attr
+    return evalPostfix(expr, scope);
+  }
+
+  function evalPostfix(expr, scope) {
+    // Parse base identifier or parenthesized/bracketed start, then postfix ops
+    let i = 0;
+    let val;
+    if (expr[0] === '(' || expr[0] === '[') {
+      const end = matchingClose(expr, 0);
+      val = evalExpr(expr.slice(0, end + 1), scope);
+      i = end + 1;
+    } else {
+      const m = expr.match(/^[a-zA-Z_]\w*/);
+      if (!m) throw new Error(`অচেনা এক্সপ্রেশন: ${expr}`);
+      const name = m[0];
+      if (!(name in scope)) {
+        if (name === 'pi') throw new Error(`NameError: 'pi' is not defined! (টিপ: np.pi ব্যবহার করো)`);
+        throw new Error(`NameError: '${name}' is not defined`);
+      }
+      val = scope[name];
+      i = name.length;
+    }
+
+    while (i < expr.length) {
+      if (expr[i] === '.') {
+        const m = expr.slice(i + 1).match(/^[a-zA-Z_]\w*/);
+        if (!m) throw new Error(`Invalid attribute near ${expr.slice(i)}`);
+        const prop = m[0];
+        if (val == null || !(prop in val)) throw new Error(`AttributeError: '${prop}' পাওয়া যায়নি`);
+        const parentObj = val;
+        val = val[prop];
+        if (typeof val === 'function') val = val.bind(parentObj);
+        i += 1 + prop.length;
+      } else if (expr[i] === '(') {
+        const end = matchingClose(expr, i);
+        const argStr = expr.slice(i + 1, end).trim();
+        const posArgs = [];
+        const kwArgs = {};
+        if (argStr) {
+          splitTopComma(argStr).forEach(a => {
+            const eqIdx = findTopAssign(a);
+            if (eqIdx !== -1) {
+              const k = a.slice(0, eqIdx).trim();
+              const v = evalExpr(a.slice(eqIdx + 1), scope);
+              kwArgs[k] = v;
+            } else {
+              posArgs.push(evalExpr(a, scope));
+            }
+          });
+        }
+        if (typeof val !== 'function') throw new Error(`TypeError: এটি কল করা যায় না`);
+        val = Object.keys(kwArgs).length ? val(...posArgs, kwArgs) : val(...posArgs);
+        i = end + 1;
+      } else if (expr[i] === '[') {
+        const end = matchingClose(expr, i);
+        const idxStr = expr.slice(i + 1, end).trim();
+        if (idxStr.includes(':')) {
+          const parts = idxStr.split(':').map(p => p.trim() === '' ? null : evalExpr(p, scope));
+          const start = parts[0] ?? 0;
+          const stop = parts[1] ?? val.length;
+          const step = parts[2] ?? 1;
+          const res = [];
+          for (let k = start; k < stop; k += step) res.push(val[k]);
+          val = attachMethods(res);
+        } else {
+          const idx = evalExpr(idxStr, scope);
+          if (Array.isArray(idx)) {
+            val = attachMethods(idx.map(k => val[k < 0 ? val.length + k : k]));
+          } else {
+            const realIdx = idx < 0 ? val.length + idx : idx;
+            if (realIdx < 0 || realIdx >= val.length) throw new Error(`IndexError: index ${idx} out of bounds (length ${val.length})`);
+            val = val[realIdx];
+          }
+        }
+        i = end + 1;
+      } else {
+        break;
+      }
+    }
+    return val;
+  }
+
+  // Parsing helpers
+  function isBalanced(s) {
+    let d = 0, q = null;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === q && s[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') q = c;
+      else if (c === '(' || c === '[' || c === '{') d++;
+      else if (c === ')' || c === ']' || c === '}') d--;
+    }
+    return d === 0 && !q;
+  }
+
+  function matchingClose(s, start) {
+    const open = s[start], close = open === '(' ? ')' : open === '[' ? ']' : '}';
+    let d = 0, q = null;
+    for (let i = start; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === q && s[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') q = c;
+      else if (c === open) d++;
+      else if (c === close) { d--; if (d === 0) return i; }
+    }
+    return -1;
+  }
+
+  function splitTopComma(s) {
+    const out = []; let cur = '', d = 0, q = null;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { cur += c; if (c === q && s[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') { q = c; cur += c; }
+      else if (c === '(' || c === '[' || c === '{') { d++; cur += c; }
+      else if (c === ')' || c === ']' || c === '}') { d--; cur += c; }
+      else if (c === ',' && d === 0) { out.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  function findTopAssign(s) {
+    let d = 0, q = null;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === q && s[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') q = c;
+      else if (c === '(' || c === '[' || c === '{') d++;
+      else if (c === ')' || c === ']' || c === '}') d--;
+      else if (c === '=' && d === 0 && s[i-1] !== '=' && s[i+1] !== '=' && s[i-1] !== '!' && s[i-1] !== '<' && s[i-1] !== '>') return i;
+    }
+    return -1;
+  }
+
+  function splitTopKeyword(s, kw1, kw2) {
+    let d = 0, q = null, idx1 = -1, idx2 = -1;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === q && s[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') q = c;
+      else if (c === '(' || c === '[' || c === '{') d++;
+      else if (c === ')' || c === ']' || c === '}') d--;
+      else if (d === 0) {
+        if (idx1 === -1 && s.slice(i, i + kw1.length) === kw1) idx1 = i;
+        else if (idx1 !== -1 && idx2 === -1 && s.slice(i, i + kw2.length) === kw2) { idx2 = i; break; }
+      }
+    }
+    if (idx1 !== -1 && idx2 !== -1) {
+      return { a: s.slice(0, idx1), cond: s.slice(idx1 + kw1.length, idx2), b: s.slice(idx2 + kw2.length) };
+    }
+    return null;
+  }
+
+  function splitComparisons(s) {
+    const ops = ['==', '!=', '>=', '<=', '>', '<'];
+    const parts = [], foundOps = [];
+    let d = 0, q = null, last = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === q && s[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') q = c;
+      else if (c === '(' || c === '[' || c === '{') d++;
+      else if (c === ')' || c === ']' || c === '}') d--;
+      else if (d === 0) {
+        for (const op of ops) {
+          if (s.slice(i, i + op.length) === op) {
+            parts.push(s.slice(last, i).trim());
+            foundOps.push(op);
+            i += op.length - 1;
+            last = i + 1;
+            break;
+          }
+        }
+      }
+    }
+    if (!foundOps.length) return null;
+    parts.push(s.slice(last).trim());
+    return { parts, ops: foundOps };
+  }
+
+  function splitBinaryRight(s, ops) {
+    let d = 0, q = null;
+    for (let i = s.length - 1; i >= 0; i--) {
+      const c = s[i];
+      if (q) { if (c === q && s[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') q = c;
+      else if (c === ')' || c === ']' || c === '}') d++;
+      else if (c === '(' || c === '[' || c === '{') d--;
+      else if (d === 0) {
+        for (const op of ops) {
+          if (i - op.length + 1 >= 0 && s.slice(i - op.length + 1, i + 1) === op) {
+            const left = s.slice(0, i - op.length + 1).trim();
+            if (!left) continue;
+            // Skip unary +/- after operator or 'e'/'E' scientific notation
+            const lastChar = left[left.length - 1];
+            if ((op === '+' || op === '-') && (/[+\-*/,(^=<>]/.test(lastChar) || (/[eE]/.test(lastChar) && /\d[eE]$/.test(left)))) continue;
+            if (op === '*' && (s[i-1] === '*' || s[i+1] === '*')) continue;
+            if (op === '/' && (s[i-1] === '/' || s[i+1] === '/')) continue;
+            return { left, op, right: s.slice(i + 1).trim() };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function splitBinaryLeft(s, ops) {
+    let d = 0, q = null;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === q && s[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') q = c;
+      else if (c === '(' || c === '[' || c === '{') d++;
+      else if (c === ')' || c === ']' || c === '}') d--;
+      else if (d === 0) {
+        for (const op of ops) {
+          if (s.slice(i, i + op.length) === op) {
+            return { left: s.slice(0, i).trim(), op, right: s.slice(i + op.length).trim() };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function stripComment(line) {
+    let q = null;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (q) { if (c === q && line[i-1] !== '\\') q = null; continue; }
+      if (c === "'" || c === '"') q = c;
+      else if (c === '#') return line.slice(0, i);
+    }
+    return line;
+  }
+
+  function parseBlock(rawLines) {
+    const lines = [];
+    for (const r of rawLines) {
+      const clean = stripComment(r).replace(/\s+$/, '');
+      if (!clean.trim()) continue;
+      const indent = clean.match(/^ */)[0].length;
+      lines.push({ indent, text: clean.trim() });
+    }
+    return lines;
+  }
+
+  function execLines(lines, startIdx, endIdx, scope, guard) {
+    let i = startIdx;
+    while (i < endIdx) {
+      if (++guard.steps > 15000) throw new Error('Infinite loop বা অতিরিক্ত iteration থামানো হয়েছে!');
+      const { indent, text } = lines[i];
+
+      if (text.startsWith('import ') || text.startsWith('from ')) { i++; continue; }
+
+      if (text.startsWith('return ')) {
+        return { returned: true, value: evalExpr(text.slice(7), scope) };
+      }
+
+      if (text.startsWith('def ')) {
+        const m = text.match(/^def\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*:$/);
+        if (!m) throw new Error(`SyntaxError in def: ${text}`);
+        const [, fnName, paramsStr] = m;
+        const params = paramsStr.trim() ? paramsStr.split(',').map(p => p.trim()) : [];
+        let j = i + 1;
+        while (j < endIdx && lines[j].indent > indent) j++;
+        const bodyStart = i + 1, bodyEnd = j;
+        scope[fnName] = (...args) => {
+          const fnScope = Object.create(scope);
+          params.forEach((p, pi) => { fnScope[p] = args[pi]; });
+          const res = execLines(lines, bodyStart, bodyEnd, fnScope, guard);
+          return res && res.returned ? res.value : undefined;
+        };
+        i = j;
+        continue;
+      }
+
+      if (text.startsWith('for ')) {
+        const m = text.match(/^for\s+(.+?)\s+in\s+(.+):$/);
+        if (!m) throw new Error(`SyntaxError in for: ${text}`);
+        const [, targetStr, iterExpr] = m;
+        let j = i + 1;
+        while (j < endIdx && lines[j].indent > indent) j++;
+        const items = evalExpr(iterExpr, scope);
+        for (const item of items) {
+          assignTarget(targetStr, item, scope);
+          const res = execLines(lines, i + 1, j, scope, guard);
+          if (res && res.returned) return res;
+        }
+        i = j;
+        continue;
+      }
+
+      if (text.startsWith('if ')) {
+        const m = text.match(/^if\s+(.+):$/);
+        if (!m) throw new Error(`SyntaxError in if: ${text}`);
+        let j = i + 1;
+        while (j < endIdx && lines[j].indent > indent) j++;
+        let elseStart = -1, elseEnd = j;
+        if (j < endIdx && lines[j].indent === indent && lines[j].text === 'else:') {
+          elseStart = j + 1;
+          elseEnd = elseStart;
+          while (elseEnd < endIdx && lines[elseEnd].indent > indent) elseEnd++;
+        }
+        if (evalExpr(m[1], scope)) {
+          const res = execLines(lines, i + 1, j, scope, guard);
+          if (res && res.returned) return res;
+        } else if (elseStart !== -1) {
+          const res = execLines(lines, elseStart, elseEnd, scope, guard);
+          if (res && res.returned) return res;
+        }
+        i = elseEnd;
+        continue;
+      }
+
+      // Augmented assignment: lhs += rhs
+      const aug = text.match(/^(.+?)\s*(\+=|-=|\*=|\/=)\s*(.+)$/);
+      if (aug && isBalanced(aug[1])) {
+        const [, lhs, op, rhs] = aug;
+        const val = evalExpr(rhs, scope);
+        const cur = evalExpr(lhs, scope);
+        const next = op === '+=' ? add(cur, val) : op === '-=' ? sub(cur, val) : op === '*=' ? mul(cur, val) : div(cur, val);
+        setTarget(lhs.trim(), next, scope);
+        i++;
+        continue;
+      }
+
+      // Simple assignment
+      const eq = findTopAssign(text);
+      if (eq !== -1) {
+        const lhs = text.slice(0, eq).trim();
+        const rhs = text.slice(eq + 1).trim();
+        // Check tuple RHS like vmin, vmax = -1, 1
+        if (lhs.includes(',') && !lhs.includes('[')) {
+          const rhsVals = splitTopComma(rhs).map(p => evalExpr(p, scope));
+          assignTarget(lhs, rhsVals, scope);
+        } else {
+          setTarget(lhs, evalExpr(rhs, scope), scope);
+        }
+        i++;
+        continue;
+      }
+
+      // Expression statement (e.g. plt.plot(...), print(...))
+      evalExpr(text, scope);
+      i++;
+    }
+    return null;
+  }
+
+  function assignTarget(targetStr, val, scope) {
+    const clean = targetStr.replace(/[()]/g, '');
+    if (clean.includes(',')) {
+      const names = clean.split(',').map(s => s.trim());
+      // Handle nested tuple like i, (sig, title)
+      const flatVal = Array.isArray(val) ? val.reduce((acc, v) => acc.concat(Array.isArray(v) ? v : [v]), []) : [val];
+      names.forEach((n, idx) => { scope[n] = flatVal[idx]; });
+    } else {
+      scope[clean.trim()] = val;
+    }
+  }
+
+  function setTarget(lhs, val, scope) {
+    const idxMatch = lhs.match(/^([a-zA-Z_]\w*)\[(.+)\]$/);
+    if (idxMatch) {
+      const arr = scope[idxMatch[1]];
+      const idx = evalExpr(idxMatch[2], scope);
+      const realIdx = idx < 0 ? arr.length + idx : idx;
+      if (realIdx < 0 || realIdx >= arr.length) throw new Error(`IndexError: index ${idx} out of bounds`);
+      arr[realIdx] = val;
+    } else {
+      scope[lhs] = val;
+    }
+  }
+
+  return {
+    run(code) {
+      const { builtins, logs, subplotsMap } = createEnv();
+      const scope = Object.create(builtins);
+      const lines = parseBlock(code.split('\n'));
+      const guard = { steps: 0 };
+      try {
+        execLines(lines, 0, lines.length, scope, guard);
+        return { ok: true, logs, subplots: Array.from(subplotsMap.values()) };
+      } catch (err) {
+        return { ok: false, error: err.message || String(err), logs, subplots: Array.from(subplotsMap.values()) };
+      }
+    }
+  };
+})();
+
+/* ============================================================================
+   9. NAVIGATION & RENDERING VIEWS
+   ============================================================================ */
+let activeView = 'map';
+let currentLevelId = 1;
+let currentStage = 0;
+
+function switchView(viewName) {
+  activeView = viewName;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + viewName);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-btn, .m-nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === viewName);
+  });
+
+  if (viewName === 'map') renderMap();
+  if (viewName === 'sandbox') initSandboxView();
+  if (viewName === 'blitz') renderArena(activeArenaTab);
+  if (viewName === 'tracker') renderTracker();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================================
+   10. MISSION MAP & DAILY QUESTS
+   ============================================================================ */
+function renderDailyQuests() {
+  const doneLevels = Object.values(state.completedLevels).filter(v => v.stars > 0).length;
+  const vivaCount = Object.keys(state.vivaMastered).length;
+  const quests = [
+    { id: 'q_lvl', title: '১টি লেভেল কমপ্লিট করো', cur: Math.min(1, doneLevels), max: 1, xp: 40 },
+    { id: 'q_code', title: 'কোড ল্যাবে ২ বার টুইক/রান করো', cur: Math.min(2, state.codeRuns), max: 2, xp: 35 },
+    { id: 'q_viva', title: '৪টি ভাইভা কার্ড মাস্টার করো', cur: Math.min(4, vivaCount), max: 4, xp: 30 }
+  ];
+  const strip = document.getElementById('dailyQuestsStrip');
+  strip.innerHTML = quests.map(q => {
+    const done = q.cur >= q.max;
+    const claimed = !!state.dailyQuestsClaimed[q.id];
+    return `
+      <div class="quest-mini ${done ? 'done' : ''}">
+        <div>
+          <div class="text-xs" style="font-weight:800;color:${done ? 'var(--emerald)' : 'var(--amber)'};">🎯 ডেইলি মিশন (${q.cur}/${q.max})</div>
+          <div class="text-sm" style="font-weight:700;">${q.title}</div>
+        </div>
+        ${claimed
+          ? '<span class="badge badge-emerald">✓ Claimed</span>'
+          : done
+            ? `<button class="btn btn-emerald btn-sm claim-quest-btn" data-qid="${q.id}" data-xp="${q.xp}">+${q.xp} XP</button>`
+            : `<span class="badge badge-amber">+${q.xp} XP</span>`
+        }
+      </div>`;
+  }).join('');
+
+  strip.querySelectorAll('.claim-quest-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SFX.levelUp();
+      state.dailyQuestsClaimed[btn.dataset.qid] = true;
+      addXP(Number(btn.dataset.xp), 'ডেইলি মিশন সম্পন্ন!');
+      renderDailyQuests();
+    });
+  });
+}
+
+function renderMap() {
+  updateHUD();
+  renderDailyQuests();
+
+  const toggle = document.getElementById('unlockAllToggle');
+  toggle.classList.toggle('on', !!state.unlockAll);
+
+  // Determine highest unlocked level
+  let nextRecId = 1;
+  for (const lvl of LEVELS) {
+    if (!state.completedLevels[lvl.id] || !state.completedLevels[lvl.id].stars) {
+      nextRecId = lvl.id;
+      break;
+    }
+    nextRecId = Math.min(12, lvl.id + 1);
+  }
+
+  const grid = document.getElementById('levelsGrid');
+  grid.innerHTML = LEVELS.map(lvl => {
+    const rec = state.completedLevels[lvl.id];
+    const stars = rec ? (rec.stars || 0) : 0;
+    const isUnlocked = state.unlockAll || lvl.id <= nextRecId || stars > 0;
+    const isRec = lvl.id === nextRecId && stars === 0;
+    const starHtml = [1, 2, 3].map(n => `<span class="${n <= stars ? '' : 'dim'}">★</span>`).join('');
+    return `
+      <div class="level-card ${stars > 0 ? 'completed' : ''} ${isRec ? 'recommended' : ''} ${!isUnlocked ? 'locked' : ''}" data-lvl="${lvl.id}">
+        <div>
+          <div class="level-head">
+            <div class="level-num">${stars > 0 ? '✓' : lvl.id}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+              <span class="badge badge-violet">${lvl.chapter}</span>
+              ${isRec ? '<span class="badge badge-cyan">NEXT</span>' : ''}
+              ${!isUnlocked ? '<span class="badge badge-rose">🔒 লক</span>' : ''}
+            </div>
+          </div>
+          <div class="level-title mt-2">${lvl.title}</div>
+          <div class="level-sub mt-2">${lvl.subtitle}</div>
+        </div>
+        <div class="level-meta">
+          <div class="stars">${starHtml}</div>
+          <span style="font-weight:700;color:${stars > 0 ? 'var(--emerald)' : 'var(--amber)'};">${stars > 0 ? 'রিভিশন করো →' : '+' + lvl.xpReward + ' XP'}</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.level-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = Number(card.dataset.lvl);
+      if (card.classList.contains('locked')) {
+        SFX.wrong();
+        showToast('আগের লেভেল শেষ করো অথবা উপরের "Exam Rush" অন করো!');
+        return;
+      }
+      SFX.click();
+      openLevel(id, 0);
+    });
+  });
+}
+
+/* ============================================================================
+   11. LEVEL PLAYER (4 STAGES: ANALOGY → LIVE TWEAK → QUIZ → VIVA)
+   ============================================================================ */
+function openLevel(id, stage = 0) {
+  currentLevelId = id;
+  currentStage = stage;
+  const lvl = LEVELS.find(l => l.id === id);
+  if (!lvl) return;
+
+  if (!state.completedLevels[id]) {
+    state.completedLevels[id] = { stars: 0, stages: [false, false, false, false] };
+  }
+
+  document.getElementById('lvlBadgeNum').textContent = `Level ${lvl.id} • ${lvl.chapter}`;
+  document.getElementById('lvlXpReward').textContent = `+${lvl.xpReward} XP`;
+  document.getElementById('lvlTitle').textContent = lvl.title;
+  document.getElementById('lvlSub').textContent = lvl.subtitle;
+
+  switchView('level');
+  renderStage();
+}
+
+function renderStage() {
+  const lvl = LEVELS.find(l => l.id === currentLevelId);
+  const rec = state.completedLevels[lvl.id];
+
+  document.querySelectorAll('.step-tab').forEach(tab => {
+    const s = Number(tab.dataset.stage);
+    tab.classList.toggle('active', s === currentStage);
+    tab.classList.toggle('done', !!rec.stages[s]);
+  });
+
+  const box = document.getElementById('stageContent');
+
+  if (currentStage === 0) {
+    // STAGE 1: REAL-LIFE + OS/PROGRAMMING ANALOGY
+    rec.stages[0] = true; saveState();
+    box.innerHTML = `
+      <div class="analogy-grid">
+        <div class="analogy-box real">
+          <h3>🌍 রিয়েল-লাইফ উদাহরণ</h3>
+          <p>${lvl.realAnalogy}</p>
+        </div>
+        <div class="analogy-box os">
+          <h3>💻 তোমার জানা OS ও প্রোগ্রামিং-এর সাথে মিল</h3>
+          <p>${lvl.osAnalogy}</p>
+        </div>
+      </div>
+
+      <div class="formula-banner">
+        <div class="text-xs" style="font-weight:800;color:var(--amber);">📐 EXAM FORMULA & KEY RULE</div>
+        <div class="formula-math">${lvl.formula}</div>
+        <div class="text-xs text-muted mt-2">${lvl.formulaNote}</div>
+      </div>
+
+      <div class="flex-between mt-4">
+        <button class="btn btn-ghost btn-sm" id="openInSandboxFromStage">🧪 পুরো Python কোড ল্যাবে দেখো</button>
+        <button class="btn btn-primary" id="nextStageBtn">পরের ধাপ: লাইভ টুইক ল্যাব →</button>
+      </div>`;
+
+    document.getElementById('openInSandboxFromStage').addEventListener('click', () => {
+      SFX.click();
+      openSandboxWithPreset(lvl.presetId);
+    });
+    document.getElementById('nextStageBtn').addEventListener('click', () => {
+      SFX.click(); currentStage = 1; renderStage();
+    });
+  } else if (currentStage === 1) {
+    // STAGE 2: LIVE INTERACTIVE PARAMETER & TWEAK LAB
+    rec.stages[1] = true; saveState();
+    renderInteractiveTweakStage(lvl, box);
+  } else if (currentStage === 2) {
+    // STAGE 3: QUIZ & BUG-HUNT
+    renderQuizStage(lvl, box);
+  } else if (currentStage === 3) {
+    // STAGE 4: VIVA CHECKPOINT
+    renderVivaStage(lvl, box);
+  }
+}
+
+function renderInteractiveTweakStage(lvl, box) {
+  box.innerHTML = `
+    <div class="canvas-shell mb-3">
+      <div class="canvas-wrap"><canvas id="stageCanvas"></canvas></div>
+    </div>
+    <div id="stageControls"></div>
+    <div class="tweak-banner safe" id="stageInsightBox">
+      <div class="text-sm" id="stageInsightText">${lvl.tweakExplain}</div>
+    </div>
+    <div class="code-box mb-3" id="stageLiveCode"></div>
+    <div class="flex-between">
+      <button class="btn btn-violet btn-sm" id="editInFullSandboxBtn">💻 নিজে কোড লিখে টুইক করো</button>
+      <button class="btn btn-primary" id="goQuizStageBtn">কুইজ ও বাগ-হান্ট টেস্ট দাও →</button>
+    </div>`;
+
+  document.getElementById('editInFullSandboxBtn').addEventListener('click', () => {
+    SFX.click(); openSandboxWithPreset(lvl.presetId);
+  });
+  document.getElementById('goQuizStageBtn').addEventListener('click', () => {
+    SFX.click(); currentStage = 2; renderStage();
+  });
+
+  setupLevelInteractiveWidget(lvl);
+}
+
+function setupLevelInteractiveWidget(lvl) {
+  const canvas = document.getElementById('stageCanvas');
+  const ctrl = document.getElementById('stageControls');
+  const codeEl = document.getElementById('stageLiveCode');
+  const insightEl = document.getElementById('stageInsightText');
+  const bannerEl = document.getElementById('stageInsightBox');
+
+  if (lvl.tweakMode === 'plot_vs_stem') {
+    let useStem = true, useXorBug = false;
+    ctrl.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" id="t_stemBtn">Mode: plt.stem() (সঠিক)</button>
+        <button class="btn btn-ghost btn-sm" id="t_xorBtn">🚨 বাগ টগল: x**2 বনাম x^2</button>
+      </div>`;
+    function draw() {
+      const n = [0,1,2,3,4,5];
+      const y = n.map(v => useXorBug ? (v ^ 2) : (v * v));
+      drawPlots(canvas, [{
+        title: useXorBug ? '⚠️ x^2 (Bitwise XOR Bug!)' : (useStem ? 'Discrete: plt.stem(n, n**2)' : 'Continuous-looking: plt.plot(n, n**2)'),
+        series: [{ x: n, y, type: useStem ? 'stem' : 'plot', color: useXorBug ? '#f43f5e' : '#06b6d4', label: useXorBug ? 'x^2 (ভুল!)' : 'x**2' }]
+      }]);
+      codeEl.innerHTML = `n = np.arange(0, 6)\n<span class="${useXorBug ? 'code-hl-err' : 'code-hl'}">y = ${useXorBug ? 'n ^ 2   # ❌ XOR bug! [2,3,0,1,6,7]' : 'n ** 2  # ✅ Square [0,1,4,9,16,25]'}</span>\n<span class="code-hl">${useStem ? 'plt.stem(n, y)  # ✅ Discrete signal' : 'plt.plot(n, y)  # ⚠️ Line join হয়ে গেছে'}</span>`;
+      bannerEl.className = 'tweak-banner ' + (useXorBug || !useStem ? '' : 'safe');
+      insightEl.textContent = useXorBug
+        ? '🚨 দেখো! n^2 লিখলে Python XOR করে [2, 3, 0, 1, 6, 7] বানিয়ে দিয়েছে—গ্রাফ পুরো নষ্ট!'
+        : (useStem ? '✅ চমৎকার! plt.stem() প্রতিটি discrete sample-কে আলাদাভাবে স্পষ্ট দেখাচ্ছে।' : '⚠️ plt.plot() ব্যবহার করায় discrete পয়েন্টগুলো লাইন দিয়ে জুড়ে গেছে।');
+    }
+    document.getElementById('t_stemBtn').addEventListener('click', (e) => {
+      useStem = !useStem; e.target.textContent = useStem ? 'Mode: plt.stem() (সঠিক)' : 'Mode: plt.plot() (লাইন)'; draw();
+    });
+    document.getElementById('t_xorBtn').addEventListener('click', () => { useXorBug = !useXorBug; draw(); });
+    draw();
+  } else if (lvl.tweakMode === 'sine_explorer') {
+    let A = 2, f = 5, phiDeg = 0, threePhase = false;
+    ctrl.innerHTML = `
+      <div class="controls-panel">
+        <div class="ctrl-item"><div class="ctrl-label"><span>Amplitude (A)</span><span class="ctrl-val" id="vA">2</span></div><input type="range" id="sA" min="0.5" max="4" step="0.5" value="2"></div>
+        <div class="ctrl-item"><div class="ctrl-label"><span>Frequency (f Hz)</span><span class="ctrl-val" id="vF">5 Hz</span></div><input type="range" id="sF" min="1" max="15" step="1" value="5"></div>
+        <div class="ctrl-item"><div class="ctrl-label"><span>Phase (φ deg)</span><span class="ctrl-val" id="vP">0°</span></div><input type="range" id="sP" min="-180" max="180" step="15" value="0"></div>
+      </div>
+      <button class="btn btn-violet btn-sm mb-2" id="t3pBtn">⚡ Three-Phase (0°, +120°, -120°) টগল</button>`;
+    function draw() {
+      const t = Array.from({length: 250}, (_, i) => i * 0.5 / 249);
+      const series = threePhase
+        ? [0, 120, -120].map((d, idx) => ({
+            x: t, y: t.map(tv => A * Math.sin(2 * Math.PI * f * tv + d * Math.PI / 180)),
+            type: 'plot', color: ['#06b6d4', '#f59e0b', '#f43f5e'][idx], label: `${d}°`
+          }))
+        : [{ x: t, y: t.map(tv => A * Math.sin(2 * Math.PI * f * tv + phiDeg * Math.PI / 180)), type: 'plot', color: '#06b6d4', label: `A=${A}, f=${f}Hz` }];
+      drawPlots(canvas, [{ title: threePhase ? `Three-Phase Sinusoid (f=${f}Hz)` : `x(t) = ${A} sin(2π·${f}t + ${phiDeg}°)`, series }]);
+      codeEl.innerHTML = `A = ${A}; f = ${f}; phi = np.deg2rad(${phiDeg})\n<span class="code-hl">x = ${A} * np.sin(2*np.pi*${f}*t + phi)  # Time Period T = ${(1/f).toFixed(3)}s</span>`;
+    }
+    ['sA','sF','sP'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+      A = parseFloat(document.getElementById('sA').value);
+      f = parseFloat(document.getElementById('sF').value);
+      phiDeg = parseFloat(document.getElementById('sP').value);
+      document.getElementById('vA').textContent = A;
+      document.getElementById('vF').textContent = f + ' Hz';
+      document.getElementById('vP').textContent = phiDeg + '°';
+      draw();
+    }));
+    document.getElementById('t3pBtn').addEventListener('click', () => { threePhase = !threePhase; draw(); });
+    draw();
+  } else if (lvl.tweakMode === 'sampling_aliasing') {
+    let fs = 400;
+    ctrl.innerHTML = `
+      <div class="controls-panel">
+        <div class="ctrl-item"><div class="ctrl-label"><span>Sampling Rate fs (Signal f=50Hz)</span><span class="ctrl-val" id="vFs">400 Hz</span></div><input type="range" id="sFs" min="40" max="400" step="10" value="400"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="chip" data-fs="400">fs=400 (Safe)</button>
+        <button class="chip" data-fs="100">fs=100 (Nyquist)</button>
+        <button class="chip" data-fs="60">fs=60 (Aliasing!)</button>
+      </div>`;
+    function draw() {
+      const f = 50, A = 3;
+      const tc = Array.from({length: 300}, (_, i) => i * 0.1 / 299);
+      const xc = tc.map(t => A * Math.cos(2 * Math.PI * f * t));
+      const ts = [];
+      for (let t = 0; t <= 0.1 + 1e-9; t += 1 / fs) ts.push(t);
+      const xs = ts.map(t => A * Math.cos(2 * Math.PI * f * t));
+      const aliasing = fs < 2 * f;
+      drawPlots(canvas, [{
+        title: `Exp 2(a): f=50Hz, fs=${fs}Hz — ${aliasing ? '🚨 ALIASING!' : fs === 100 ? '⚠️ Exact Nyquist' : '✅ Safe Sampling'}`,
+        series: [
+          { x: tc, y: xc, type: 'plot', color: '#334155', label: 'Original 50Hz' },
+          { x: ts, y: xs, type: 'stem', color: aliasing ? '#f43f5e' : '#10b981', label: `Samples (${fs}Hz)` },
+          ...(aliasing ? [{ x: ts, y: xs, type: 'plot', color: '#f59e0b', label: 'Fake Aliased Wave' }] : [])
+        ]
+      }]);
+      bannerEl.className = 'tweak-banner ' + (aliasing ? '' : 'safe');
+      insightEl.textContent = aliasing
+        ? `🚨 ALIASING! fs = ${fs} Hz < 2×50 = 100 Hz। হলুদ লাইনটা দেখো—আসল 50Hz হারিয়ে গিয়ে নকল ${Math.abs(f - fs)}Hz ওয়েভ দেখাচ্ছে!`
+        : `✅ নিরাপদ! fs = ${fs} Hz ≥ Nyquist Rate (100 Hz)।`;
+      codeEl.innerHTML = `f = 50; A = 3\n<span class="${aliasing ? 'code-hl-err' : 'code-hl'}">fs = ${fs}   # Nyquist Rate = 2*f = 100 Hz</span>\nts = np.arange(0, 0.1, 1/fs)\nxs = A * np.cos(2*np.pi*f*ts)`;
+    }
+    document.getElementById('sFs').addEventListener('input', (e) => {
+      fs = Number(e.target.value); document.getElementById('vFs').textContent = fs + ' Hz'; draw();
+    });
+    ctrl.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+      fs = Number(c.dataset.fs); document.getElementById('sFs').value = fs; document.getElementById('vFs').textContent = fs + ' Hz'; draw();
+    }));
+    draw();
+  } else if (lvl.tweakMode === 'quantization') {
+    let B = 3;
+    ctrl.innerHTML = `
+      <div class="controls-panel">
+        <div class="ctrl-item"><div class="ctrl-label"><span>Bit Depth (B)</span><span class="ctrl-val" id="vB">3-bit (L=8)</span></div><input type="range" id="sB" min="1" max="6" step="1" value="3"></div>
+      </div>`;
+    function draw() {
+      const L = Math.pow(2, B), vmin = -1, vmax = 1, delta = (vmax - vmin) / L;
+      const t = Array.from({length: 220}, (_, i) => i / 219);
+      const x = t.map(v => 0.9 * Math.sin(2 * Math.PI * 2 * v));
+      const xq = x.map(v => {
+        const idx = Math.max(0, Math.min(L - 1, Math.floor((v - vmin) / delta)));
+        return vmin + delta / 2 + delta * idx;
+      });
+      drawPlots(canvas, [{
+        title: `${B}-bit Uniform Quantizer (L=${L} levels, Δ=${delta.toFixed(3)})`,
+        series: [
+          { x: t, y: x, type: 'plot', color: '#06b6d4', label: 'Original' },
+          { x: t, y: xq, type: 'step', color: '#f59e0b', label: 'Quantized' }
+        ]
+      }]);
+      codeEl.innerHTML = `<span class="code-hl">B = ${B}; L = 2**B  # ${L} levels; delta = ${delta.toFixed(4)}</span>\nlevels = vmin + delta/2 + delta*np.arange(L)\nxq = levels[np.clip(np.floor((x-vmin)/delta).astype(int), 0, L-1)]`;
+    }
+    document.getElementById('sB').addEventListener('input', (e) => {
+      B = Number(e.target.value); document.getElementById('vB').textContent = `${B}-bit (L=${Math.pow(2,B)})`; draw();
+    });
+    draw();
+  } else if (lvl.tweakMode === 'elementary') {
+    let kind = 'exp', a = 0.8;
+    ctrl.innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="chip" data-k="imp">δ[n] Impulse</button>
+        <button class="chip" data-k="step">u[n] Step</button>
+        <button class="chip" data-k="ramp">r[n] Ramp</button>
+        <button class="chip" data-k="exp">aⁿu[n] Exponential</button>
+      </div>
+      <div class="controls-panel">
+        <div class="ctrl-item"><div class="ctrl-label"><span>Exponential base (a)</span><span class="ctrl-val" id="vExpA">0.8</span></div><input type="range" id="sExpA" min="-1.2" max="1.2" step="0.1" value="0.8"></div>
+      </div>`;
+    function draw() {
+      const n = Array.from({length: 21}, (_, i) => i - 10);
+      let y, title, line;
+      if (kind === 'imp') { y = n.map(v => v === 0 ? 1 : 0); title = 'Unit Impulse δ[n]'; line = 'impulse = (n == 0).astype(int)'; }
+      else if (kind === 'step') { y = n.map(v => v >= 0 ? 1 : 0); title = 'Unit Step u[n]'; line = 'step = (n >= 0).astype(int)'; }
+      else if (kind === 'ramp') { y = n.map(v => v >= 0 ? v : 0); title = 'Unit Ramp r[n]'; line = 'ramp = n * step'; }
+      else { y = n.map(v => v >= 0 ? Math.pow(a, v) : 0); title = `Exponential (${a})^n u[n]`; line = `exponential = (${a}**n) * step`; }
+      drawPlots(canvas, [{ title, series: [{ x: n, y, type: 'stem', color: '#06b6d4', label: title }] }]);
+      codeEl.innerHTML = `n = np.arange(-10, 11)\n<span class="code-hl">${line}</span>\nplt.stem(n, sig)`;
+    }
+    ctrl.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { kind = c.dataset.k; draw(); }));
+    document.getElementById('sExpA').addEventListener('input', (e) => {
+      a = parseFloat(e.target.value); kind = 'exp'; document.getElementById('vExpA').textContent = a; draw();
+    });
+    draw();
+  } else if (lvl.tweakMode === 'shift_fold') {
+    let k = 2, foldFirst = true;
+    ctrl.innerHTML = `
+      <div class="controls-panel">
+        <div class="ctrl-item"><div class="ctrl-label"><span>Shift k (Delay)</span><span class="ctrl-val" id="vK">2</span></div><input type="range" id="sK" min="-3" max="4" step="1" value="2"></div>
+      </div>
+      <button class="btn btn-amber btn-sm mb-2" id="swapOrderBtn">🔀 Order Swap: এখন (আগে Fold → পরে Shift)</button>`;
+    function draw() {
+      const n = [-2,-1,0,1,2,3], x = [1,2,4,3,1,0];
+      const nOut = foldFirst ? n.map(v => -v + k) : n.map(v => -(v + k));
+      drawPlots(canvas, [{
+        title: foldFirst ? `Fold → Delay(${k}): x[${k}−n]` : `Delay(${k}) → Fold: x[−n−${k}]`,
+        series: [
+          { x: n, y: x, type: 'stem', color: '#475569', label: 'Original x[n]' },
+          { x: nOut, y: x, type: 'stem', color: foldFirst ? '#10b981' : '#f43f5e', label: 'Transformed' }
+        ]
+      }]);
+      codeEl.innerHTML = foldFirst
+        ? `<span class="code-hl">n1 = -n          # 1. আগে Fold</span>\n<span class="code-hl">n2 = n1 + (${k})   # 2. পরে Delay</span>`
+        : `<span class="code-hl-err">n1 = n + (${k})    # 1. আগে Delay</span>\n<span class="code-hl-err">n2 = -n1         # 2. পরে Fold (অন্য গ্রাফ!)</span>`;
+    }
+    document.getElementById('sK').addEventListener('input', (e) => { k = Number(e.target.value); document.getElementById('vK').textContent = k; draw(); });
+    document.getElementById('swapOrderBtn').addEventListener('click', (e) => {
+      foldFirst = !foldFirst;
+      e.target.textContent = foldFirst ? '🔀 Order Swap: এখন (আগে Fold → পরে Shift)' : '🔀 Order Swap: এখন (আগে Shift → পরে Fold)';
+      draw();
+    });
+    draw();
+  } else if (lvl.tweakMode === 'convolution') {
+    let bugOverwrite = false;
+    ctrl.innerHTML = `<button class="btn btn-amber btn-sm mb-2" id="convBugBtn">🚨 বাগ টগল: y[i+j] += বনাম y[i+j] =</button>`;
+    function draw() {
+      const x = [1, 2, 3], h = [1, 1, 1];
+      const y = [0, 0, 0, 0, 0];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+        if (bugOverwrite) y[i + j] = x[i] * h[j];
+        else y[i + j] += x[i] * h[j];
+      }
+      drawPlots(canvas, [{
+        title: bugOverwrite ? `❌ Overwrite Bug: y = [${y.join(', ')}]` : `✅ Correct Convolution: y = [${y.join(', ')}]`,
+        series: [
+          { x: [0,1,2,3,4], y: [1,3,6,5,3], type: 'stem', color: '#475569', label: 'Expected' },
+          { x: [0,1,2,3,4], y, type: 'stem', color: bugOverwrite ? '#f43f5e' : '#10b981', label: bugOverwrite ? 'Buggy (=)' : 'Correct (+=)' }
+        ]
+      }]);
+      bannerEl.className = 'tweak-banner ' + (bugOverwrite ? '' : 'safe');
+      insightEl.textContent = bugOverwrite
+        ? '🚨 Overwrite Bug! y[i+j] = x[i]*h[j] লেখায় আগের যোগফল মুছে গিয়ে [1, 2, 3, 3, 3] হয়ে গেছে!'
+        : '✅ সঠিক! N+M-1 = 5 লেন্থের y অ্যারেতে সব পেয়ার যোগ হয়ে [1, 3, 6, 5, 3] এসেছে।';
+      codeEl.innerHTML = `for i in range(N):\n    for j in range(M):\n<span class="${bugOverwrite ? 'code-hl-err' : 'code-hl'}">        y[i + j] ${bugOverwrite ? '=' : '+='} x[i] * h[j]</span>`;
+    }
+    document.getElementById('convBugBtn').addEventListener('click', () => { bugOverwrite = !bugOverwrite; draw(); });
+    draw();
+  } else if (lvl.tweakMode === 'stability') {
+    let a = 0.8;
+    const vals = [-1.2, -0.8, -0.5, 0, 0.5, 0.8, 1.0, 1.2];
+    ctrl.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${vals.map(v => `<button class="chip" data-a="${v}">a = ${v}</button>`).join('')}</div>`;
+    function draw() {
+      const n = Array.from({length: 25}, (_, i) => i);
+      const h = n.map(i => (a === 0 && i === 0) ? 1 : Math.pow(a, i));
+      const stable = Math.abs(a) < 1;
+      const sumAbs = h.reduce((s, v) => s + Math.abs(v), 0);
+      drawPlots(canvas, [{
+        title: `h[n] = (${a})^n u[n] — ${stable ? '✅ BIBO STABLE' : '🚨 UNSTABLE'} (Σ₂₅|h|=${sumAbs.toFixed(2)})`,
+        series: [{ x: n, y: h, type: 'stem', color: stable ? '#10b981' : '#f43f5e', label: `a=${a}` }]
+      }]);
+      bannerEl.className = 'tweak-banner ' + (stable ? 'safe' : '');
+      insightEl.textContent = stable
+        ? `✅ |${a}| < 1 হওয়ায় magnitude কমছে এবং অসীম যোগফল finite (${(1/(1-Math.abs(a))).toFixed(2)}) — তাই STABLE!`
+        : `🚨 |${a}| ≥ 1 হওয়ায় অসীম যোগফল ∞ (diverge করে) — তাই UNSTABLE!`;
+      codeEl.innerHTML = `<span class="${stable ? 'code-hl' : 'code-hl-err'}">a = ${a}; status = 'Stable' if abs(a) < 1 else 'Unstable'  # ${stable ? 'Stable' : 'Unstable'}</span>\nh = a**n`;
+    }
+    ctrl.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { a = parseFloat(c.dataset.a); draw(); }));
+    draw();
+  } else if (lvl.tweakMode === 'correlation') {
+    let lag = 0;
+    ctrl.innerHTML = `
+      <div class="controls-panel">
+        <div class="ctrl-item"><div class="ctrl-label"><span>Slide Lag (l)</span><span class="ctrl-val" id="vLag">0</span></div><input type="range" id="sLag" min="-2" max="2" step="1" value="0"></div>
+      </div>`;
+    function draw() {
+      const x = [1, 2, 3], y = [0, 1, 2], lags = [-2, -1, 0, 1, 2];
+      const r = lags.map(l => {
+        let s = 0; for (let n = 0; n < 3; n++) { const j = n - l; if (j >= 0 && j < 3) s += x[n] * y[j]; }
+        return s;
+      });
+      const curVal = r[lags.indexOf(lag)];
+      drawPlots(canvas, [{
+        title: `Cross-Correlation r_xy[l] — Lag ${lag}-এ মান = ${curVal}`,
+        series: [
+          { x: lags, y: r, type: 'stem', color: '#06b6d4', label: 'r_xy[l]' },
+          { x: [lag], y: [curVal], type: 'stem', color: '#f59e0b', label: `Selected lag=${lag}` }
+        ]
+      }]);
+      codeEl.innerHTML = `r = np.correlate([1,2,3], [0,1,2], mode='full')\n<span class="code-hl">lag = ${lag}  ->  r_xy[${lag}] = ${curVal}  (Peak = 8 at lag 0!)</span>`;
+    }
+    document.getElementById('sLag').addEventListener('input', (e) => { lag = Number(e.target.value); document.getElementById('vLag').textContent = lag; draw(); });
+    draw();
+  } else if (lvl.tweakMode === 'diffeq') {
+    let bugWrap = false;
+    ctrl.innerHTML = `<button class="btn btn-amber btn-sm mb-2" id="deBugBtn">🚨 বাগ টগল: if n-1>=0 else 0 বাদ দাও</button>`;
+    function draw() {
+      const x = [1, 2, 3, 4, 5], idx = [0, 1, 2, 3, 4];
+      const y = idx.map(n => {
+        const prev = bugWrap ? x[(n - 1 + 5) % 5] : (n - 1 >= 0 ? x[n - 1] : 0);
+        return 0.5 * x[n] + 0.5 * prev;
+      });
+      drawPlots(canvas, [{
+        title: bugWrap ? `❌ Python x[-1] Bug! y[0]=${y[0]} (ভুল!)` : `✅ Safe Boundary: y = [${y.join(', ')}]`,
+        series: [
+          { x: idx, y: x, type: 'stem', color: '#3b82f6', label: 'Input x[n]' },
+          { x: idx, y, type: 'stem', color: bugWrap ? '#f43f5e' : '#10b981', label: 'Output y[n]' }
+        ]
+      }]);
+      bannerEl.className = 'tweak-banner ' + (bugWrap ? '' : 'safe');
+      insightEl.textContent = bugWrap
+        ? '🚨 Python Silent Bug! n=0-এ x[-1] বলতে শেষ ভ্যালু 5 চলে এসেছে, ফলে y[0] = 0.5×1 + 0.5×5 = 3.0 হয়ে গেছে!'
+        : '✅ নিরাপদ! n=0-এ x_previous = 0 নেওয়ায় y[0] = 0.5 এসেছে।';
+      codeEl.innerHTML = `<span class="${bugWrap ? 'code-hl-err' : 'code-hl'}">${bugWrap ? 'x_previous = x[n-1]  # ❌ n=0 তে x[-1]=5!' : 'x_previous = x[n-1] if n-1 >= 0 else 0  # ✅ Safe'}</span>\ny[n] = 0.5*x[n] + 0.5*x_previous`;
+    }
+    document.getElementById('deBugBtn').addEventListener('click', () => { bugWrap = !bugWrap; draw(); });
+    draw();
+  } else if (lvl.tweakMode === 'filters') {
+    let inp = 'high', filt = 'lpf';
+    ctrl.innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="chip" data-in="step">In: Step</button>
+        <button class="chip" data-in="low">In: Low-Freq</button>
+        <button class="chip" data-in="high">In: High-Freq</button>
+        <button class="chip" data-fl="avg">6-pt Avg (FIR)</button>
+        <button class="chip" data-fl="lpf">Rec LPF (+0.95)</button>
+        <button class="chip" data-fl="hpf">Rec HPF (-0.95)</button>
+      </div>`;
+    function draw() {
+      const N = 50, n = Array.from({length: N}, (_, i) => i);
+      const x = inp === 'step' ? n.map(i => i >= 12 ? 1 : 0) : inp === 'low' ? n.map(i => Math.cos(Math.PI * i / 8)) : n.map(i => Math.cos(7 * Math.PI * i / 8));
+      let y = new Array(N).fill(0);
+      if (filt === 'avg') {
+        for (let i = 0; i < N; i++) { let s = 0; for (let k = 0; k < 6; k++) if (i - k >= 0) s += x[i - k]; y[i] = s / 6; }
+      } else {
+        const fb = filt === 'lpf' ? 0.95 : -0.95;
+        for (let i = 0; i < N; i++) y[i] = fb * (i > 0 ? y[i - 1] : 0) + 0.05 * x[i];
+      }
+      drawPlots(canvas, [{
+        title: `Input: ${inp.toUpperCase()} → Filter: ${filt.toUpperCase()}`,
+        series: [
+          { x: n, y: x, type: 'plot', color: '#475569', label: 'Input' },
+          { x: n, y, type: 'plot', color: '#10b981', label: 'Filtered Output' }
+        ]
+      }]);
+      codeEl.innerHTML = filt === 'avg'
+        ? `<span class="code-hl">y[i] = sum(x[i-k] for k in range(6) if i-k>=0) / 6  # FIR LPF</span>`
+        : `<span class="code-hl">y[i] = ${filt === 'lpf' ? '0.95' : '-0.95'} * prev + 0.05 * x[i]  # Recursive ${filt.toUpperCase()}</span>`;
+    }
+    ctrl.querySelectorAll('[data-in]').forEach(b => b.addEventListener('click', () => { inp = b.dataset.in; draw(); }));
+    ctrl.querySelectorAll('[data-fl]').forEach(b => b.addEventListener('click', () => { filt = b.dataset.fl; draw(); }));
+    draw();
+  } else if (lvl.tweakMode === 'dft_fft') {
+    let f0 = 4, N = 32;
+    ctrl.innerHTML = `
+      <div class="controls-panel">
+        <div class="ctrl-item"><div class="ctrl-label"><span>Cosine Bin f0</span><span class="ctrl-val" id="vF0">4</span></div><input type="range" id="sF0" min="1" max="12" step="1" value="4"></div>
+        <div class="ctrl-item"><div class="ctrl-label"><span>FFT Size N (2^m)</span><span class="ctrl-val" id="vN">32</span></div><input type="range" id="sN" min="3" max="6" step="1" value="5"></div>
+      </div>`;
+    function draw() {
+      const n = Array.from({length: N}, (_, i) => i);
+      const x = n.map(i => Math.cos(2 * Math.PI * f0 * i / N));
+      const mag = n.map(k => {
+        let re = 0, im = 0;
+        for (let i = 0; i < N; i++) {
+          const ang = -2 * Math.PI * k * i / N;
+          re += x[i] * Math.cos(ang); im += x[i] * Math.sin(ang);
+        }
+        return Math.hypot(re, im);
+      });
+      drawPlots(canvas, [{
+        title: `DFT Magnitude |X[k]| (N=${N}, f0=${f0}) — Peak at k=${f0} & k=${N - f0}`,
+        series: [{ x: n, y: mag, type: 'stem', color: '#8b5cf6', label: '|X[k]|' }]
+      }]);
+      const dftOps = N * N, fftOps = Math.round(N * Math.log2(N));
+      codeEl.innerHTML = `<span class="code-hl">Direct DFT: O(N²) = ${dftOps} ops  |  Radix-2 FFT: O(N log₂N) = ${fftOps} ops (${(dftOps/fftOps).toFixed(1)}x faster!)</span>\nX_even = fft_radix2(x[0::2]); X_odd = fft_radix2(x[1::2])`;
+    }
+    document.getElementById('sF0').addEventListener('input', (e) => { f0 = Number(e.target.value); document.getElementById('vF0').textContent = f0; draw(); });
+    document.getElementById('sN').addEventListener('input', (e) => { N = Math.pow(2, Number(e.target.value)); document.getElementById('vN').textContent = N; draw(); });
+    draw();
+  }
+}
+
+function renderQuizStage(lvl, box) {
+  let answeredCount = 0;
+  let rightCount = 0;
+
+  box.innerHTML = `
+    <div class="flex-between mb-3">
+      <span class="text-sm" style="font-weight:700;">প্রতিটি প্রশ্নের সঠিক উত্তর দিয়ে নিজের বোঝা যাচাই করো:</span>
+      <span class="badge badge-cyan" id="quizProgressBadge">0 / ${lvl.quizzes.length}</span>
+    </div>
+    <div id="quizList">
+      ${lvl.quizzes.map((q, qi) => `
+        <div class="quiz-card" data-qi="${qi}">
+          <div class="quiz-q">${qi + 1}. ${q.q}</div>
+          <div class="options-list">
+            ${q.opts.map((op, oi) => `
+              <button class="opt-btn" data-qi="${qi}" data-oi="${oi}">
+                <span class="opt-key">${String.fromCharCode(65 + oi)}</span>
+                <span>${op}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="explain-box" id="exp-${qi}">${q.exp}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="flex-between mt-3">
+      <button class="btn btn-ghost btn-sm" id="prevToTweakBtn">← টুইক ল্যাব</button>
+      <button class="btn btn-emerald" id="finishQuizStageBtn">শেষ ধাপ: ভাইভা চেকপয়েন্ট →</button>
+    </div>`;
+
+  box.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qi = Number(btn.dataset.qi), oi = Number(btn.dataset.oi);
+      const q = lvl.quizzes[qi];
+      const card = box.querySelector(`.quiz-card[data-qi="${qi}"]`);
+      if (card.dataset.done) return;
+      card.dataset.done = '1';
+      answeredCount++;
+
+      const allBtns = card.querySelectorAll('.opt-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      state.quizStats.total++;
+      if (oi === q.ans) {
+        btn.classList.add('correct');
+        rightCount++;
+        state.quizStats.right++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        SFX.correct();
+        addXP(20, 'সঠিক উত্তর!');
+      } else {
+        btn.classList.add('wrong');
+        allBtns[q.ans].classList.add('correct');
+        state.combo = 0;
+        state.hearts = Math.max(1, state.hearts - 1);
+        state.weakTopics[lvl.id] = (state.weakTopics[lvl.id] || 0) + 1;
+        SFX.wrong();
+        saveState();
+      }
+      document.getElementById('exp-' + qi).classList.add('show');
+      document.getElementById('quizProgressBadge').textContent = `${answeredCount} / ${lvl.quizzes.length}`;
+
+      if (answeredCount === lvl.quizzes.length) {
+        const rec = state.completedLevels[lvl.id];
+        rec.stages[2] = true;
+        const stars = rightCount === lvl.quizzes.length ? 3 : rightCount >= 2 ? 2 : 1;
+        rec.stars = Math.max(rec.stars || 0, stars);
+        saveState();
+      }
+    });
+  });
+
+  document.getElementById('prevToTweakBtn').addEventListener('click', () => { SFX.click(); currentStage = 1; renderStage(); });
+  document.getElementById('finishQuizStageBtn').addEventListener('click', () => {
+    SFX.click(); currentStage = 3; renderStage();
+  });
+}
+
+function renderVivaStage(lvl, box) {
+  box.innerHTML = `
+    <p class="text-sm text-muted mb-3">কার্ডে ট্যাপ করে উত্তর দেখো এবং মুখস্থ হয়ে গেলে "মাস্টার্ড" টিক দাও:</p>
+    <div class="viva-grid mb-4">
+      ${lvl.vivas.map((v, vi) => {
+        const key = `L${lvl.id}_${vi}`;
+        const mastered = !!state.vivaMastered[key];
+        return `
+          <div class="viva-card ${mastered ? 'mastered' : ''}" data-vkey="${key}">
+            <div class="flex-between">
+              <span class="badge badge-violet">Viva Q${vi + 1}</span>
+              <span class="text-xs" style="color:${mastered ? 'var(--emerald)' : 'var(--text-muted)'};font-weight:700;">${mastered ? '✓ Mastered' : 'উত্তর দেখতে ট্যাপ করো'}</span>
+            </div>
+            <div style="font-weight:800;font-size:14.5px;margin-top:8px;">${v.q}</div>
+            <div class="viva-ans">
+              <div>${v.a}</div>
+              <button class="btn btn-emerald btn-sm mt-2 mark-viva-btn" data-vkey="${key}">${mastered ? '✓ মাস্টার্ড করা আছে' : '✓ বুঝে গেছি (+15 XP)'}</button>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>
+    <div class="flex-between">
+      <button class="btn btn-ghost btn-sm" id="vivaBackMapBtn">🗺️ ম্যাপে ফিরে যাও</button>
+      <button class="btn btn-emerald" id="completeLevelBtn">🎉 লেভেল কমপ্লিট ও পরের লেভেল →</button>
+    </div>`;
+
+  box.querySelectorAll('.viva-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.classList.contains('mark-viva-btn')) return;
+      SFX.click();
+      card.classList.toggle('flipped');
+    });
+  });
+
+  box.querySelectorAll('.mark-viva-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const k = btn.dataset.vkey;
+      if (!state.vivaMastered[k]) {
+        state.vivaMastered[k] = true;
+        SFX.correct();
+        addXP(15, 'ভাইভা মাস্টার্ড!');
+        renderVivaStage(lvl, box);
+      }
+    });
+  });
+
+  document.getElementById('vivaBackMapBtn').addEventListener('click', () => { SFX.click(); switchView('map'); });
+  document.getElementById('completeLevelBtn').addEventListener('click', () => {
+    const rec = state.completedLevels[lvl.id];
+    const firstClear = !rec.stages[3];
+    rec.stages[3] = true;
+    rec.stars = Math.max(rec.stars || 0, 2);
+    SFX.levelUp();
+    if (firstClear) addXP(lvl.xpReward, `Level ${lvl.id} ক্লিয়ার!`);
+    else saveState();
+    if (lvl.id < 12) openLevel(lvl.id + 1, 0);
+    else {
+      showToast('👑 অভিনন্দন! তুমি DSP Lab Quest-এর ১২টি লেভেলই জয় করেছো!');
+      switchView('tracker');
+    }
+  });
+}
+
+/* ============================================================================
+   12. SANDBOX VIEW (LIVE PYTHON-DSP CODE RUNNER & LINE-ORDER SIMULATOR)
+   ============================================================================ */
+let sandboxInitialized = false;
+let currentPresetId = CODE_PRESETS[0].id;
+let currentOrderId = ORDER_CHALLENGES[0].id;
+let currentOrderLines = [];
+let lastSandboxSubplots = [];
+
+function initSandboxView() {
+  if (!sandboxInitialized) {
+    sandboxInitialized = true;
+    const sel = document.getElementById('presetSelect');
+    sel.innerHTML = CODE_PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    sel.addEventListener('change', () => loadPreset(sel.value));
+
+    const ordSel = document.getElementById('orderChallengeSelect');
+    ordSel.innerHTML = ORDER_CHALLENGES.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+    ordSel.addEventListener('change', () => loadOrderChallenge(ordSel.value));
+
+    loadPreset(currentPresetId);
+    loadOrderChallenge(currentOrderId);
+  } else {
+    drawPlots(document.getElementById('sandboxCanvas'), lastSandboxSubplots);
+  }
+}
+
+function openSandboxWithPreset(presetId) {
+  currentPresetId = presetId || CODE_PRESETS[0].id;
+  switchView('sandbox');
+  document.getElementById('presetSelect').value = currentPresetId;
+  loadPreset(currentPresetId);
+  setSandboxMode('editor');
+}
+
+function loadPreset(id) {
+  currentPresetId = id;
+  const p = CODE_PRESETS.find(x => x.id === id) || CODE_PRESETS[0];
+  document.getElementById('codeEditor').value = p.code;
+  const bar = document.getElementById('quickTweaksBar');
+  bar.innerHTML = `<span class="text-xs text-muted" style="align-self:center;font-weight:700;">⚡ ১-ট্যাপ টুইক:</span>` +
+    (p.tweaks || []).map((t, i) => `<button class="chip" data-ti="${i}">${t.label}</button>`).join('');
+  bar.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tw = p.tweaks[Number(btn.dataset.ti)];
+      const ed = document.getElementById('codeEditor');
+      if (tw.full) ed.value = tw.full;
+      else if (tw.find) ed.value = p.code.replace(tw.find, tw.replace);
+      runSandboxCode();
+    });
+  });
+  runSandboxCode(false);
+}
+
+function runSandboxCode(countReward = true) {
+  const code = document.getElementById('codeEditor').value;
+  const res = DSPPythonRunner.run(code);
+  const cons = document.getElementById('sandboxConsole');
+  const badge = document.getElementById('plotInfoBadge');
+  lastSandboxSubplots = res.subplots;
+  drawPlots(document.getElementById('sandboxCanvas'), res.subplots);
+
+  if (res.ok) {
+    cons.classList.remove('error');
+    const outText = res.logs.length ? res.logs.join('\n') : '✅ কোড সফলভাবে রান হয়েছে! উপরের গ্রাফ দেখো।';
+    cons.textContent = outText;
+    badge.textContent = `${res.subplots.length} Plot(s) OK`;
+    if (countReward) {
+      SFX.run();
+      state.codeRuns++;
+      if (state.codeRuns <= 10) addXP(10, 'কোড ল্যাব রান!');
+      else saveState();
+    }
+  } else {
+    cons.classList.add('error');
+    cons.textContent = `❌ Error: ${res.error}\n` + (res.logs.length ? '\nOutput before error:\n' + res.logs.join('\n') : '');
+    badge.textContent = 'Error';
+    if (countReward) SFX.wrong();
+  }
+}
+
+function setSandboxMode(mode) {
+  const isEd = mode === 'editor';
+  document.getElementById('sandboxEditorMode').style.display = isEd ? 'block' : 'none';
+  document.getElementById('sandboxOrderMode').style.display = isEd ? 'none' : 'block';
+  document.getElementById('sbModeEditorBtn').className = isEd ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
+  document.getElementById('sbModeOrderBtn').className = !isEd ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
+  if (!isEd) renderOrderChallenge();
+  else drawPlots(document.getElementById('sandboxCanvas'), lastSandboxSubplots);
+}
+
+function loadOrderChallenge(id) {
+  currentOrderId = id;
+  const ch = ORDER_CHALLENGES.find(c => c.id === id) || ORDER_CHALLENGES[0];
+  currentOrderLines = ch.lines.map(l => ({ ...l }));
+  renderOrderChallenge();
+}
+
+function renderOrderChallenge() {
+  const ch = ORDER_CHALLENGES.find(c => c.id === currentOrderId) || ORDER_CHALLENGES[0];
+  const list = document.getElementById('reorderList');
+  list.innerHTML = currentOrderLines.map((line, idx) => `
+    <div class="reorder-line ${line.fixed ? '' : 'changed'}">
+      <div style="overflow-x:auto;white-space:pre;">${idx + 1}. ${line.text}</div>
+      ${line.fixed
+        ? '<span class="badge badge-cyan">Fixed</span>'
+        : `<div class="move-btns">
+             <button class="move-btn" data-idx="${idx}" data-dir="-1" title="উপরে নাও">▲</button>
+             <button class="move-btn" data-idx="${idx}" data-dir="1" title="নিচে নাও">▼</button>
+           </div>`
+      }
+    </div>`).join('');
+
+  list.querySelectorAll('.move-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.idx), dir = Number(btn.dataset.dir);
+      const target = idx + dir;
+      if (target < 0 || target >= currentOrderLines.length) return;
+      if (currentOrderLines[target].fixed) return;
+      const tmp = currentOrderLines[idx];
+      currentOrderLines[idx] = currentOrderLines[target];
+      currentOrderLines[target] = tmp;
+      SFX.click();
+      state.orderTweaks++;
+      saveState();
+      renderOrderChallenge();
+    });
+  });
+
+  const evalRes = ch.evaluate(currentOrderLines.map(l => l.id));
+  document.getElementById('orderStatusBadge').textContent = evalRes.badge;
+  document.getElementById('orderStatusBadge').className = 'badge ' + (evalRes.isOriginal ? 'badge-emerald' : 'badge-rose');
+  document.getElementById('orderExplainBox').textContent = evalRes.explain;
+  document.getElementById('orderConsole').textContent = evalRes.console;
+  drawPlots(document.getElementById('orderCanvas'), [{ title: ch.title, series: evalRes.series }]);
+}
+
+/* ============================================================================
+   13. BLITZ & VIVA ARENA
+   ============================================================================ */
+let activeArenaTab = 'blitz';
+let blitzTimer = null;
+
+function renderArena(tab) {
+  activeArenaTab = tab;
+  clearInterval(blitzTimer);
+  document.getElementById('arenaBlitzBtn').className = tab === 'blitz' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
+  document.getElementById('arenaVivaBtn').className = tab === 'viva' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
+  document.getElementById('arenaMistakesBtn').className = tab === 'mistakes' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
+
+  const box = document.getElementById('arenaContent');
+  if (tab === 'blitz') {
+    box.innerHTML = `
+      <div class="card" style="text-align:center;padding:28px 18px;">
+        <div style="font-size:40px;margin-bottom:6px;">⏱️</div>
+        <h3 style="font-size:20px;font-weight:800;">৬০-সেকেন্ড Rapid-Fire DSP Blitz</h3>
+        <p class="text-sm text-muted mt-2 mb-4">১২টি লেভেলের সব কুইজ থেকে র‍্যান্ডম প্রশ্ন আসবে! টানা সঠিক উত্তরে কম্বো বোনাস XP!</p>
+        <button class="btn btn-amber" id="startBlitzBtn">⚡ ব্লিটজ শুরু করো</button>
+      </div>`;
+    document.getElementById('startBlitzBtn').addEventListener('click', startBlitzGame);
+  } else if (tab === 'viva') {
+    const allVivas = [];
+    LEVELS.forEach(l => l.vivas.forEach((v, i) => allVivas.push({ key: `L${l.id}_${i}`, tag: `Level ${l.id}`, ...v })));
+    EXTRA_VIVAS.forEach((v, i) => allVivas.push({ key: `EX_${i}`, tag: 'Ch 17 Viva', ...v }));
+    box.innerHTML = `
+      <div class="viva-grid">
+        ${allVivas.map(v => {
+          const m = !!state.vivaMastered[v.key];
+          return `
+            <div class="viva-card ${m ? 'mastered' : ''}" data-vkey="${v.key}">
+              <div class="flex-between">
+                <span class="badge badge-cyan">${v.tag}</span>
+                <span class="text-xs" style="color:${m ? 'var(--emerald)' : 'var(--text-muted)'};font-weight:700;">${m ? '✓ Mastered' : 'ট্যাপ করো'}</span>
+              </div>
+              <div style="font-weight:800;font-size:14px;margin-top:7px;">${v.q}</div>
+              <div class="viva-ans">
+                <div>${v.a}</div>
+                <button class="btn btn-emerald btn-sm mt-2 arena-viva-mark" data-vkey="${v.key}">${m ? '✓ মাস্টার্ড' : '✓ মুখস্থ হয়েছে (+10 XP)'}</button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+    box.querySelectorAll('.viva-card').forEach(c => c.addEventListener('click', (e) => {
+      if (e.target.classList.contains('arena-viva-mark')) return;
+      SFX.click(); c.classList.toggle('flipped');
+    }));
+    box.querySelectorAll('.arena-viva-mark').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const k = b.dataset.vkey;
+      if (!state.vivaMastered[k]) {
+        state.vivaMastered[k] = true; SFX.correct(); addXP(10, 'ভাইভা কার্ড মাস্টার্ড!'); renderArena('viva');
+      }
+    }));
+  } else {
+    box.innerHTML = `
+      <div class="card">
+        <h3 style="font-size:17px;font-weight:800;margin-bottom:10px;">🚨 Lab Exam-এর ৮টি সবচেয়ে কমন Python ভুল (Ch 16)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+          ${COMMON_MISTAKES.map(m => `
+            <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:12px;">
+              <div class="badge badge-rose mb-2">❌ ${m.wrong}</div>
+              <div class="text-xs text-muted mb-2">${m.why}</div>
+              <div class="badge badge-emerald">✅ ${m.fix}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  }
+}
+
+function startBlitzGame() {
+  SFX.run();
+  const pool = [];
+  LEVELS.forEach(l => l.quizzes.forEach(q => pool.push({ ...q, lvlTitle: l.title, lvlId: l.id })));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  let timeLeft = 60, idx = 0, score = 0, right = 0;
+  const box = document.getElementById('arenaContent');
+
+  function showQ() {
+    if (timeLeft <= 0 || idx >= pool.length) {
+      clearInterval(blitzTimer);
+      if (score >= 50) { state.badges['blitz_hero'] = true; saveState(); }
+      SFX.levelUp();
+      box.innerHTML = `
+        <div class="card" style="text-align:center;padding:28px 18px;">
+          <div style="font-size:44px;">🏁</div>
+          <h3 style="font-size:21px;font-weight:800;">ব্লিটজ শেষ!</h3>
+          <p class="text-sm mt-2">সঠিক উত্তর: <b>${right}</b>টি • অর্জিত XP: <b style="color:var(--emerald);">+${score} XP</b></p>
+          <button class="btn btn-primary mt-4" id="replayBlitzBtn">↺ আবার খেলো</button>
+        </div>`;
+      document.getElementById('replayBlitzBtn').addEventListener('click', startBlitzGame);
+      return;
+    }
+    const q = pool[idx];
+    box.innerHTML = `
+      <div class="card">
+        <div class="flex-between mb-3">
+          <span class="badge badge-amber" id="blitzClock">⏱️ ${timeLeft}s</span>
+          <span class="badge badge-violet">${q.lvlTitle}</span>
+          <span class="badge badge-emerald">Score: +${score} XP</span>
+        </div>
+        <div class="quiz-q">${q.q}</div>
+        <div class="options-list">
+          ${q.opts.map((op, oi) => `<button class="opt-btn" data-oi="${oi}"><span class="opt-key">${String.fromCharCode(65+oi)}</span><span>${op}</span></button>`).join('')}
+        </div>
+      </div>`;
+    box.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const oi = Number(btn.dataset.oi);
+        state.quizStats.total++;
+        if (oi === q.ans) {
+          right++; score += 15; state.quizStats.right++; state.combo++;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+          SFX.correct(); addXP(15);
+        } else {
+          state.combo = 0; state.weakTopics[q.lvlId] = (state.weakTopics[q.lvlId] || 0) + 1;
+          SFX.wrong(); saveState();
+        }
+        idx++;
+        showQ();
+      });
+    });
+  }
+
+  showQ();
+  blitzTimer = setInterval(() => {
+    timeLeft--;
+    const c = document.getElementById('blitzClock');
+    if (c) c.textContent = `⏱️ ${timeLeft}s`;
+    if (timeLeft <= 0) showQ();
+  }, 1000);
+}
+
+/* ============================================================================
+   14. PROGRESS TRACKER & SYNC VIEW
+   ============================================================================ */
+function renderTracker() {
+  updateHUD();
+  document.getElementById('trXp').textContent = state.xp;
+  document.getElementById('trRank').textContent = getRank(state.xp);
+  const acc = state.quizStats.total ? Math.round((state.quizStats.right / state.quizStats.total) * 100) : 0;
+  document.getElementById('trAcc').textContent = acc + '%';
+  document.getElementById('trAnsCount').textContent = `${state.quizStats.right}/${state.quizStats.total} সঠিক উত্তর`;
+  document.getElementById('trRuns').textContent = state.codeRuns + state.orderTweaks;
+  const vivaCount = Object.keys(state.vivaMastered).length;
+  const totalVivas = LEVELS.reduce((s, l) => s + l.vivas.length, 0) + EXTRA_VIVAS.length;
+  document.getElementById('trViva').textContent = vivaCount;
+  document.getElementById('trVivaTotal').textContent = `মোট ${totalVivas}টির মধ্যে`;
+
+  // Per-topic mastery
+  document.getElementById('topicMasteryList').innerHTML = LEVELS.map(l => {
+    const rec = state.completedLevels[l.id];
+    const doneStages = rec ? rec.stages.filter(Boolean).length : 0;
+    const pct = Math.round((doneStages / 4) * 100);
+    return `
+      <div>
+        <div class="flex-between text-xs mb-2">
+          <span style="font-weight:700;">L${l.id}. ${l.title}</span>
+          <span style="color:${pct === 100 ? 'var(--emerald)' : 'var(--cyan)'};font-weight:700;">${pct}%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }).join('');
+
+  // Weak spots
+  const weakIds = Object.entries(state.weakTopics).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]);
+  const weakEl = document.getElementById('weakSpotsList');
+  if (!weakIds.length) {
+    weakEl.innerHTML = '🎉 এখন পর্যন্ত কোনো দুর্বল টপিক ধরা পড়েনি! কুইজ খেললে ভুল উত্তরগুলো এখানে ট্র্যাক হবে।';
+  } else {
+    weakEl.innerHTML = weakIds.map(([lid, cnt]) => {
+      const l = LEVELS.find(x => x.id === Number(lid));
+      return `
+        <div class="flex-between" style="padding:8px 10px;background:var(--bg-elev);border-radius:10px;margin-bottom:6px;border:1px solid rgba(244,63,94,0.3);">
+          <div><b style="color:#fda4af;">Level ${l.id}: ${l.title}</b><div class="text-xs text-muted">${cnt}টি ভুল হয়েছে</div></div>
+          <button class="btn btn-ghost btn-sm weak-rev-btn" data-lid="${l.id}">রিভিশন →</button>
+        </div>`;
+    }).join('');
+    weakEl.querySelectorAll('.weak-rev-btn').forEach(b => b.addEventListener('click', () => openLevel(Number(b.dataset.lid), 0)));
+  }
+
+  // Badges
+  document.getElementById('badgesGrid').innerHTML = ACHIEVEMENTS.map(a => `
+    <div class="ach-card ${state.badges[a.id] ? 'unlocked' : ''}">
+      <div class="ach-ico">${a.ico}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-desc">${a.desc}</div>
+    </div>`).join('');
+}
+
+/* ============================================================================
+   15. MODAL HELPERS & GLOBAL EVENT BINDINGS
+   ============================================================================ */
+function openModal(title, htmlContent) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = htmlContent;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function copyTextSafe(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 কপি হয়েছে!')).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast('📋 কপি হয়েছে!'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Nav buttons
+  document.querySelectorAll('.nav-btn, .m-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => { SFX.click(); switchView(btn.dataset.view); });
+  });
+  document.getElementById('brandHomeBtn').addEventListener('click', () => { SFX.click(); switchView('map'); });
+  document.getElementById('backToMapBtn').addEventListener('click', () => { SFX.click(); switchView('map'); });
+
+  // Continue quest & quick sandbox
+  document.getElementById('continueQuestBtn').addEventListener('click', () => {
+    SFX.click();
+    const next = LEVELS.find(l => !state.completedLevels[l.id] || !state.completedLevels[l.id].stars) || LEVELS[0];
+    openLevel(next.id, 0);
+  });
+  document.getElementById('quickSandboxBtn').addEventListener('click', () => { SFX.click(); switchView('sandbox'); });
+
+  // Exam Rush toggle
+  document.getElementById('unlockAllToggle').addEventListener('click', () => {
+    SFX.click();
+    state.unlockAll = !state.unlockAll;
+    saveState();
+    renderMap();
+    showToast(state.unlockAll ? '🚀 Exam Rush চালু — সব ১২টি লেভেল আনলক!' : '🔒 সাধারণ প্রগ্রেস মোড চালু');
+  });
+
+  // Level stepper tabs
+  document.querySelectorAll('.step-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      SFX.click();
+      currentStage = Number(tab.dataset.stage);
+      renderStage();
+    });
+  });
+
+  // Sound toggle
+  document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+    const next = !SFX.isMuted();
+    SFX.setMuted(next);
+    e.target.textContent = next ? '🔇' : '🔊';
+    if (!next) SFX.click();
+  });
+
+  // Hearts refill modal
+  document.getElementById('heartsPill').addEventListener('click', () => {
+    openModal('❤️ এনার্জি / হার্টস রিফিল', `
+      <p class="mb-3">তোমার বর্তমান হার্টস: <b>${state.hearts} / 5</b>। বাইরে দ্রুত প্র্যাকটিস চালিয়ে যেতে এক ক্লিকেই ফুল রিফিল করতে পারো!</p>
+      <button class="btn btn-emerald" id="refillHeartsNowBtn">❤️ ৫/৫ ফুল রিফিল করো</button>
+    `);
+    document.getElementById('refillHeartsNowBtn').addEventListener('click', () => {
+      state.hearts = 5; saveState(); SFX.levelUp(); closeModal(); showToast('❤️ হার্টস ফুল রিফিল হয়েছে!');
+    });
+  });
+
+  // Sandbox buttons
+  document.getElementById('sbModeEditorBtn').addEventListener('click', () => { SFX.click(); setSandboxMode('editor'); });
+  document.getElementById('sbModeOrderBtn').addEventListener('click', () => { SFX.click(); setSandboxMode('order'); });
+  document.getElementById('runCodeBtn').addEventListener('click', () => runSandboxCode(true));
+  document.getElementById('resetPresetBtn').addEventListener('click', () => { SFX.click(); loadPreset(currentPresetId); });
+  document.getElementById('resetOrderBtn').addEventListener('click', () => { SFX.click(); loadOrderChallenge(currentOrderId); });
+  document.getElementById('copyCodeBtn').addEventListener('click', () => copyTextSafe(document.getElementById('codeEditor').value));
+
+  document.querySelectorAll('[data-insert]').forEach(ch => {
+    ch.addEventListener('click', () => {
+      const ed = document.getElementById('codeEditor');
+      ed.value += '\n' + ch.dataset.insert;
+      ed.focus();
+      SFX.click();
+    });
+  });
+
+  // Arena tabs
+  document.getElementById('arenaBlitzBtn').addEventListener('click', () => { SFX.click(); renderArena('blitz'); });
+  document.getElementById('arenaVivaBtn').addEventListener('click', () => { SFX.click(); renderArena('viva'); });
+  document.getElementById('arenaMistakesBtn').addEventListener('click', () => { SFX.click(); renderArena('mistakes'); });
+
+  // Export / Import / Reset Progress
+  document.getElementById('exportProgressBtn').addEventListener('click', () => {
+    const token = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    openModal('📤 প্রগ্রেস সিঙ্ক কোড', `
+      <p class="text-xs text-muted mb-2">এই কোডটি কপি করে হোয়াটসঅ্যাপ/নোটসে রাখো, তারপর অন্য ডিভাইসে Import করো:</p>
+      <textarea class="code-editor" style="min-height:110px;" readonly id="syncOutText">${token}</textarea>
+      <button class="btn btn-primary btn-sm mt-3" id="copySyncBtn">📋 Sync Code কপি করো</button>
+    `);
+    document.getElementById('copySyncBtn').addEventListener('click', () => copyTextSafe(token));
+  });
+
+  document.getElementById('importProgressBtn').addEventListener('click', () => {
+    openModal('📥 প্রগ্রেস ইমপোর্ট করো', `
+      <p class="text-xs text-muted mb-2">আগে এক্সপোর্ট করা Sync Code এখানে পেস্ট করো:</p>
+      <textarea class="code-editor" style="min-height:110px;" id="syncInText" placeholder="Sync code paste করো..."></textarea>
+      <button class="btn btn-emerald btn-sm mt-3" id="applySyncBtn">✅ প্রগ্রেস লোড করো</button>
+    `);
+    document.getElementById('applySyncBtn').addEventListener('click', () => {
+      try {
+        const raw = document.getElementById('syncInText').value.trim();
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        state = { ...defaultState(), ...parsed };
+        saveState(); renderTracker(); closeModal(); showToast('✅ প্রগ্রেস সফলভাবে সিঙ্ক হয়েছে!');
+      } catch (e) {
+        showToast('❌ সঠিক Sync Code নয়!');
+      }
+    });
+  });
+
+  document.getElementById('resetProgressBtn').addEventListener('click', () => {
+    openModal('🗑️ সব প্রগ্রেস রিসেট করবে?', `
+      <p class="mb-3">এতে তোমার সব XP, লেভেল স্টার ও ব্যাজ মুছে নতুন করে শুরু হবে।</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" id="cancelResetBtn">বাতিল</button>
+        <button class="btn btn-amber btn-sm" id="confirmResetBtn">হ্যাঁ, রিসেট করো</button>
+      </div>
+    `);
+    document.getElementById('cancelResetBtn').addEventListener('click', closeModal);
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state = defaultState(); saveState(); renderTracker(); closeModal(); showToast('🔄 প্রগ্রেস রিসেট হয়েছে');
+    });
+  });
+
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => { if (e.target.id === 'modalBackdrop') closeModal(); });
+
+  // Redraw active canvas on resize
+  window.addEventListener('resize', () => {
+    if (activeView === 'sandbox') {
+      if (document.getElementById('sandboxOrderMode').style.display !== 'none') renderOrderChallenge();
+      else drawPlots(document.getElementById('sandboxCanvas'), lastSandboxSubplots);
+    } else if (activeView === 'level' && currentStage === 1) {
+      const lvl = LEVELS.find(l => l.id === currentLevelId);
+      if (lvl) setupLevelInteractiveWidget(lvl);
+    }
+  });
+
+  renderMap();
+});
+</script>
+</body>
+</html>
