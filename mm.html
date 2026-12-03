@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8086 Microprocessor Trainer Simulator — MDA-8086 & MTS-86C</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+    :root {
+      --font-sans: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .font-mono-tech {
+      font-family: var(--font-mono);
+    }
+
+    /* MDA-8086 Green PCB & Wooden Case */
+    .mda-case {
+      background: linear-gradient(135deg, #c8a27a 0%, #b08558 50%, #9b7147 100%);
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+      border: 2px solid #7d5733;
+    }
+    .mda-pcb {
+      background-color: #0b5d34;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.08) 1px, transparent 1px);
+      background-size: 16px 16px, 32px 32px;
+      border-radius: 10px;
+      border: 2px solid #16854d;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.45);
+    }
+
+    /* MTS-86C Black PCB & Acrylic Cover */
+    .mts-case {
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+      border: 2px solid #475569;
+    }
+    .mts-pcb {
+      background-color: #14171c;
+      background-image:
+        radial-gradient(rgba(249,115,22,0.07) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 18px 18px, 36px 36px;
+      border-radius: 10px;
+      border: 2px solid #f97316;
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.7);
+    }
+
+    /* Realistic 16x2 / 20x2 Character LCD */
+    .lcd-bezel {
+      background: #111827;
+      border: 3px solid #374151;
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: inset 0 3px 10px rgba(0,0,0,0.85), 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .lcd-screen {
+      font-family: var(--font-mono);
+      border-radius: 4px;
+      padding: 10px 14px;
+      letter-spacing: 0.1em;
+      line-height: 1.55;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .lcd-screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+    }
+    .lcd-mda-on {
+      background: linear-gradient(180deg, #d9f94e 0%, #c6e83a 100%);
+      color: #1a2e05;
+      box-shadow: inset 0 0 18px rgba(101, 163, 13, 0.5), 0 0 20px rgba(190, 242, 100, 0.35);
+      text-shadow: 0 0 1px rgba(26, 46, 5, 0.35);
+    }
+    .lcd-mts-on {
+      background: linear-gradient(180deg, #86efac 0%, #4ade80 100%);
+      color: #052e16;
+      box-shadow: inset 0 0 18px rgba(21, 128, 61, 0.45), 0 0 18px rgba(74, 222, 128, 0.3);
+      text-shadow: 0 0 1px rgba(5, 46, 22, 0.35);
+    }
+    .lcd-off {
+      background: #2d3428;
+      color: transparent;
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.7);
+    }
+
+    /* Sculpted Hardware Keycaps — MDA-8086 */
+    .key-mda {
+      background: linear-gradient(180deg, #e7c89f 0%, #d4ab79 100%);
+      color: #1c1917;
+      border: 1px solid #9c7244;
+      border-bottom: 4px solid #8a6236;
+      border-radius: 7px;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.65);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .key-mda-white {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      border-bottom: 4px solid #64748b;
+      border-radius: 7px;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.9);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .key-mda-reset {
+      background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+      color: #ffffff;
+      border: 1px solid #4b5563;
+      border-bottom: 4px solid #374151;
+      border-radius: 7px;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.4);
+      transition: transform 0.06s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Sculpted Hardware Keycaps — MTS-86C */
+    .key-mts {
+      background: linear-gradient(180deg, #f1f5f9 0%, #dbe2ea 100%);
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      border-bottom: 4px solid #64748b;
+      border-radius: 7px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.9);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .key-mts-fn {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      border: 1px solid #38bdf8;
+      border-bottom: 4px solid #0284c7;
+      border-radius: 7px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.85);
+      transition: transform 0.06s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .key-mda:active, .key-mda-white:active, .key-mda-reset:active,
+    .key-mts:active, .key-mts-fn:active,
+    .key-pressed {
+      transform: translateY(2px) !important;
+      border-bottom-width: 2px !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.5) !important;
+    }
+
+    /* Guided Practice Highlight Ring */
+    @keyframes pulseGuide {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.95), 0 0 18px rgba(250, 204, 21, 0.85); }
+      50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.4), 0 0 26px rgba(250, 204, 21, 1); }
+    }
+    .guide-highlight {
+      animation: pulseGuide 1.15s infinite ease-in-out !important;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* LED Glows */
+    .led-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0,0,0,0.5);
+      transition: all 0.2s ease;
+    }
+    .led-red-on { background: #ef4444; box-shadow: 0 0 10px #ef4444, inset 0 0 3px #fecaca; }
+    .led-yellow-on { background: #facc15; box-shadow: 0 0 10px #facc15, inset 0 0 3px #fef08a; }
+    .led-green-on { background: #22c55e; box-shadow: 0 0 10px #22c55e, inset 0 0 3px #bbf7d0; }
+    .led-off { background: #334155; box-shadow: inset 0 1px 2px rgba(0,0,0,0.7); }
+
+    /* Power Rocker Switch */
+    .power-switch {
+      width: 58px;
+      height: 34px;
+      border-radius: 6px;
+      border: 2px solid #1f2937;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .power-on {
+      background: linear-gradient(180deg, #ff4d4d 0%, #dc2626 100%);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.85), inset 0 2px 4px rgba(255,255,255,0.4);
+    }
+    .power-off {
+      background: linear-gradient(180deg, #522020 0%, #3b1515 100%);
+      color: #fca5a5;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.7);
+    }
+
+    /* Register Flash Animation */
+    @keyframes regFlash {
+      0% { background-color: rgba(250, 204, 21, 0.35); }
+      100% { background-color: transparent; }
+    }
+    .reg-changed {
+      animation: regFlash 0.8s ease-out;
+    }
+
+    /* Blinking cursor */
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .lcd-cursor {
+      display: inline-block;
+      animation: blinkCursor 0.9s infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-mono-tech font-bold text-white text-sm shadow-lg">
+          8086
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white leading-tight">8086 মাইক্রোপ্রসেসর ট্রেইনার সিমুলেটর</h1>
+          <p class="text-xs text-slate-400">অনলাইন ল্যাব প্র্যাকটিস — MDA-8086 (MIDAS) এবং MTS-86C (K&amp;H)</p>
+        </div>
+      </div>
+
+      <!-- Board Module Switcher Tabs -->
+      <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700" role="tablist" aria-label="Trainer Board Switcher">
+        <button id="tab-mda" type="button" role="tab" aria-selected="true"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-emerald-600 text-white shadow">
+          <span class="w-2.5 h-2.5 rounded-full bg-lime-300 inline-block"></span>
+          MDA-8086 <span class="hidden sm:inline opacity-85">(MIDAS)</span>
+        </button>
+        <button id="tab-mts" type="button" role="tab" aria-selected="false"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white">
+          <span class="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block"></span>
+          MTS-86C <span class="hidden sm:inline opacity-85">(K&amp;H)</span>
+        </button>
+      </div>
+
+      <!-- Quick Sound & Help Toggles -->
+      <div class="flex items-center gap-2">
+        <button id="btn-guide-toggle" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition">
+          ধাপে ধাপে গাইড: চালু
+        </button>
+        <button id="btn-diff-modal" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
+          দুই বোর্ডের পার্থক্য
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-5">
+
+    <!-- Guided Practice Banner (Dynamic) -->
+    <section id="guided-banner" class="bg-slate-800/90 border border-amber-500/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <span class="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-bold text-xs shrink-0 mt-0.5">গাইড</span>
+        <div>
+          <p id="guided-instruction" class="text-sm font-semibold text-amber-200">
+            প্রথমে বোর্ডের লাল POWER সুইচটি চাপুন যেন ট্রেইনার বোর্ডে পাওয়ার আসে।
+          </p>
+          <p id="guided-subtext" class="text-xs text-slate-400 mt-0.5">
+            হলুদ রঙের জ্বলজ্বল করা বাটনটি চাপুন অথবা নিচের "ল্যাব এক্সপেরিমেন্ট" থেকে যেকোনো প্রোগ্রাম বেছে নিন।
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="guided-progress" class="text-xs font-mono-tech px-2.5 py-1 rounded-md bg-slate-900 text-amber-300 border border-slate-700">ধাপ 0/0</span>
+        <button id="btn-reset-guide" type="button" class="text-xs px-2.5 py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 transition">রিসেট গাইড</button>
+      </div>
+    </section>
+
+    <!-- Primary 2-Column Layout: Trainer Board (Left) + Lab & CPU Inspector (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN: ACTIVE TRAINER BOARD (7 cols on lg) -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- ================= MODULE 1: MDA-8086 (MIDAS ENGINEERING) ================= -->
+        <section id="section-mda" class="mda-case">
+          <div class="mda-pcb p-4 sm:p-5 space-y-4">
+
+            <!-- Board Header & Hardware Controls Row -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-emerald-700/70">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-white text-emerald-900 font-bold text-xs tracking-wide">MIDAS Engineering</span>
+                  <span class="font-mono-tech text-xs text-emerald-200 font-semibold">MDA-8086 VER 9.1</span>
+                </div>
+                <p class="text-[11px] text-emerald-200/80 mt-0.5">সাদা/সবুজ বোর্ড • Intel 8086 CPU • 64KB RAM • 16×2 LCD</p>
+              </div>
+
+              <!-- Physical Switches & Power LEDs -->
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Power LEDs -->
+                <div class="flex items-center gap-2 bg-emerald-950/70 px-2.5 py-1.5 rounded-lg border border-emerald-700/60" title="পাওয়ার ইন্ডিকেটর এলইডি">
+                  <div class="flex flex-col items-center gap-0.5">
+                    <span id="mda-led-5v" class="led-dot led-off"></span>
+                    <span class="text-[9px] font-mono-tech text-emerald-200">+5V</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <span id="mda-led-12v" class="led-dot led-off"></span>
+                    <span class="text-[9px] font-mono-tech text-emerald-200">+12V</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <span id="mda-led-m12v" class="led-dot led-off"></span>
+                    <span class="text-[9px] font-mono-tech text-emerald-200">-12V</span>
+                  </div>
+                </div>
+
+                <!-- SELECT MODE (KIT / PC) -->
+                <div class="flex flex-col items-center">
+                  <button id="mda-mode-switch" type="button"
+                    class="px-2.5 py-1 rounded bg-slate-900 border border-emerald-400/50 text-[11px] font-mono-tech font-bold text-emerald-300 hover:bg-slate-800 transition"
+                    title="KIT মোডে কিপ্যাড দিয়ে মেশিন কোড দেওয়া যায়; PC মোডে সিরিয়াল পোর্ট ব্যবহৃত হয়">
+                    MODE: <span id="mda-mode-label" class="text-amber-300">KIT</span>
+                  </button>
+                  <span class="text-[9px] text-emerald-200/80 mt-0.5">P1 SELECT</span>
+                </div>
+
+                <!-- SPEAKER Toggle -->
+                <div class="flex flex-col items-center">
+                  <button id="mda-speaker-switch" type="button"
+                    class="px-2.5 py-1 rounded bg-slate-900 border border-emerald-400/50 text-[11px] font-mono-tech font-bold text-emerald-300 hover:bg-slate-800 transition"
+                    title="স্পিকার সাউন্ড অন/অফ করুন">
+                    SPK: <span id="mda-spk-label" class="text-lime-300">ON</span>
+                  </button>
+                  <span class="text-[9px] text-emerald-200/80 mt-0.5">SPEAKER</span>
+                </div>
+
+                <!-- Red POWER Rocker Switch -->
+                <div class="flex flex-col items-center">
+                  <button id="mda-power-btn" type="button" class="power-switch power-off" data-key="POWER"
+                    title="বোর্ড চালু বা বন্ধ করার প্রধান পাওয়ার সুইচ">
+                    OFF
+                  </button>
+                  <span class="text-[9px] font-mono-tech text-emerald-100 font-bold mt-0.5">POWER</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- LCD Display + Mini Peripherals Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <!-- 16x2 Character LCD -->
+              <div class="sm:col-span-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-[10px] font-mono-tech text-emerald-200 mb-1">
+                  <span>LCD DISPLAY (16×2 LINE)</span>
+                  <span id="mda-state-badge" class="px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300">POWER OFF</span>
+                </div>
+                <div class="lcd-bezel">
+                  <div id="mda-lcd" class="lcd-screen lcd-off text-lg sm:text-xl font-bold">
+                    <div id="mda-lcd-line1" class="whitespace-pre h-7 leading-7">                </div>
+                    <div id="mda-lcd-line2" class="whitespace-pre h-7 leading-7">                </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 7-Segment & Status LEDs -->
+              <div class="sm:col-span-4 bg-emerald-950/60 border border-emerald-700/70 rounded-lg p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-mono-tech text-emerald-200">AL / STATUS</span>
+                  <div id="mda-7seg" class="bg-slate-950 border border-slate-700 rounded px-2.5 py-0.5 font-mono-tech text-xl font-bold text-red-500 tracking-widest shadow-inner">
+                    --
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="text-[9px] font-mono-tech text-emerald-200/80 mb-1">CURRENT STATUS LEDs (AL bits)</div>
+                  <div id="mda-status-leds" class="flex items-center justify-between gap-1 bg-slate-950/70 p-1.5 rounded">
+                    <!-- 8 LEDs rendered by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MDA-8086 Exact Keypad (Large Tactile Keys) -->
+            <div class="bg-emerald-950/50 border border-emerald-700/70 rounded-xl p-3 sm:p-4">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-mono-tech text-emerald-200 font-semibold">KEY INTERFACE — MDA-8086</span>
+                <span id="mda-key-hint" class="text-xs text-amber-200 font-medium">বাটনে ক্লিক করে কোড ইনপুট দিন</span>
+              </div>
+
+              <!-- 7-column grid matching Photo 2 rotated upright -->
+              <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+                <!-- Row 1: [RESET] GO STP C D E F -->
+                <button type="button" class="key-mda-reset h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="RESET" title="সিস্টেম রিসেট (System Reset)">
+                  <span class="font-mono-tech font-bold text-xs sm:text-sm">RESET</span>
+                  <span class="text-[9px] opacity-80">রিসেট</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="GO" title="প্রোগ্রাম রান করুন (Execute Program)">
+                  <span class="font-mono-tech font-bold text-sm sm:text-base">GO</span>
+                  <span class="text-[9px] opacity-75">রান</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="STP" title="এক ধাপ করে চালান (Single Step)">
+                  <span class="font-mono-tech font-bold text-sm sm:text-base">STP</span>
+                  <span class="text-[9px] opacity-75">স্টেপ</span>
+                </button>
+                <button type="button" class="key-mda-white h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="C">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">C</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="D">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">D</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="E">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">E</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="F">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">F</span>
+                </button>
+
+                <!-- Row 2: [empty] + REG 8 9 A B -->
+                <div class="hidden sm:flex items-center justify-center text-[10px] font-mono-tech text-emerald-300/60 select-none">FN</div>
+                <div class="flex sm:hidden"></div>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="+" title="পরবর্তী অ্যাড্রেস/রেজিস্টার (+1)">
+                  <span class="font-mono-tech font-bold text-xl sm:text-2xl">+</span>
+                  <span class="text-[9px] opacity-75">পরেরটি</span>
+                </button>
+                <button type="button" class="key-mda-white h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="REG" title="রেজিস্টারের মান দেখুন (AX, BX, CX...)">
+                  <span class="font-mono-tech font-bold text-sm sm:text-base">REG</span>
+                  <span class="text-[9px] opacity-75">রেজিস্টার</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="8">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">8</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="9">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">9</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="A">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">A</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="B">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">B</span>
+                </button>
+
+                <!-- Row 3: [empty] - DA 4 5 6 7 -->
+                <div class="hidden sm:flex items-center justify-center text-[10px] font-mono-tech text-emerald-300/60 select-none">MEM</div>
+                <div class="flex sm:hidden"></div>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="-" title="আগের অ্যাড্রেস/রেজিস্টার (-1)">
+                  <span class="font-mono-tech font-bold text-xl sm:text-2xl">−</span>
+                  <span class="text-[9px] opacity-75">আগেরটি</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="DA" title="ডেটা/মেশিন কোড ইনপুট (Data)">
+                  <span class="font-mono-tech font-bold text-sm sm:text-base">DA</span>
+                  <span class="text-[9px] opacity-75">ডেটা</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="4">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">4</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="5">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">5</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="6">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">6</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="7">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">7</span>
+                </button>
+
+                <!-- Row 4: MON : AD 0 1 2 3 -->
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="MON" title="মনিটরে ফিরে যান / ব্রেক (Monitor Break)">
+                  <span class="font-mono-tech font-bold text-xs sm:text-sm">MON</span>
+                  <span class="text-[9px] opacity-75">ব্রেক</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key=":" title="সেগমেন্ট থেকে অফসেটে যান (Segment:Offset)">
+                  <span class="font-mono-tech font-bold text-xl sm:text-2xl">:</span>
+                  <span class="text-[9px] opacity-75">অফসেট</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="AD" title="মেমোরি অ্যাড্রেস সেট করুন (Address)">
+                  <span class="font-mono-tech font-bold text-sm sm:text-base">AD</span>
+                  <span class="text-[9px] opacity-75">অ্যাড্রেস</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="0">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">0</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="1">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">1</span>
+                </button>
+                <button type="button" class="key-mda h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="2">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">2</span>
+                </button>
+                <button type="button" class="key-mda-white h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mda" data-key="3">
+                  <span class="font-mono-tech font-bold text-lg sm:text-xl">3</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- MDA Quick Legend -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-emerald-950/60 p-2.5 rounded-lg border border-emerald-700/60 text-emerald-100">
+              <div><strong class="text-amber-300 font-mono-tech">AD / :</strong> অ্যাড্রেস সেট</div>
+              <div><strong class="text-amber-300 font-mono-tech">DA / +</strong> কোড ইনপুট ও পরের বাইট</div>
+              <div><strong class="text-amber-300 font-mono-tech">GO / STP</strong> রান / এক ধাপ</div>
+              <div><strong class="text-amber-300 font-mono-tech">REG / +</strong> রেজিস্টার ফলাফল</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= MODULE 2: MTS-86C (K&H MFG. CO., LTD.) ================= -->
+        <section id="section-mts" class="mts-case hidden">
+          <div class="mts-pcb p-4 sm:p-5 space-y-4">
+
+            <!-- Board Header & Hardware Controls Row -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-orange-500/40">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full border border-orange-400 text-orange-300 font-mono-tech font-bold text-xs tracking-wider">MTS-86C</span>
+                  <span class="font-mono-tech text-xs text-slate-300 font-semibold">K&amp;H MFG. CO., LTD. (Taiwan)</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">কালো বোর্ড • Intel 8086 • 8279 Keypad Ctrl • 20×2 LCD</p>
+              </div>
+
+              <!-- Physical Switches & Power LEDs -->
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2 bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-orange-500/30">
+                  <div class="flex flex-col items-center gap-0.5">
+                    <span id="mts-led-5v" class="led-dot led-off"></span>
+                    <span class="text-[9px] font-mono-tech text-slate-300">+5V</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <span id="mts-led-12v" class="led-dot led-off"></span>
+                    <span class="text-[9px] font-mono-tech text-slate-300">+12V</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <span id="mts-led-m12v" class="led-dot led-off"></span>
+                    <span class="text-[9px] font-mono-tech text-slate-300">-12V</span>
+                  </div>
+                </div>
+
+                <!-- Red POWER Switch -->
+                <div class="flex flex-col items-center">
+                  <button id="mts-power-btn" type="button" class="power-switch power-off" data-key="POWER"
+                    title="MTS-86C বোর্ডের পাওয়ার চালু বা বন্ধ করুন">
+                    OFF
+                  </button>
+                  <span class="text-[9px] font-mono-tech text-orange-300 font-bold mt-0.5">POWER</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- LCD Display + FND / 8-bit LEDs Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <!-- 20x2 Character LCD -->
+              <div class="sm:col-span-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-[10px] font-mono-tech text-orange-300 mb-1">
+                  <span>MTS-86C LCD (20×2 LINE)</span>
+                  <span id="mts-state-badge" class="px-1.5 py-0.5 rounded bg-slate-900 text-orange-300 border border-orange-500/30">POWER OFF</span>
+                </div>
+                <div class="lcd-bezel">
+                  <div id="mts-lcd" class="lcd-screen lcd-off text-base sm:text-lg font-bold">
+                    <div id="mts-lcd-line1" class="whitespace-pre h-7 leading-7">                    </div>
+                    <div id="mts-lcd-line2" class="whitespace-pre h-7 leading-7">                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- FND + 8-bit LEDs -->
+              <div class="sm:col-span-4 bg-slate-900/90 border border-orange-500/30 rounded-lg p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-mono-tech text-orange-300">FND (AL)</span>
+                  <div id="mts-7seg" class="bg-black border border-slate-700 rounded px-2.5 py-0.5 font-mono-tech text-xl font-bold text-red-500 tracking-widest">
+                    --
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="text-[9px] font-mono-tech text-slate-400 mb-1">I/O LEDs 7..0</div>
+                  <div id="mts-status-leds" class="flex items-center justify-between gap-1 bg-black/80 p-1.5 rounded">
+                    <!-- 8 LEDs rendered by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MTS-86C Exact Keypad (6x4 grid matching Photo 4 upright) -->
+            <div class="bg-slate-900/90 border border-orange-500/40 rounded-xl p-3 sm:p-4">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-mono-tech text-orange-300 font-semibold">8279 KEYPAD — MTS-86C (ডুয়াল ফাংশন কি)</span>
+                <span id="mts-key-hint" class="text-xs text-amber-200 font-medium">CMD&gt; মোডে 0=EB, 1=ER, 2=GO, 3=ST</span>
+              </div>
+
+              <div class="grid grid-cols-6 gap-1.5 sm:gap-2.5">
+                <!-- Row 1: RESET, NMI, C /IP, D /FL, E, F -->
+                <button type="button" class="key-mts-fn h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="RESET" title="সিস্টেম রিসেট (CMD> প্রম্পটে ফিরে যান)">
+                  <span class="font-mono-tech font-bold text-xs sm:text-sm">RESET</span>
+                  <span class="text-[9px] opacity-80">রিসেট</span>
+                </button>
+                <button type="button" class="key-mts-fn h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="NMI" title="নন-মাস্কেবল ইন্টারাপ্ট / ব্রেক">
+                  <span class="font-mono-tech font-bold text-xs sm:text-sm">NMI</span>
+                  <span class="text-[9px] opacity-80">ব্রেক</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="C">
+                  <span class="font-mono-tech font-bold text-lg leading-none">C</span>
+                  <span class="text-[10px] font-mono-tech text-sky-700 font-bold mt-0.5">/IP</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="D">
+                  <span class="font-mono-tech font-bold text-lg leading-none">D</span>
+                  <span class="text-[10px] font-mono-tech text-sky-700 font-bold mt-0.5">/FL</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="E">
+                  <span class="font-mono-tech font-bold text-lg leading-none">E</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="F">
+                  <span class="font-mono-tech font-bold text-lg leading-none">F</span>
+                </button>
+
+                <!-- Row 2: +, -, 8 IW/CS, 9 OW/DS, A /SS, B /ES -->
+                <button type="button" class="key-mts-fn h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="+" title="পরবর্তী অ্যাড্রেস (+)">
+                  <span class="font-mono-tech font-bold text-xl">+</span>
+                </button>
+                <button type="button" class="key-mts-fn h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="-" title="আগের অ্যাড্রেস (-)">
+                  <span class="font-mono-tech font-bold text-xl">−</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="8">
+                  <span class="font-mono-tech font-bold text-lg leading-none">8</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">IW/CS</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="9">
+                  <span class="font-mono-tech font-bold text-lg leading-none">9</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">OW/DS</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="A">
+                  <span class="font-mono-tech font-bold text-lg leading-none">A</span>
+                  <span class="text-[10px] font-mono-tech text-sky-700 font-bold mt-0.5">/SS</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="B">
+                  <span class="font-mono-tech font-bold text-lg leading-none">B</span>
+                  <span class="text-[10px] font-mono-tech text-sky-700 font-bold mt-0.5">/ES</span>
+                </button>
+
+                <!-- Row 3: :, REG, 4 IB/SP, 5 OB/BP, 6 MV/SI, 7 EW/DI -->
+                <button type="button" class="key-mts-fn h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key=":" title="সেগমেন্ট:অফসেট বিভাজক">
+                  <span class="font-mono-tech font-bold text-xl">:</span>
+                </button>
+                <button type="button" class="key-mts-fn h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="REG" title="রেজিস্টার দেখুন/পরিবর্তন করুন">
+                  <span class="font-mono-tech font-bold text-sm">REG</span>
+                  <span class="text-[9px] opacity-80">রেজিস্টার</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="4">
+                  <span class="font-mono-tech font-bold text-lg leading-none">4</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">IB/SP</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="5">
+                  <span class="font-mono-tech font-bold text-lg leading-none">5</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">OB/BP</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="6">
+                  <span class="font-mono-tech font-bold text-lg leading-none">6</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">MV/SI</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="7">
+                  <span class="font-mono-tech font-bold text-lg leading-none">7</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">EW/DI</span>
+                </button>
+
+                <!-- Row 4: , (Next/Enter), . (End), 0 EB/AX, 1 ER/BX, 2 GO/CX, 3 ST/DX -->
+                <button type="button" class="key-mts-fn h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="," title="কমা (,) — পরের বাইট / এন্টার / স্টেপ">
+                  <span class="font-mono-tech font-bold text-2xl leading-none">,</span>
+                  <span class="text-[9px] opacity-80">পরেরটি</span>
+                </button>
+                <button type="button" class="key-mts-fn h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="." title="ডট (.) — শেষ করুন / CMD> প্রম্পটে ফিরুন">
+                  <span class="font-mono-tech font-bold text-2xl leading-none">.</span>
+                  <span class="text-[9px] opacity-80">শেষ</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="0">
+                  <span class="font-mono-tech font-bold text-lg leading-none">0</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">EB/AX</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="1">
+                  <span class="font-mono-tech font-bold text-lg leading-none">1</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">ER/BX</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="2">
+                  <span class="font-mono-tech font-bold text-lg leading-none">2</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">GO/CX</span>
+                </button>
+                <button type="button" class="key-mts h-14 sm:h-16 flex flex-col items-center justify-center" data-board="mts" data-key="3">
+                  <span class="font-mono-tech font-bold text-lg leading-none">3</span>
+                  <span class="text-[9px] font-mono-tech text-sky-700 font-bold mt-0.5">ST/DX</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- MTS Quick Legend -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-slate-900/90 p-2.5 rounded-lg border border-orange-500/30 text-slate-200">
+              <div><strong class="text-orange-400 font-mono-tech">0 (EB)</strong> মেমোরি বাইট ইনপুট</div>
+              <div><strong class="text-orange-400 font-mono-tech">1 (ER)/REG</strong> রেজিস্টার দেখা</div>
+              <div><strong class="text-orange-400 font-mono-tech">2 (GO) / 3 (ST)</strong> রান / স্টেপ</div>
+              <div><strong class="text-orange-400 font-mono-tech">, / .</strong> পরের বাইট / শেষ</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Execution Log & Keypress History -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">অপারেশন লগ (LCD ও CPU পরিবর্তন)</h2>
+            <button id="btn-clear-log" type="button" class="text-[11px] text-slate-400 hover:text-white transition">লগ মুছুন</button>
+          </div>
+          <div id="activity-log" class="font-mono-tech text-xs space-y-1 max-h-36 overflow-y-auto text-slate-300 pr-1">
+            <div class="text-slate-500">সিমুলেটর প্রস্তুত। বোর্ডের POWER সুইচ অন করে শুরু করুন।</div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: LAB EXPERIMENTS + LIVE CPU REGISTERS & MEMORY (5 cols on lg) -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- Lab Experiments Card -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white">ল্যাব এক্সপেরিমেন্ট সমূহ (8086)</h2>
+            <span class="text-[11px] text-emerald-400 font-medium">৬টি বেসিক প্রোগ্রাম</span>
+          </div>
+
+          <!-- 6 Experiment Selector Pills -->
+          <div id="exp-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Selected Experiment Details & Custom Input -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-3 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 id="exp-title" class="text-sm font-bold text-amber-300">১. দুটি সংখ্যার যোগ (Addition)</h3>
+                <p id="exp-desc" class="text-xs text-slate-400 mt-0.5"></p>
+              </div>
+              <span id="exp-expected" class="font-mono-tech text-xs px-2 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 shrink-0"></span>
+            </div>
+
+            <!-- Customizable Operand Inputs -->
+            <div id="exp-inputs" class="flex flex-wrap items-center gap-2 pt-1">
+              <!-- Populated dynamically per experiment -->
+            </div>
+
+            <!-- Assembly + Machine Code Table -->
+            <div class="max-h-40 overflow-y-auto rounded border border-slate-800">
+              <table class="w-full text-left font-mono-tech text-[11px]">
+                <thead class="bg-slate-800/90 text-slate-300 sticky top-0">
+                  <tr>
+                    <th class="px-2 py-1">অ্যাড্রেস</th>
+                    <th class="px-2 py-1">মেশিন কোড</th>
+                    <th class="px-2 py-1">অ্যাসেম্বলি</th>
+                  </tr>
+                </thead>
+                <tbody id="exp-code-tbody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+              </table>
+            </div>
+
+            <!-- Action Buttons for Experiment -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="btn-start-guided" type="button"
+                class="flex-1 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow">
+                কিপ্যাডে নিজে প্র্যাকটিস করুন
+              </button>
+              <button id="btn-autoload-ram" type="button"
+                class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow">
+                RAM-এ অটো লোড করুন
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live 8086 CPU Registers & Flags -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">8086 রেজিস্টার ও ফ্ল্যাগস (লাইভ)</h2>
+            <span id="cpu-status-pill" class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-slate-800 text-slate-400">OFF</span>
+          </div>
+
+          <!-- General Purpose Registers (16-bit + High/Low + Decimal) -->
+          <div class="grid grid-cols-2 gap-2 font-mono-tech text-xs" id="reg-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Pointer & Segment Registers Compact Strip -->
+          <div class="grid grid-cols-4 gap-1.5 font-mono-tech text-[11px]" id="seg-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Flags Row -->
+          <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-lg px-3 py-2">
+            <span class="text-[11px] font-semibold text-slate-400">FLAGS:</span>
+            <div id="flags-strip" class="flex items-center gap-1.5 font-mono-tech text-[11px]">
+              <!-- CF, ZF, SF, OF, PF, AF -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Live RAM Viewer (0000:1000+) -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">মেমোরি ভিউয়ার (RAM <span class="font-mono-tech text-emerald-400">0000:1000</span>)</h2>
+            <button id="btn-clear-ram" type="button" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">RAM রিসেট</button>
+          </div>
+          <div class="max-h-44 overflow-y-auto rounded border border-slate-800">
+            <table class="w-full text-left font-mono-tech text-[11px]">
+              <thead class="bg-slate-800/90 text-slate-300 sticky top-0">
+                <tr>
+                  <th class="px-2 py-1">CS:Offset</th>
+                  <th class="px-2 py-1">Hex</th>
+                  <th class="px-2 py-1">ডিসঅ্যাসেম্বলি / মান</th>
+                </tr>
+              </thead>
+              <tbody id="ram-tbody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal: Comparison Between MDA-8086 & MTS-86C -->
+  <div id="diff-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">MDA-8086 বনাম MTS-86C — বাটন ও কাজের পার্থক্য</h3>
+        <button id="btn-close-diff" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">বন্ধ করুন ✕</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-800 text-slate-200">
+              <th class="p-2.5 border border-slate-700">কাজ (Operation)</th>
+              <th class="p-2.5 border border-slate-700 text-emerald-300">MDA-8086 (MIDAS — সবুজ)</th>
+              <th class="p-2.5 border border-slate-700 text-orange-300">MTS-86C (K&amp;H — কালো)</th>
+            </tr>
+          </thead>
+          <tbody class="text-slate-300">
+            <tr>
+              <td class="p-2.5 border border-slate-800 font-semibold">নির্মাতা কোম্পানি</td>
+              <td class="p-2.5 border border-slate-800">MIDAS Engineering (Korea)</td>
+              <td class="p-2.5 border border-slate-800">K&amp;H MFG. CO., LTD. (Taiwan)</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 border border-slate-800 font-semibold">মেমোরিতে কোড লেখা</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">AD → 1000 → DA → কোড → +</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">0 (EB) → 1000 → , → কোড → , ... → .</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 border border-slate-800 font-semibold">প্রোগ্রাম রান (Execute)</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">AD → 1000 → GO</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">2 (GO) → 1000 → ,</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 border border-slate-800 font-semibold">এক ধাপ চালানো (Step)</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">AD → 1000 → STP (বারবার)</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">3 (ST) → 1000 → , (বারবার) → .</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 border border-slate-800 font-semibold">রেজিস্টার দেখা (Result)</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">REG → + / - দিয়ে AX, BX দেখা</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">1 (ER) বা REG → 0(AX), 1(BX)... বা ,</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 border border-slate-800 font-semibold">ব্রেক / রিসেট</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">MON (ব্রেক) / RESET</td>
+              <td class="p-2.5 border border-slate-800 font-mono-tech">NMI (ব্রেক) / RESET / . (কমান্ড শেষ)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-800 border border-emerald-500/60 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. AUDIO BEEPER (Web Audio API — works offline, no external sound files)
+  // =========================================================================
+  let audioCtx = null;
+  function beep(freq = 880, duration = 0.045, type = 'square') {
+    if (activeBoard === 'mda' && !boards.mda.speakerOn) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // 2. HEX & FORMATTING HELPERS
+  // =========================================================================
+  const hex2 = (v) => ((v & 0xFF) >>> 0).toString(16).toUpperCase().padStart(2, '0');
+  const hex4 = (v) => ((v & 0xFFFF) >>> 0).toString(16).toUpperCase().padStart(4, '0');
+  const isHexKey = (k) => /^[0-9A-F]$/.test(k);
+  const padLCD = (str, len) => String(str).slice(0, len).padEnd(len, ' ');
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  // =========================================================================
+  // 3. REAL 8086 CPU & MEMORY ENGINE
+  // =========================================================================
+  const REG16_NAMES = ['AX', 'CX', 'DX', 'BX', 'SP', 'BP', 'SI', 'DI'];
+  const REG8_NAMES  = ['AL', 'CL', 'DL', 'BL', 'AH', 'CH', 'DH', 'BH'];
+  const SEG_NAMES   = ['CS', 'DS', 'SS', 'ES'];
+
+  function createCPU() {
+    return {
+      mem: new Uint8Array(65536), // 64KB RAM (segment 0000:0000 - 0000:FFFF)
+      regs: {
+        AX: 0, BX: 0, CX: 0, DX: 0,
+        SP: 0xFFFE, BP: 0, SI: 0, DI: 0,
+        CS: 0x0000, DS: 0x0000, SS: 0x0000, ES: 0x0000,
+        IP: 0x1000
+      },
+      flags: { CF: 0, PF: 0, AF: 0, ZF: 0, SF: 0, OF: 0 },
+      halted: false,
+      lastChangedRegs: new Set(),
+      lastDisasm: 'READY'
+    };
+  }
+
+  function getReg8(cpu, idx) {
+    const r16 = REG16_NAMES[idx & 3];
+    return idx < 4 ? (cpu.regs[r16] & 0xFF) : ((cpu.regs[r16] >> 8) & 0xFF);
+  }
+  function setReg8(cpu, idx, val) {
+    const r16 = REG16_NAMES[idx & 3];
+    val &= 0xFF;
+    if (idx < 4) cpu.regs[r16] = (cpu.regs[r16] & 0xFF00) | val;
+    else cpu.regs[r16] = (cpu.regs[r16] & 0x00FF) | (val << 8);
+    cpu.lastChangedRegs.add(r16);
+  }
+  function getReg16(cpu, idx) {
+    return cpu.regs[REG16_NAMES[idx & 7]] & 0xFFFF;
+  }
+  function setReg16(cpu, idx, val) {
+    const name = REG16_NAMES[idx & 7];
+    cpu.regs[name] = val & 0xFFFF;
+    cpu.lastChangedRegs.add(name);
+  }
+  function getFlagsWord(cpu) {
+    const f = cpu.flags;
+    return (f.CF ? 1 : 0) | (f.PF ? 4 : 0) | (f.AF ? 16 : 0) | (f.ZF ? 64 : 0) | (f.SF ? 128 : 0) | (f.OF ? 2048 : 0) | 0x0002;
+  }
+  function setFlagsWord(cpu, w) {
+    cpu.flags.CF = (w & 1) ? 1 : 0;
+    cpu.flags.PF = (w & 4) ? 1 : 0;
+    cpu.flags.AF = (w & 16) ? 1 : 0;
+    cpu.flags.ZF = (w & 64) ? 1 : 0;
+    cpu.flags.SF = (w & 128) ? 1 : 0;
+    cpu.flags.OF = (w & 2048) ? 1 : 0;
+  }
+  function parity(byte) {
+    let b = byte & 0xFF;
+    let c = 0;
+    for (let i = 0; i < 8; i++) if (b & (1 << i)) c++;
+    return (c % 2 === 0) ? 1 : 0;
+  }
+  function updateFlagsSZP(cpu, val, is16) {
+    const mask = is16 ? 0xFFFF : 0xFF;
+    const sign = is16 ? 0x8000 : 0x80;
+    const v = val & mask;
+    cpu.flags.ZF = v === 0 ? 1 : 0;
+    cpu.flags.SF = (v & sign) ? 1 : 0;
+    cpu.flags.PF = parity(v);
+  }
+  function aluAdd(cpu, a, b, is16, carry = 0) {
+    const mask = is16 ? 0xFFFF : 0xFF;
+    const sign = is16 ? 0x8000 : 0x80;
+    const res = (a & mask) + (b & mask) + carry;
+    const out = res & mask;
+    cpu.flags.CF = res > mask ? 1 : 0;
+    cpu.flags.AF = (((a & 0xF) + (b & 0xF) + carry) > 0xF) ? 1 : 0;
+    cpu.flags.OF = (~(a ^ b) & (a ^ out) & sign) ? 1 : 0;
+    updateFlagsSZP(cpu, out, is16);
+    return out;
+  }
+  function aluSub(cpu, a, b, is16, borrow = 0) {
+    const mask = is16 ? 0xFFFF : 0xFF;
+    const sign = is16 ? 0x8000 : 0x80;
+    const res = (a & mask) - (b & mask) - borrow;
+    const out = res & mask;
+    cpu.flags.CF = res < 0 ? 1 : 0;
+    cpu.flags.AF = (((a & 0xF) - (b & 0xF) - borrow) < 0) ? 1 : 0;
+    cpu.flags.OF = ((a ^ b) & (a ^ out) & sign) ? 1 : 0;
+    updateFlagsSZP(cpu, out, is16);
+    return out;
+  }
+
+  function read8(cpu, addr) { return cpu.mem[addr & 0xFFFF]; }
+  function write8(cpu, addr, val) { cpu.mem[addr & 0xFFFF] = val & 0xFF; }
+  function read16(cpu, addr) { return read8(cpu, addr) | (read8(cpu, addr + 1) << 8); }
+  function write16(cpu, addr, val) { write8(cpu, addr, val & 0xFF); write8(cpu, addr + 1, (val >> 8) & 0xFF); }
+
+  function decodeModRM(cpu, ip) {
+    const modrm = read8(cpu, ip);
+    const mod = (modrm >> 6) & 3;
+    const reg = (modrm >> 3) & 7;
+    const rm  = modrm & 7;
+    let len = 1;
+    let ea = null;
+    if (mod === 3) {
+      return { mod, reg, rm, isReg: true, ea: null, len };
+    }
+    let disp = 0;
+    if (mod === 0 && rm === 6) {
+      ea = read16(cpu, ip + 1);
+      len += 2;
+      return { mod, reg, rm, isReg: false, ea, len };
+    }
+    if (mod === 1) {
+      let d = read8(cpu, ip + 1);
+      disp = d >= 128 ? d - 256 : d;
+      len += 1;
+    } else if (mod === 2) {
+      disp = read16(cpu, ip + 1);
+      len += 2;
+    }
+    const r = cpu.regs;
+    const baseMap = [
+      r.BX + r.SI, r.BX + r.DI, r.BP + r.SI, r.BP + r.DI,
+      r.SI, r.DI, r.BP, r.BX
+    ];
+    ea = (baseMap[rm] + disp) & 0xFFFF;
+    return { mod, reg, rm, isReg: false, ea, len };
+  }
+
+  function getRM(cpu, d, is16) {
+    if (d.isReg) return is16 ? getReg16(cpu, d.rm) : getReg8(cpu, d.rm);
+    return is16 ? read16(cpu, d.ea) : read8(cpu, d.ea);
+  }
+  function setRM(cpu, d, is16, val) {
+    if (d.isReg) {
+      if (is16) setReg16(cpu, d.rm, val);
+      else setReg8(cpu, d.rm, val);
+    } else {
+      if (is16) write16(cpu, d.ea, val);
+      else write8(cpu, d.ea, val);
+    }
+  }
+
+  // Disassemble 1 instruction at addr (returns { text, len })
+  function disasmAt(mem, addr) {
+    const b0 = mem[addr & 0xFFFF];
+    const b1 = mem[(addr + 1) & 0xFFFF];
+    const b2 = mem[(addr + 2) & 0xFFFF];
+    const w1 = b1 | (b2 << 8);
+    const s8 = (v) => (v >= 128 ? v - 256 : v);
+
+    if (b0 === 0xF4) return { text: 'HLT', len: 1 };
+    if (b0 === 0x90) return { text: 'NOP', len: 1 };
+    if (b0 === 0xCC) return { text: 'INT 03H', len: 1 };
+    if (b0 === 0xCD) return { text: `INT ${hex2(b1)}H`, len: 2 };
+    if (b0 === 0xF8) return { text: 'CLC', len: 1 };
+    if (b0 === 0xF9) return { text: 'STC', len: 1 };
+
+    if (b0 >= 0xB0 && b0 <= 0xB7) return { text: `MOV ${REG8_NAMES[b0 - 0xB0]}, ${hex2(b1)}H`, len: 2 };
+    if (b0 >= 0xB8 && b0 <= 0xBF) return { text: `MOV ${REG16_NAMES[b0 - 0xB8]}, ${hex4(w1)}H`, len: 3 };
+    if (b0 >= 0x40 && b0 <= 0x47) return { text: `INC ${REG16_NAMES[b0 - 0x40]}`, len: 1 };
+    if (b0 >= 0x48 && b0 <= 0x4F) return { text: `DEC ${REG16_NAMES[b0 - 0x48]}`, len: 1 };
+    if (b0 >= 0x50 && b0 <= 0x57) return { text: `PUSH ${REG16_NAMES[b0 - 0x50]}`, len: 1 };
+    if (b0 >= 0x58 && b0 <= 0x5F) return { text: `POP ${REG16_NAMES[b0 - 0x58]}`, len: 1 };
+
+    if (b0 === 0x04) return { text: `ADD AL, ${hex2(b1)}H`, len: 2 };
+    if (b0 === 0x05) return { text: `ADD AX, ${hex4(w1)}H`, len: 3 };
+    if (b0 === 0x2C) return { text: `SUB AL, ${hex2(b1)}H`, len: 2 };
+    if (b0 === 0x2D) return { text: `SUB AX, ${hex4(w1)}H`, len: 3 };
+    if (b0 === 0x3C) return { text: `CMP AL, ${hex2(b1)}H`, len: 2 };
+    if (b0 === 0x3D) return { text: `CMP AX, ${hex4(w1)}H`, len: 3 };
+
+    if (b0 === 0xA0) return { text: `MOV AL, [${hex4(w1)}H]`, len: 3 };
+    if (b0 === 0xA1) return { text: `MOV AX, [${hex4(w1)}H]`, len: 3 };
+    if (b0 === 0xA2) return { text: `MOV [${hex4(w1)}H], AL`, len: 3 };
+    if (b0 === 0xA3) return { text: `MOV [${hex4(w1)}H], AX`, len: 3 };
+
+    if (b0 === 0xE2) return { text: `LOOP ${hex4((addr + 2 + s8(b1)) & 0xFFFF)}`, len: 2 };
+    if (b0 === 0xEB) return { text: `JMP ${hex4((addr + 2 + s8(b1)) & 0xFFFF)}`, len: 2 };
+    const jcc = { 0x72: 'JC', 0x73: 'JNC', 0x74: 'JZ', 0x75: 'JNZ', 0x76: 'JBE', 0x77: 'JA', 0x7C: 'JL', 0x7D: 'JGE', 0x7E: 'JLE', 0x7F: 'JG' };
+    if (jcc[b0]) return { text: `${jcc[b0]} ${hex4((addr + 2 + s8(b1)) & 0xFFFF)}`, len: 2 };
+
+    // ModRM register-register common ops
+    const mod = (b1 >> 6) & 3;
+    const reg = (b1 >> 3) & 7;
+    const rm  = b1 & 7;
+    const ops2 = {
+      0x00: ['ADD', false, true], 0x01: ['ADD', true, true], 0x02: ['ADD', false, false], 0x03: ['ADD', true, false],
+      0x28: ['SUB', false, true], 0x29: ['SUB', true, true], 0x2A: ['SUB', false, false], 0x2B: ['SUB', true, false],
+      0x38: ['CMP', false, true], 0x39: ['CMP', true, true], 0x3A: ['CMP', false, false], 0x3B: ['CMP', true, false],
+      0x88: ['MOV', false, true], 0x89: ['MOV', true, true], 0x8A: ['MOV', false, false], 0x8B: ['MOV', true, false],
+      0x20: ['AND', false, true], 0x21: ['AND', true, true], 0x08: ['OR', false, true], 0x09: ['OR', true, true],
+      0x30: ['XOR', false, true], 0x31: ['XOR', true, true]
+    };
+    if (ops2[b0] && mod === 3) {
+      const [mn, is16, rmDst] = ops2[b0];
+      const rA = is16 ? REG16_NAMES[rm] : REG8_NAMES[rm];
+      const rB = is16 ? REG16_NAMES[reg] : REG8_NAMES[reg];
+      return { text: rmDst ? `${mn} ${rA}, ${rB}` : `${mn} ${rB}, ${rA}`, len: 2 };
+    }
+    if ((b0 === 0xF6 || b0 === 0xF7) && mod === 3) {
+      const grp3 = ['TEST', '?', 'NOT', 'NEG', 'MUL', 'IMUL', 'DIV', 'IDIV'];
+      const rName = b0 === 0xF7 ? REG16_NAMES[rm] : REG8_NAMES[rm];
+      return { text: `${grp3[reg]} ${rName}`, len: 2 };
+    }
+    if ((b0 === 0x80 || b0 === 0x83) && mod === 3) {
+      const grp1 = ['ADD', 'OR', 'ADC', 'SBB', 'AND', 'SUB', 'XOR', 'CMP'];
+      const rName = b0 === 0x83 ? REG16_NAMES[rm] : REG8_NAMES[rm];
+      return { text: `${grp1[reg]} ${rName}, ${hex2(b2)}H`, len: 3 };
+    }
+    if (b0 === 0x81 && mod === 3) {
+      const grp1 = ['ADD', 'OR', 'ADC', 'SBB', 'AND', 'SUB', 'XOR', 'CMP'];
+      const imm = b2 | (mem[(addr + 3) & 0xFFFF] << 8);
+      return { text: `${grp1[reg]} ${REG16_NAMES[rm]}, ${hex4(imm)}H`, len: 4 };
+    }
+    return { text: `DB ${hex2(b0)}H`, len: 1 };
+  }
+
+  // Execute 1 single 8086 instruction at cpu.regs.IP
+  function stepCPU(cpu) {
+    cpu.lastChangedRegs.clear();
+    const ip = cpu.regs.IP & 0xFFFF;
+    const op = read8(cpu, ip);
+    const info = disasmAt(cpu.mem, ip);
+    cpu.lastDisasm = info.text;
+
+    const s8 = (v) => (v >= 128 ? v - 256 : v);
+    let nextIP = (ip + 1) & 0xFFFF;
+
+    // HLT / INT
+    if (op === 0xF4 || op === 0xCC) {
+      cpu.halted = true;
+      cpu.regs.IP = nextIP;
+      return { halted: true, disasm: info.text };
+    }
+    if (op === 0xCD) {
+      cpu.halted = true;
+      cpu.regs.IP = (ip + 2) & 0xFFFF;
+      return { halted: true, disasm: info.text };
+    }
+    if (op === 0x90) { cpu.regs.IP = nextIP; return { halted: false, disasm: 'NOP' }; }
+    if (op === 0xF8) { cpu.flags.CF = 0; cpu.regs.IP = nextIP; return { halted: false, disasm: 'CLC' }; }
+    if (op === 0xF9) { cpu.flags.CF = 1; cpu.regs.IP = nextIP; return { halted: false, disasm: 'STC' }; }
+
+    // MOV r8, imm8
+    if (op >= 0xB0 && op <= 0xB7) {
+      setReg8(cpu, op - 0xB0, read8(cpu, ip + 1));
+      cpu.regs.IP = (ip + 2) & 0xFFFF;
+      return { halted: false, disasm: info.text };
+    }
+    // MOV r16, imm16
+    if (op >= 0xB8 && op <= 0xBF) {
+      setReg16(cpu, op - 0xB8, read16(cpu, ip + 1));
+      cpu.regs.IP = (ip + 3) & 0xFFFF;
+      return { halted: false, disasm: info.text };
+    }
+    // INC / DEC r16
+    if (op >= 0x40 && op <= 0x47) {
+      const idx = op - 0x40;
+      const oldCF = cpu.flags.CF;
+      setReg16(cpu, idx, aluAdd(cpu, getReg16(cpu, idx), 1, true));
+      cpu.flags.CF = oldCF;
+      cpu.regs.IP = nextIP;
+      return { halted: false, disasm: info.text };
+    }
+    if (op >= 0x48 && op <= 0x4F) {
+      const idx = op - 0x48;
+      const oldCF = cpu.flags.CF;
+      setReg16(cpu, idx, aluSub(cpu, getReg16(cpu, idx), 1, true));
+      cpu.flags.CF = oldCF;
+      cpu.regs.IP = nextIP;
+      return { halted: false, disasm: info.text };
+    }
+    // PUSH / POP r16
+    if (op >= 0x50 && op <= 0x57) {
+      cpu.regs.SP = (cpu.regs.SP - 2) & 0xFFFF;
+      write16(cpu, cpu.regs.SP, getReg16(cpu, op - 0x50));
+      cpu.lastChangedRegs.add('SP');
+      cpu.regs.IP = nextIP;
+      return { halted: false, disasm: info.text };
+    }
+    if (op >= 0x58 && op <= 0x5F) {
+      setReg16(cpu, op - 0x58, read16(cpu, cpu.regs.SP));
+      cpu.regs.SP = (cpu.regs.SP + 2) & 0xFFFF;
+      cpu.lastChangedRegs.add('SP');
+      cpu.regs.IP = nextIP;
+      return { halted: false, disasm: info.text };
+    }
+    // MOV AL/AX, [moffs16] & reverse
+    if (op === 0xA0) { setReg8(cpu, 0, read8(cpu, read16(cpu, ip + 1))); cpu.regs.IP = (ip + 3) & 0xFFFF; return { halted: false, disasm: info.text }; }
+    if (op === 0xA1) { setReg16(cpu, 0, read16(cpu, read16(cpu, ip + 1))); cpu.regs.IP = (ip + 3) & 0xFFFF; return { halted: false, disasm: info.text }; }
+    if (op === 0xA2) { write8(cpu, read16(cpu, ip + 1), getReg8(cpu, 0)); cpu.regs.IP = (ip + 3) & 0xFFFF; return { halted: false, disasm: info.text }; }
+    if (op === 0xA3) { write16(cpu, read16(cpu, ip + 1), getReg16(cpu, 0)); cpu.regs.IP = (ip + 3) & 0xFFFF; return { halted: false, disasm: info.text }; }
+
+    // ADD/SUB/CMP/AND/OR/XOR AL/AX, imm
+    if (op === 0x04) { setReg8(cpu, 0, aluAdd(cpu, getReg8(cpu, 0), read8(cpu, ip + 1), false)); cpu.regs.IP = (ip + 2) & 0xFFFF; return { halted: false, disasm: info.text }; }
+    if (op === 0x05) { setReg16(cpu, 0, aluAdd(cpu, getReg16(cpu, 0), read16(cpu, ip + 1), true)); cpu.regs.IP = (ip + 3) & 0xFFFF; return { halted: false, disasm: info.text }; }
+    if (op === 0x2C) { setReg8(cpu, 0, aluSub(cpu, getReg8(cpu, 0), read8(cpu, ip + 1), false)); cpu.regs.IP = (ip + 2) & 0xFFFF; return { halted: false, disasm: info.text }; }
+    if (op === 0x2D) { setReg16(cpu, 0, aluSub(cpu, getReg16(cpu, 0), read16(cpu, ip + 1), true)); cpu.regs.IP = (ip + 3) & 0xFFFF; return { halted: false, disasm: info.text }; }
+    if (op === 0x3C) { aluSub(cpu, getReg8(cpu, 0), read8(cpu, ip + 1), false); cpu.regs.IP = (ip + 2) & 0xFFFF; return { halted: false, disasm: info.text }; }
+    if (op === 0x3D) { aluSub(cpu, getReg16(cpu, 0), read16(cpu, ip + 1), true); cpu.regs.IP = (ip + 3) & 0xFFFF; return { halted: false, disasm: info.text }; }
+
+    // ModRM 2-operand ALU & MOV
+    if ([0x00,0x01,0x02,0x03,0x10,0x11,0x12,0x13,0x28,0x29,0x2A,0x2B,0x18,0x19,0x1A,0x1B,0x38,0x39,0x3A,0x3B,0x88,0x89,0x8A,0x8B,0x20,0x21,0x22,0x23,0x08,0x09,0x0A,0x0B,0x30,0x31,0x32,0x33].includes(op)) {
+      const d = decodeModRM(cpu, ip + 1);
+      const is16 = (op & 1) === 1;
+      const dirReg = (op & 2) === 2;
+      const baseOp = op & 0xFC;
+      const a = dirReg ? (is16 ? getReg16(cpu, d.reg) : getReg8(cpu, d.reg)) : getRM(cpu, d, is16);
+      const b = dirReg ? getRM(cpu, d, is16) : (is16 ? getReg16(cpu, d.reg) : getReg8(cpu, d.reg));
+      let res = b;
+      let writeBack = true;
+      if (baseOp === 0x00) res = aluAdd(cpu, a, b, is16, 0);
+      else if (baseOp === 0x10) res = aluAdd(cpu, a, b, is16, cpu.flags.CF);
+      else if (baseOp === 0x28) res = aluSub(cpu, a, b, is16, 0);
+      else if (baseOp === 0x18) res = aluSub(cpu, a, b, is16, cpu.flags.CF);
+      else if (baseOp === 0x38) { aluSub(cpu, a, b, is16, 0); writeBack = false; }
+      else if (baseOp === 0x20) { res = a & b; cpu.flags.CF = 0; cpu.flags.OF = 0; updateFlagsSZP(cpu, res, is16); }
+      else if (baseOp === 0x08) { res = a | b; cpu.flags.CF = 0; cpu.flags.OF = 0; updateFlagsSZP(cpu, res, is16); }
+      else if (baseOp === 0x30) { res = a ^ b; cpu.flags.CF = 0; cpu.flags.OF = 0; updateFlagsSZP(cpu, res, is16); }
+      else if (baseOp === 0x88) { res = b; }
+
+      if (writeBack) {
+        if (dirReg) { if (is16) setReg16(cpu, d.reg, res); else setReg8(cpu, d.reg, res); }
+        else setRM(cpu, d, is16, res);
+      }
+      cpu.regs.IP = (ip + 1 + d.len) & 0xFFFF;
+      return { halted: false, disasm: info.text };
+    }
+
+    // GRP1: 80, 81, 83 (ALU r/m, imm)
+    if (op === 0x80 || op === 0x81 || op === 0x83) {
+      const d = decodeModRM(cpu, ip + 1);
+      const is16 = op !== 0x80;
+      let imm = 0;
+      let immLen = 1;
+      if (op === 0x81) { imm = read16(cpu, ip + 1 + d.len); immLen = 2; }
+      else if (op === 0x83) { const v = read8(cpu, ip + 1 + d.len); imm = v >= 128 ? (v | 0xFF00) : v; }
+      else { imm = read8(cpu, ip + 1 + d.len); }
+      const a = getRM(cpu, d, is16);
+      let res = a;
+      let wb = true;
+      if (d.reg === 0) res = aluAdd(cpu, a, imm, is16, 0);
+      else if (d.reg === 1) { res = a | imm; cpu.flags.CF = 0; cpu.flags.OF = 0; updateFlagsSZP(cpu, res, is16); }
+      else if (d.reg === 2) res = aluAdd(cpu, a, imm, is16, cpu.flags.CF);
+      else if (d.reg === 3) res = aluSub(cpu, a, imm, is16, cpu.flags.CF);
+      else if (d.reg === 4) { res = a & imm; cpu.flags.CF = 0; cpu.flags.OF = 0; updateFlagsSZP(cpu, res, is16); }
+      else if (d.reg === 5) res = aluSub(cpu, a, imm, is16, 0);
+      else if (d.reg === 6) { res = a ^ imm; cpu.flags.CF = 0; cpu.flags.OF = 0; updateFlagsSZP(cpu, res, is16); }
+      else if (d.reg === 7) { aluSub(cpu, a, imm, is16, 0); wb = false; }
+      if (wb) setRM(cpu, d, is16, res);
+      cpu.regs.IP = (ip + 1 + d.len + immLen) & 0xFFFF;
+      return { halted: false, disasm: info.text };
+    }
+
+    // GRP3: F6 (8-bit) / F7 (16-bit) — MUL, IMUL, DIV, IDIV, NOT, NEG
+    if (op === 0xF6 || op === 0xF7) {
+      const d = decodeModRM(cpu, ip + 1);
+      const is16 = op === 0xF7;
+      const val = getRM(cpu, d, is16);
+      if (d.reg === 2) { // NOT
+        setRM(cpu, d, is16, ~val);
+      } else if (d.reg === 3) { // NEG
+        setRM(cpu, d, is16, aluSub(cpu, 0, val, is16));
+      } else if (d.reg === 4) { // MUL (unsigned)
+        if (!is16) {
+          const prod = (getReg8(cpu, 0) * val) & 0xFFFF;
+          setReg16(cpu, 0, prod);
+          cpu.flags.CF = cpu.flags.OF = (prod > 0xFF) ? 1 : 0;
+        } else {
+          const prod = (getReg16(cpu, 0) >>> 0) * (val >>> 0);
+          setReg16(cpu, 0, prod & 0xFFFF);
+          setReg16(cpu, 2, (prod >>> 16) & 0xFFFF); // DX
+          cpu.flags.CF = cpu.flags.OF = ((prod >>> 16) !== 0) ? 1 : 0;
+        }
+      } else if (d.reg === 5) { // IMUL (signed)
+        if (!is16) {
+          const a = getReg8(cpu, 0); const sa = a >= 128 ? a - 256 : a;
+          const sb = val >= 128 ? val - 256 : val;
+          const prod = (sa * sb) & 0xFFFF;
+          setReg16(cpu, 0, prod);
+        } else {
+          const a = getReg16(cpu, 0); const sa = a >= 32768 ? a - 65536 : a;
+          const sb = val >= 32768 ? val - 65536 : val;
+          const prod = sa * sb;
+          setReg16(cpu, 0, prod & 0xFFFF);
+          setReg16(cpu, 2, (prod >> 16) & 0xFFFF);
+        }
+      } else if (d.reg === 6) { // DIV (unsigned)
+        if (val === 0) {
+          cpu.halted = true;
+          return { halted: true, error: 'Divide by Zero!', disasm: info.text };
+        }
+        if (!is16) {
+          const dividend = getReg16(cpu, 0);
+          const q = Math.floor(dividend / val) & 0xFF;
+          const r = (dividend % val) & 0xFF;
+          setReg8(cpu, 0, q); // AL = quotient
+          setReg8(cpu, 4, r); // AH = remainder
+        } else {
+          const dividend = ((getReg16(cpu, 2) >>> 0) * 65536) + (getReg16(cpu, 0) >>> 0);
+          const q = Math.floor(dividend / val) & 0xFFFF;
+          const r = (dividend % val) & 0xFFFF;
+          setReg16(cpu, 0, q); // AX = quotient
+          setReg16(cpu, 2, r); // DX = remainder
+        }
+      } else if (d.reg === 7) { // IDIV
+        if (val === 0) {
+          cpu.halted = true;
+          return { halted: true, error: 'Divide by Zero!', disasm: info.text };
+        }
+        if (!is16) {
+          const a = getReg16(cpu, 0); const sa = a >= 32768 ? a - 65536 : a;
+          const sb = val >= 128 ? val - 256 : val;
+          setReg8(cpu, 0, Math.trunc(sa / sb) & 0xFF);
+          setReg8(cpu, 4, (sa % sb) & 0xFF);
+        }
+      }
+      cpu.regs.IP = (ip + 1 + d.len) & 0xFFFF;
+      return { halted: false, disasm: info.text };
+    }
+
+    // LOOP / JMP / Jcc
+    if (op === 0xE2) { // LOOP rel8
+      const rel = s8(read8(cpu, ip + 1));
+      const cx = (cpu.regs.CX - 1) & 0xFFFF;
+      cpu.regs.CX = cx;
+      cpu.lastChangedRegs.add('CX');
+      cpu.regs.IP = cx !== 0 ? ((ip + 2 + rel) & 0xFFFF) : ((ip + 2) & 0xFFFF);
+      return { halted: false, disasm: info.text };
+    }
+    if (op === 0xEB) { // JMP rel8
+      const rel = s8(read8(cpu, ip + 1));
+      cpu.regs.IP = (ip + 2 + rel) & 0xFFFF;
+      return { halted: false, disasm: info.text };
+    }
+    if (op === 0xE9) { // JMP rel16
+      const rel = read16(cpu, ip + 1);
+      cpu.regs.IP = (ip + 3 + rel) & 0xFFFF;
+      return { halted: false, disasm: info.text };
+    }
+    if (op >= 0x70 && op <= 0x7F) {
+      const f = cpu.flags;
+      const conds = {
+        0x70: f.OF === 1, 0x71: f.OF === 0,
+        0x72: f.CF === 1, 0x73: f.CF === 0,
+        0x74: f.ZF === 1, 0x75: f.ZF === 0,
+        0x76: f.CF === 1 || f.ZF === 1, 0x77: f.CF === 0 && f.ZF === 0,
+        0x78: f.SF === 1, 0x79: f.SF === 0,
+        0x7C: f.SF !== f.OF, 0x7D: f.SF === f.OF,
+        0x7E: f.ZF === 1 || f.SF !== f.OF, 0x7F: f.ZF === 0 && f.SF === f.OF
+      };
+      const rel = s8(read8(cpu, ip + 1));
+      cpu.regs.IP = conds[op] ? ((ip + 2 + rel) & 0xFFFF) : ((ip + 2) & 0xFFFF);
+      return { halted: false, disasm: info.text };
+    }
+
+    // Unknown opcode: advance safely
+    cpu.regs.IP = nextIP;
+    return { halted: false, disasm: `DB ${hex2(op)}H` };
+  }
+
+  function runCPU(cpu, maxSteps = 500) {
+    cpu.halted = false;
+    let steps = 0;
+    let lastRes = { halted: false, disasm: '' };
+    while (!cpu.halted && steps < maxSteps) {
+      lastRes = stepCPU(cpu);
+      steps++;
+    }
+    return { steps, halted: cpu.halted, error: lastRes.error };
+  }
+
+  // =========================================================================
+  // 4. LAB EXPERIMENTS CATALOG (6 CORE EXPERIMENTS — CUSTOMIZABLE)
+  // =========================================================================
+  const EXPERIMENTS = [
+    {
+      id: 'add',
+      shortName: '১. যোগ (ADD)',
+      title: '১. দুটি সংখ্যার যোগ (16-bit Addition)',
+      desc: 'AX এবং BX রেজিস্টারে দুটি হেক্সাডেসিমেল সংখ্যা নিয়ে ADD AX, BX এর মাধ্যমে যোগফল AX-এ বের করা।',
+      inputs: [
+        { key: 'a', label: '১ম সংখ্যা (Hex)', default: '0025', max: 0xFFFF },
+        { key: 'b', label: '২য় সংখ্যা (Hex)', default: '0017', max: 0xFFFF }
+      ],
+      build(vals) {
+        const a = parseInt(vals.a, 16) || 0;
+        const b = parseInt(vals.b, 16) || 0;
+        const sum = (a + b) & 0xFFFF;
+        const rows = [
+          { offset: 0x1000, bytes: [0xB8, a & 0xFF, (a >> 8) & 0xFF], asm: `MOV AX, ${hex4(a)}H` },
+          { offset: 0x1003, bytes: [0xBB, b & 0xFF, (b >> 8) & 0xFF], asm: `MOV BX, ${hex4(b)}H` },
+          { offset: 0x1006, bytes: [0x03, 0xC3], asm: 'ADD AX, BX' },
+          { offset: 0x1008, bytes: [0xF4], asm: 'HLT' }
+        ];
+        return { rows, expected: `AX = ${hex4(sum)}H (${sum})` };
+      }
+    },
+    {
+      id: 'sub',
+      shortName: '২. বিয়োগ (SUB)',
+      title: '২. দুটি সংখ্যার বিয়োগ (16-bit Subtraction)',
+      desc: 'AX থেকে BX বিয়োগ করে বিয়োগফল AX রেজিস্টারে সংরক্ষণ করা।',
+      inputs: [
+        { key: 'a', label: 'বড় সংখ্যা (Hex)', default: '0050', max: 0xFFFF },
+        { key: 'b', label: 'ছোট সংখ্যা (Hex)', default: '0018', max: 0xFFFF }
+      ],
+      build(vals) {
+        const a = parseInt(vals.a, 16) || 0;
+        const b = parseInt(vals.b, 16) || 0;
+        const diff = (a - b) & 0xFFFF;
+        const rows = [
+          { offset: 0x1000, bytes: [0xB8, a & 0xFF, (a >> 8) & 0xFF], asm: `MOV AX, ${hex4(a)}H` },
+          { offset: 0x1003, bytes: [0xBB, b & 0xFF, (b >> 8) & 0xFF], asm: `MOV BX, ${hex4(b)}H` },
+          { offset: 0x1006, bytes: [0x2B, 0xC3], asm: 'SUB AX, BX' },
+          { offset: 0x1008, bytes: [0xF4], asm: 'HLT' }
+        ];
+        return { rows, expected: `AX = ${hex4(diff)}H (${diff})` };
+      }
+    },
+    {
+      id: 'mul',
+      shortName: '৩. গুণ (MUL)',
+      title: '৩. দুটি সংখ্যার গুণ (8-bit Multiplication)',
+      desc: 'AL এবং BL-এ দুটি ৮-বিট সংখ্যা নিয়ে MUL BL চালালে গুণফল ১৬-বিট AX রেজিস্টারে জমা হয়।',
+      inputs: [
+        { key: 'a', label: '১ম সংখ্যা AL (Hex)', default: '06', max: 0xFF },
+        { key: 'b', label: '২য় সংখ্যা BL (Hex)', default: '07', max: 0xFF }
+      ],
+      build(vals) {
+        const a = (parseInt(vals.a, 16) || 0) & 0xFF;
+        const b = (parseInt(vals.b, 16) || 0) & 0xFF;
+        const prod = (a * b) & 0xFFFF;
+        const rows = [
+          { offset: 0x1000, bytes: [0xB0, a], asm: `MOV AL, ${hex2(a)}H` },
+          { offset: 0x1002, bytes: [0xB3, b], asm: `MOV BL, ${hex2(b)}H` },
+          { offset: 0x1004, bytes: [0xF6, 0xE3], asm: 'MUL BL' },
+          { offset: 0x1006, bytes: [0xF4], asm: 'HLT' }
+        ];
+        return { rows, expected: `AX = ${hex4(prod)}H (${prod})` };
+      }
+    },
+    {
+      id: 'div',
+      shortName: '৪. ভাগ (DIV)',
+      title: '৪. দুটি সংখ্যার ভাগ (Unsigned Division)',
+      desc: 'AX-কে BL দিয়ে ভাগ করলে ভাগফল (Quotient) AL-এ এবং ভাগশেষ (Remainder) AH-এ পাওয়া যায়।',
+      inputs: [
+        { key: 'a', label: 'ভাজ্য AX (Hex)', default: '002F', max: 0xFFFF },
+        { key: 'b', label: 'ভাজক BL (Hex)', default: '05', max: 0xFF }
+      ],
+      build(vals) {
+        const a = (parseInt(vals.a, 16) || 0) & 0xFFFF;
+        let b = (parseInt(vals.b, 16) || 1) & 0xFF;
+        if (b === 0) b = 1;
+        const q = Math.floor(a / b) & 0xFF;
+        const r = (a % b) & 0xFF;
+        const rows = [
+          { offset: 0x1000, bytes: [0xB8, a & 0xFF, (a >> 8) & 0xFF], asm: `MOV AX, ${hex4(a)}H` },
+          { offset: 0x1003, bytes: [0xB3, b], asm: `MOV BL, ${hex2(b)}H` },
+          { offset: 0x1005, bytes: [0xF6, 0xF3], asm: 'DIV BL' },
+          { offset: 0x1007, bytes: [0xF4], asm: 'HLT' }
+        ];
+        return { rows, expected: `AL=${hex2(q)}H (ভাগফল), AH=${hex2(r)}H (ভাগশেষ)` };
+      }
+    },
+    {
+      id: 'series',
+      shortName: '৫. ক্রমিক যোগফল',
+      title: '৫. ক্রমিক সংখ্যার যোগফল (1 + 2 + ... + N)',
+      desc: 'CX-এ N এবং AX=0 রেখে LOOP নির্দেশের মাধ্যমে ১ থেকে N পর্যন্ত সংখ্যার যোগফল AX-এ বের করা।',
+      inputs: [
+        { key: 'n', label: 'N এর মান (Decimal, 1–50)', default: '5', isDec: true, max: 50 }
+      ],
+      build(vals) {
+        let n = parseInt(vals.n, 10) || 5;
+        n = Math.max(1, Math.min(50, n));
+        const sum = (n * (n + 1)) / 2;
+        const rows = [
+          { offset: 0x1000, bytes: [0xB9, n & 0xFF, (n >> 8) & 0xFF], asm: `MOV CX, ${hex4(n)}H  ; N=${n}` },
+          { offset: 0x1003, bytes: [0xB8, 0x00, 0x00], asm: 'MOV AX, 0000H' },
+          { offset: 0x1006, bytes: [0x03, 0xC1], asm: 'ADD AX, CX' },
+          { offset: 0x1008, bytes: [0xE2, 0xFC], asm: 'LOOP 1006H' },
+          { offset: 0x100A, bytes: [0xF4], asm: 'HLT' }
+        ];
+        return { rows, expected: `AX = ${hex4(sum)}H (${sum})` };
+      }
+    },
+    {
+      id: 'fact',
+      shortName: '৬. ফ্যাক্টোরিয়াল (N!)',
+      title: '৬. ফ্যাক্টোরিয়াল নির্ণয় (Factorial N!)',
+      desc: 'AX=1 এবং CX=N রেখে MUL CX ও LOOP চালিয়ে N! এর মান AX রেজিস্টারে বের করা (সর্বোচ্চ 8! = 40320)।',
+      inputs: [
+        { key: 'n', label: 'N এর মান (Decimal, 1–8)', default: '5', isDec: true, max: 8 }
+      ],
+      build(vals) {
+        let n = parseInt(vals.n, 10) || 5;
+        n = Math.max(1, Math.min(8, n));
+        let f = 1;
+        for (let i = 2; i <= n; i++) f *= i;
+        const rows = [
+          { offset: 0x1000, bytes: [0xB9, n & 0xFF, (n >> 8) & 0xFF], asm: `MOV CX, ${hex4(n)}H  ; N=${n}` },
+          { offset: 0x1003, bytes: [0xB8, 0x01, 0x00], asm: 'MOV AX, 0001H' },
+          { offset: 0x1006, bytes: [0xF7, 0xE1], asm: 'MUL CX' },
+          { offset: 0x1008, bytes: [0xE2, 0xFC], asm: 'LOOP 1006H' },
+          { offset: 0x100A, bytes: [0xF4], asm: 'HLT' }
+        ];
+        return { rows, expected: `AX = ${hex4(f)}H (${f})` };
+      }
+    }
+  ];
+
+  // =========================================================================
+  // 5. BOARD STATE MACHINES (MDA-8086 & MTS-86C)
+  // =========================================================================
+  let activeBoard = 'mda'; // 'mda' | 'mts'
+  let activeExpId = 'add';
+  const expValues = {};
+  EXPERIMENTS.forEach(e => {
+    expValues[e.id] = {};
+    e.inputs.forEach(inp => { expValues[e.id][inp.key] = inp.default; });
+  });
+
+  const boards = {
+    mda: {
+      power: false,
+      mode: 'KIT', // 'KIT' | 'PC'
+      speakerOn: true,
+      cpu: createCPU(),
+      uiState: 'OFF', // OFF | READY | AD_SEG | AD_OFF | DA | REG | STEP | HALTED
+      seg: 0x0000,
+      off: 0x1000,
+      hexBuf: '',
+      regPage: 0, // 0:AX/BX/CX/DX, 1:SP/BP/SI/DI, 2:CS/DS/SS/ES, 3:IP/FL
+      lcd1: '',
+      lcd2: ''
+    },
+    mts: {
+      power: false,
+      cpu: createCPU(),
+      uiState: 'OFF', // OFF | CMD | EB_ADDR | EB_DATA | ER_PICK | ER_EDIT | GO_ADDR | ST_ADDR | ST_RUN
+      seg: 0x0000,
+      off: 0x1000,
+      hexBuf: '',
+      addrPart: 'OFF', // 'SEG' | 'OFF'
+      selectedReg: 'AX',
+      lcd1: '',
+      lcd2: ''
+    }
+  };
+
+  // Guided Practice State
+  const guide = {
+    enabled: true,
+    steps: [], // [{ key, label, desc }]
+    index: 0
+  };
+
+  function addLog(msg, tone = 'info') {
+    const log = document.getElementById('activity-log');
+    if (log.children.length === 1 && log.children[0].classList.contains('text-slate-500')) {
+      log.innerHTML = '';
+    }
+    const div = document.createElement('div');
+    const color = tone === 'ok' ? 'text-emerald-400' : tone === 'warn' ? 'text-amber-300' : tone === 'err' ? 'text-rose-400' : 'text-slate-300';
+    const tag = activeBoard === 'mda' ? '[MDA-8086]' : '[MTS-86C]';
+    div.className = `${color}`;
+    div.textContent = `${tag} ${msg}`;
+    log.prepend(div);
+    while (log.children.length > 40) log.removeChild(log.lastChild);
+  }
+
+  // =========================================================================
+  // 6. MDA-8086 MONITOR LOGIC
+  // =========================================================================
+  function updateMDALCD() {
+    const b = boards.mda;
+    if (!b.power) {
+      b.lcd1 = '';
+      b.lcd2 = '';
+      return;
+    }
+    if (b.mode === 'PC') {
+      b.lcd1 = 'MDA-8086 PC MODE';
+      b.lcd2 = 'Switch to KIT!  ';
+      return;
+    }
+    const cpu = b.cpu;
+    if (b.uiState === 'READY') {
+      b.lcd1 = 'MDA-8086 Kit 9.1';
+      b.lcd2 = 'MIDAS 935-0964/5';
+    } else if (b.uiState === 'AD_SEG') {
+      const byteVal = hex2(read8(cpu, b.off));
+      b.lcd1 = 'Seg. Oset   Data';
+      b.lcd2 = `${hex4(b.seg)}:${hex4(b.off)}   ${byteVal}`;
+    } else if (b.uiState === 'AD_OFF') {
+      const byteVal = hex2(read8(cpu, b.off));
+      b.lcd1 = 'Seg. Oset   Data';
+      b.lcd2 = `${hex4(b.seg)}:${hex4(b.off)}   ${byteVal}`;
+    } else if (b.uiState === 'DA') {
+      const byteVal = b.hexBuf ? b.hexBuf.padEnd(2, '_') : hex2(read8(cpu, b.off));
+      b.lcd1 = 'Seg. Oset   Data';
+      b.lcd2 = `${hex4(b.seg)}:${hex4(b.off)}   ${byteVal}`;
+    } else if (b.uiState === 'REG') {
+      const r = cpu.regs;
+      if (b.regPage === 0) {
+        b.lcd1 = `AX=${hex4(r.AX)} BX=${hex4(r.BX)}`;
+        b.lcd2 = `CX=${hex4(r.CX)} DX=${hex4(r.DX)}`;
+      } else if (b.regPage === 1) {
+        b.lcd1 = `SP=${hex4(r.SP)} BP=${hex4(r.BP)}`;
+        b.lcd2 = `SI=${hex4(r.SI)} DI=${hex4(r.DI)}`;
+      } else if (b.regPage === 2) {
+        b.lcd1 = `CS=${hex4(r.CS)} DS=${hex4(r.DS)}`;
+        b.lcd2 = `SS=${hex4(r.SS)} ES=${hex4(r.ES)}`;
+      } else {
+        b.lcd1 = `IP=${hex4(r.IP)} FL=${hex4(getFlagsWord(cpu))}`;
+        b.lcd2 = `CF:${cpu.flags.CF} ZF:${cpu.flags.ZF} SF:${cpu.flags.SF}   `;
+      }
+    } else if (b.uiState === 'STEP') {
+      b.lcd1 = `${hex4(cpu.regs.IP)} ${cpu.lastDisasm.slice(0, 11)}`;
+      b.lcd2 = `AX=${hex4(cpu.regs.AX)} BX=${hex4(cpu.regs.BX)}`;
+    } else if (b.uiState === 'HALTED') {
+      b.lcd1 = 'Program Halted! ';
+      b.lcd2 = `AX=${hex4(cpu.regs.AX)} (REG)   `;
+    }
+  }
+
+  function handleMDAKey(key) {
+    const b = boards.mda;
+    if (key === 'POWER') {
+      b.power = !b.power;
+      beep(b.power ? 660 : 330, 0.08, 'sine');
+      if (b.power) {
+        b.uiState = 'READY';
+        b.seg = 0x0000;
+        b.off = 0x1000;
+        b.hexBuf = '';
+        addLog('পাওয়ার ON করা হয়েছে — MDA-8086 Kit V9.1 চালু।', 'ok');
+      } else {
+        b.uiState = 'OFF';
+        addLog('পাওয়ার OFF করা হয়েছে।', 'warn');
+      }
+      advanceGuideIfMatch('POWER');
+      renderAll();
+      return;
+    }
+
+    if (!b.power) {
+      showToast('প্রথমে লাল POWER সুইচটি চাপুন!');
+      return;
+    }
+    if (b.mode === 'PC') {
+      showToast('কিপ্যাড ব্যবহার করতে MODE সুইচটি KIT-এ রাখুন!');
+      return;
+    }
+
+    beep(920, 0.035);
+    const cpu = b.cpu;
+
+    if (key === 'RESET' || key === 'MON') {
+      b.uiState = 'READY';
+      b.hexBuf = '';
+      cpu.halted = false;
+      cpu.regs.IP = b.off;
+      addLog(key === 'RESET' ? 'RESET চাপা হয়েছে — মনিটর প্রস্তুত।' : 'MON (Break) চাপা হয়েছে।', 'warn');
+    } else if (key === 'AD') {
+      b.uiState = 'AD_OFF';
+      b.hexBuf = '';
+      addLog(`AD মোড: অ্যাড্রেস ${hex4(b.seg)}:${hex4(b.off)} সেট করুন।`);
+    } else if (key === ':') {
+      if (b.uiState === 'AD_SEG') {
+        b.uiState = 'AD_OFF';
+        b.hexBuf = '';
+      } else if (b.uiState === 'AD_OFF') {
+        b.uiState = 'AD_SEG';
+        b.hexBuf = '';
+      }
+    } else if (key === 'DA') {
+      b.uiState = 'DA';
+      b.hexBuf = '';
+      addLog(`DA মোড: ${hex4(b.seg)}:${hex4(b.off)} অ্যাড্রেসে মেশিন কোড দিন।`);
+    } else if (key === '+') {
+      if (b.uiState === 'DA' || b.uiState === 'AD_OFF' || b.uiState === 'AD_SEG') {
+        b.off = (b.off + 1) & 0xFFFF;
+        b.hexBuf = '';
+      } else if (b.uiState === 'REG') {
+        b.regPage = (b.regPage + 1) % 4;
+      }
+    } else if (key === '-') {
+      if (b.uiState === 'DA' || b.uiState === 'AD_OFF' || b.uiState === 'AD_SEG') {
+        b.off = (b.off - 1) & 0xFFFF;
+        b.hexBuf = '';
+      } else if (b.uiState === 'REG') {
+        b.regPage = (b.regPage + 3) % 4;
+      }
+    } else if (key === 'REG') {
+      b.uiState = 'REG';
+      b.regPage = 0;
+      addLog(`REG: AX=${hex4(cpu.regs.AX)}H, BX=${hex4(cpu.regs.BX)}H, CX=${hex4(cpu.regs.CX)}H, DX=${hex4(cpu.regs.DX)}H`, 'ok');
+    } else if (key === 'GO') {
+      cpu.regs.IP = b.off;
+      const res = runCPU(cpu);
+      b.uiState = 'HALTED';
+      if (res.error) addLog(`ত্রুটি: ${res.error}`, 'err');
+      else addLog(`GO সম্পন্ন (${res.steps} ধাপ) → AX=${hex4(cpu.regs.AX)}H (${cpu.regs.AX})`, 'ok');
+    } else if (key === 'STP') {
+      if (b.uiState !== 'STEP') {
+        cpu.regs.IP = b.off;
+        cpu.halted = false;
+      }
+      if (cpu.halted) {
+        b.uiState = 'HALTED';
+        addLog('প্রোগ্রাম ইতিমধ্যে HLT হয়েছে।', 'warn');
+      } else {
+        const res = stepCPU(cpu);
+        b.uiState = res.halted ? 'HALTED' : 'STEP';
+        addLog(`STP: ${res.disasm} → IP=${hex4(cpu.regs.IP)}, AX=${hex4(cpu.regs.AX)}H`, 'ok');
+      }
+    } else if (isHexKey(key)) {
+      if (b.uiState === 'AD_OFF') {
+        b.hexBuf = (b.hexBuf + key).slice(-4);
+        b.off = parseInt(b.hexBuf, 16) & 0xFFFF;
+      } else if (b.uiState === 'AD_SEG') {
+        b.hexBuf = (b.hexBuf + key).slice(-4);
+        b.seg = parseInt(b.hexBuf, 16) & 0xFFFF;
+      } else if (b.uiState === 'DA') {
+        b.hexBuf = (b.hexBuf + key).slice(-2);
+        const val = parseInt(b.hexBuf, 16) & 0xFF;
+        write8(cpu, b.off, val);
+        if (b.hexBuf.length === 2) {
+          addLog(`RAM[${hex4(b.off)}] = ${hex2(val)}H লেখা হয়েছে।`);
+        }
+      }
+    }
+
+    advanceGuideIfMatch(key);
+    renderAll();
+  }
+
+  // =========================================================================
+  // 7. MTS-86C MONITOR LOGIC (K&H MFG. CO., LTD.)
+  // =========================================================================
+  const MTS_REG_KEYS = {
+    '0': 'AX', '1': 'BX', '2': 'CX', '3': 'DX',
+    '4': 'SP', '5': 'BP', '6': 'SI', '7': 'DI',
+    '8': 'CS', '9': 'DS', 'A': 'SS', 'B': 'ES',
+    'C': 'IP', 'D': 'FL'
+  };
+  const MTS_REG_ORDER = ['AX','BX','CX','DX','SP','BP','SI','DI','CS','DS','SS','ES','IP','FL'];
+
+  function updateMTSLCD() {
+    const b = boards.mts;
+    if (!b.power) {
+      b.lcd1 = '';
+      b.lcd2 = '';
+      return;
+    }
+    const cpu = b.cpu;
+    if (b.uiState === 'CMD') {
+      b.lcd1 = 'MTS-86C Monitor V2.0';
+      b.lcd2 = 'K&H MFG.  CMD> _    ';
+    } else if (b.uiState === 'EB_ADDR') {
+      b.lcd1 = 'EB (Examine Byte)   ';
+      b.lcd2 = `Addr: ${hex4(b.seg)}:${hex4(b.off)} ,Ok`;
+    } else if (b.uiState === 'EB_DATA') {
+      const cur = b.hexBuf ? b.hexBuf.padEnd(2, '_') : hex2(read8(cpu, b.off));
+      b.lcd1 = `EB ${hex4(b.seg)}:${hex4(b.off)}  [${cur}]`;
+      b.lcd2 = 'Hex-> ,Next  .Exit  ';
+    } else if (b.uiState === 'ER_PICK') {
+      b.lcd1 = 'ER (Examine Reg)    ';
+      b.lcd2 = 'Key 0-D (0=AX) .Exit';
+    } else if (b.uiState === 'ER_EDIT') {
+      const val = b.selectedReg === 'FL' ? hex4(getFlagsWord(cpu)) : hex4(cpu.regs[b.selectedReg]);
+      const disp = b.hexBuf ? b.hexBuf.padEnd(4, '_') : val;
+      b.lcd1 = `REG ${b.selectedReg} = ${disp}H      `;
+      b.lcd2 = ',NextReg  .Exit     ';
+    } else if (b.uiState === 'GO_ADDR') {
+      b.lcd1 = 'GO (Run Program)    ';
+      b.lcd2 = `Start ${hex4(b.seg)}:${hex4(b.off)} ,Run`;
+    } else if (b.uiState === 'ST_ADDR') {
+      b.lcd1 = 'ST (Single Step)    ';
+      b.lcd2 = `Start ${hex4(b.seg)}:${hex4(b.off)} ,Go `;
+    } else if (b.uiState === 'ST_RUN') {
+      b.lcd1 = `${hex4(cpu.regs.IP)} ${cpu.lastDisasm.slice(0, 14)}`;
+      b.lcd2 = `AX=${hex4(cpu.regs.AX)} ,Step .End`;
+    }
+  }
+
+  function handleMTSKey(key) {
+    const b = boards.mts;
+    if (key === 'POWER') {
+      b.power = !b.power;
+      beep(b.power ? 660 : 330, 0.08, 'sine');
+      if (b.power) {
+        b.uiState = 'CMD';
+        b.seg = 0x0000;
+        b.off = 0x1000;
+        b.hexBuf = '';
+        addLog('পাওয়ার ON করা হয়েছে — MTS-86C Monitor প্রস্তুত।', 'ok');
+      } else {
+        b.uiState = 'OFF';
+        addLog('পাওয়ার OFF করা হয়েছে।', 'warn');
+      }
+      advanceGuideIfMatch('POWER');
+      renderAll();
+      return;
+    }
+
+    if (!b.power) {
+      showToast('প্রথমে লাল POWER সুইচটি চাপুন!');
+      return;
+    }
+
+    beep(840, 0.035);
+    const cpu = b.cpu;
+
+    if (key === 'RESET' || key === 'NMI') {
+      b.uiState = 'CMD';
+      b.hexBuf = '';
+      cpu.halted = false;
+      addLog(key === 'RESET' ? 'RESET চাপা হয়েছে — CMD> প্রম্পট।' : 'NMI ব্রেক চাপা হয়েছে।', 'warn');
+    } else if (key === '.') {
+      b.uiState = 'CMD';
+      b.hexBuf = '';
+      addLog('কমান্ড শেষ (.) — CMD> প্রম্পটে ফিরে এসেছে।');
+    } else if (key === 'REG') {
+      b.uiState = 'ER_EDIT';
+      b.selectedReg = 'AX';
+      b.hexBuf = '';
+      addLog(`ER/REG: AX=${hex4(cpu.regs.AX)}H (${cpu.regs.AX})`, 'ok');
+    } else if (b.uiState === 'CMD') {
+      if (key === '0') { // EB
+        b.uiState = 'EB_ADDR';
+        b.hexBuf = '';
+        addLog('EB (Examine Byte): শুরুর অ্যাড্রেস দিয়ে কমা (,) চাপুন।');
+      } else if (key === '1') { // ER
+        b.uiState = 'ER_PICK';
+        b.hexBuf = '';
+        addLog('ER (Examine Register): 0(AX), 1(BX), 2(CX), 3(DX) চাপুন।');
+      } else if (key === '2') { // GO
+        b.uiState = 'GO_ADDR';
+        b.hexBuf = '';
+        addLog('GO: শুরুর অ্যাড্রেস দিয়ে কমা (,) চাপুন রান করতে।');
+      } else if (key === '3') { // ST
+        b.uiState = 'ST_ADDR';
+        b.hexBuf = '';
+        addLog('ST (Single Step): শুরুর অ্যাড্রেস দিয়ে কমা (,) চাপুন।');
+      }
+    } else if (b.uiState === 'EB_ADDR') {
+      if (isHexKey(key)) {
+        b.hexBuf = (b.hexBuf + key).slice(-4);
+        b.off = parseInt(b.hexBuf, 16) & 0xFFFF;
+      } else if (key === ',') {
+        b.uiState = 'EB_DATA';
+        b.hexBuf = '';
+        addLog(`EB অ্যাড্রেস ${hex4(b.off)} খোলা হয়েছে — হেক্স কোড দিয়ে কমা (,) চাপুন।`);
+      }
+    } else if (b.uiState === 'EB_DATA') {
+      if (isHexKey(key)) {
+        b.hexBuf = (b.hexBuf + key).slice(-2);
+        const val = parseInt(b.hexBuf, 16) & 0xFF;
+        write8(cpu, b.off, val);
+        if (b.hexBuf.length === 2) addLog(`RAM[${hex4(b.off)}] = ${hex2(val)}H লেখা হয়েছে।`);
+      } else if (key === ',' || key === '+') {
+        b.off = (b.off + 1) & 0xFFFF;
+        b.hexBuf = '';
+      } else if (key === '-') {
+        b.off = (b.off - 1) & 0xFFFF;
+        b.hexBuf = '';
+      }
+    } else if (b.uiState === 'ER_PICK') {
+      if (MTS_REG_KEYS[key]) {
+        b.selectedReg = MTS_REG_KEYS[key];
+        b.uiState = 'ER_EDIT';
+        b.hexBuf = '';
+        const v = b.selectedReg === 'FL' ? getFlagsWord(cpu) : cpu.regs[b.selectedReg];
+        addLog(`REG ${b.selectedReg} = ${hex4(v)}H (${v})`, 'ok');
+      } else if (key === ',') {
+        b.selectedReg = 'AX';
+        b.uiState = 'ER_EDIT';
+        b.hexBuf = '';
+      }
+    } else if (b.uiState === 'ER_EDIT') {
+      if (key === ',' || key === '+') {
+        const idx = (MTS_REG_ORDER.indexOf(b.selectedReg) + 1) % MTS_REG_ORDER.length;
+        b.selectedReg = MTS_REG_ORDER[idx];
+        b.hexBuf = '';
+        const v = b.selectedReg === 'FL' ? getFlagsWord(cpu) : cpu.regs[b.selectedReg];
+        addLog(`REG ${b.selectedReg} = ${hex4(v)}H`, 'ok');
+      } else if (key === '-') {
+        const idx = (MTS_REG_ORDER.indexOf(b.selectedReg) + MTS_REG_ORDER.length - 1) % MTS_REG_ORDER.length;
+        b.selectedReg = MTS_REG_ORDER[idx];
+        b.hexBuf = '';
+      } else if (isHexKey(key)) {
+        b.hexBuf = (b.hexBuf + key).slice(-4);
+        const v = parseInt(b.hexBuf, 16) & 0xFFFF;
+        if (b.selectedReg === 'FL') setFlagsWord(cpu, v);
+        else cpu.regs[b.selectedReg] = v;
+      }
+    } else if (b.uiState === 'GO_ADDR') {
+      if (isHexKey(key)) {
+        b.hexBuf = (b.hexBuf + key).slice(-4);
+        b.off = parseInt(b.hexBuf, 16) & 0xFFFF;
+      } else if (key === ',') {
+        cpu.regs.IP = b.off;
+        const res = runCPU(cpu);
+        b.uiState = 'CMD';
+        if (res.error) addLog(`ত্রুটি: ${res.error}`, 'err');
+        else addLog(`GO সম্পন্ন (${res.steps} ধাপ) → AX=${hex4(cpu.regs.AX)}H (${cpu.regs.AX})`, 'ok');
+        showToast(`প্রোগ্রাম সম্পন্ন! AX = ${hex4(cpu.regs.AX)}H`);
+      }
+    } else if (b.uiState === 'ST_ADDR') {
+      if (isHexKey(key)) {
+        b.hexBuf = (b.hexBuf + key).slice(-4);
+        b.off = parseInt(b.hexBuf, 16) & 0xFFFF;
+      } else if (key === ',') {
+        cpu.regs.IP = b.off;
+        cpu.halted = false;
+        const res = stepCPU(cpu);
+        b.uiState = 'ST_RUN';
+        addLog(`ST: ${res.disasm} → IP=${hex4(cpu.regs.IP)}, AX=${hex4(cpu.regs.AX)}H`, 'ok');
+      }
+    } else if (b.uiState === 'ST_RUN') {
+      if (key === ',') {
+        if (cpu.halted) {
+          addLog('প্রোগ্রাম HLT হয়েছে। ডট (.) চেপে বের হন।', 'warn');
+        } else {
+          const res = stepCPU(cpu);
+          addLog(`ST: ${res.disasm} → IP=${hex4(cpu.regs.IP)}, AX=${hex4(cpu.regs.AX)}H`, 'ok');
+        }
+      }
+    }
+
+    advanceGuideIfMatch(key);
+    renderAll();
+  }
+
+  // =========================================================================
+  // 8. GUIDED PRACTICE SEQUENCE BUILDER (BOARD-AWARE)
+  // =========================================================================
+  function buildGuidedSteps(expId, boardName) {
+    const exp = EXPERIMENTS.find(e => e.id === expId);
+    const built = exp.build(expValues[expId]);
+    const allBytes = built.rows.flatMap(r => r.bytes);
+    const steps = [];
+    const b = boards[boardName];
+
+    if (!b.power) {
+      steps.push({ key: 'POWER', msg: 'লাল POWER সুইচ চাপুন বোর্ড অন করতে।', sub: 'পাওয়ার অন হলে +5V, +12V, -12V এলইডি ও এলসিডি জ্বলে উঠবে।' });
+    }
+
+    if (boardName === 'mda') {
+      steps.push({ key: 'AD', msg: 'AD বাটন চাপুন মেমোরি অ্যাড্রেস সেট করতে।', sub: 'LCD-তে Seg. Oset Data দেখাবে।' });
+      ['1','0','0','0'].forEach((d, idx) => {
+        steps.push({ key: d, msg: `অফসেট অ্যাড্রেস 1000 দিতে '${d}' চাপুন (${idx+1}/4)।`, sub: 'প্রোগ্রামটি 0000:1000 অ্যাড্রেস থেকে লেখা হবে।' });
+      });
+      steps.push({ key: 'DA', msg: 'DA (Data) বাটন চাপুন মেশিন কোড ইনপুট শুরু করতে।', sub: 'এবার প্রতিটি বাইট ২ ডিজিট হেক্সে ইনপুট দেবো।' });
+
+      allBytes.forEach((byteVal, i) => {
+        const h = hex2(byteVal);
+        const addr = hex4(0x1000 + i);
+        steps.push({ key: h[0], msg: `অ্যাড্রেস ${addr}-এ '${h}' লিখতে '${h[0]}' চাপুন।`, sub: `বাইট ${i+1}/${allBytes.length} (${h}H)` });
+        steps.push({ key: h[1], msg: `অ্যাড্রেস ${addr}-এ '${h}' সম্পূর্ণ করতে '${h[1]}' চাপুন।`, sub: `বাইট ${i+1}/${allBytes.length} (${h}H)` });
+        if (i < allBytes.length - 1) {
+          steps.push({ key: '+', msg: 'পরবর্তী মেমোরি অ্যাড্রেসে যেতে (+) বাটন চাপুন।', sub: `পরের অ্যাড্রেস: ${hex4(0x1000 + i + 1)}` });
+        }
+      });
+
+      steps.push({ key: 'AD', msg: 'কোড লেখা শেষ! এবার শুরু থেকে রান করতে AD চাপুন।', sub: 'আবার শুরুর অ্যাড্রেস 1000 সেট করবো।' });
+      ['1','0','0','0'].forEach((d, idx) => {
+        steps.push({ key: d, msg: `শুরুর অ্যাড্রেস 1000 দিতে '${d}' চাপুন (${idx+1}/4)।`, sub: 'IP পয়েন্টার 1000H-এ নেওয়া হচ্ছে।' });
+      });
+      steps.push({ key: 'GO', msg: 'এবার GO বাটন চাপুন প্রোগ্রামটি রান করার জন্য!', sub: 'CPU কোড এক্সিকিউট করে HLT-এ থামবে।' });
+      steps.push({ key: 'REG', msg: 'ফলাফল দেখতে REG বাটন চাপুন!', sub: `প্রত্যাশিত ফলাফল: ${built.expected}` });
+    } else {
+      // MTS-86C sequence
+      steps.push({ key: '0', msg: 'মেমোরি এডিট করতে 0 (EB/AX) বাটন চাপুন।', sub: 'EB = Examine Byte কমান্ড।' });
+      ['1','0','0','0'].forEach((d, idx) => {
+        steps.push({ key: d, msg: `শুরুর অ্যাড্রেস 1000 দিতে '${d}' চাপুন (${idx+1}/4)।`, sub: 'প্রোগ্রাম 0000:1000 অ্যাড্রেসে লোড হবে।' });
+      });
+      steps.push({ key: ',', msg: 'অ্যাড্রেস নিশ্চিত করতে কমা (,) চাপুন।', sub: 'এবার মেশিন কোড বাইট বাই বাইট দিন।' });
+
+      allBytes.forEach((byteVal, i) => {
+        const h = hex2(byteVal);
+        const addr = hex4(0x1000 + i);
+        steps.push({ key: h[0], msg: `অ্যাড্রেস ${addr}-এ '${h}' লিখতে '${h[0]}' চাপুন।`, sub: `বাইট ${i+1}/${allBytes.length} (${h}H)` });
+        steps.push({ key: h[1], msg: `অ্যাড্রেস ${addr}-এ '${h}' সম্পূর্ণ করতে '${h[1]}' চাপুন।`, sub: `বাইট ${i+1}/${allBytes.length} (${h}H)` });
+        if (i < allBytes.length - 1) {
+          steps.push({ key: ',', msg: 'পরের বাইটে যেতে কমা (,) চাপুন।', sub: `পরের অ্যাড্রেস: ${hex4(0x1000 + i + 1)}` });
+        }
+      });
+
+      steps.push({ key: '.', msg: 'কোড লেখা শেষ! CMD> প্রম্পটে ফিরতে ডট (.) চাপুন।', sub: 'MTS-86C-তে ডট (.) দিয়ে কমান্ড শেষ হয়।' });
+      steps.push({ key: '2', msg: 'প্রোগ্রাম রান করতে 2 (GO/CX) বাটন চাপুন।', sub: 'GO কমান্ড চালু হবে।' });
+      ['1','0','0','0'].forEach((d, idx) => {
+        steps.push({ key: d, msg: `শুরুর অ্যাড্রেস 1000 দিতে '${d}' চাপুন (${idx+1}/4)।`, sub: '1000H থেকে এক্সিকিউশন শুরু হবে।' });
+      });
+      steps.push({ key: ',', msg: 'প্রোগ্রাম এক্সিকিউট করতে কমা (,) চাপুন!', sub: 'CPU প্রোগ্রাম চালিয়ে ফলাফল রেজিস্টারে রাখবে।' });
+      steps.push({ key: '1', msg: 'ফলাফল দেখতে 1 (ER/BX) বাটন চাপুন।', sub: 'ER = Examine Register।' });
+      steps.push({ key: '0', msg: 'AX রেজিস্টারের ফলাফল দেখতে 0 (EB/AX) চাপুন!', sub: `প্রত্যাশিত ফলাফল: ${built.expected}` });
+    }
+
+    return steps;
+  }
+
+  function startGuidedPractice() {
+    const b = boards[activeBoard];
+    // Reset board to clean state if powered on
+    if (b.power) {
+      b.uiState = activeBoard === 'mda' ? 'READY' : 'CMD';
+      b.hexBuf = '';
+    }
+    guide.enabled = true;
+    guide.steps = buildGuidedSteps(activeExpId, activeBoard);
+    guide.index = 0;
+    updateGuideToggleUI();
+    addLog(`গাইডেড প্র্যাকটিস শুরু: ${EXPERIMENTS.find(e => e.id === activeExpId).shortName}`, 'warn');
+    renderAll();
+  }
+
+  function advanceGuideIfMatch(pressedKey) {
+    if (!guide.enabled || guide.steps.length === 0 || guide.index >= guide.steps.length) return;
+    if (guide.steps[guide.index].key === pressedKey) {
+      guide.index++;
+      if (guide.index === guide.steps.length) {
+        showToast('অভিনন্দন! এক্সপেরিমেন্টের সব ধাপ সফলভাবে সম্পন্ন হয়েছে!');
+      }
+    }
+  }
+
+  function autoLoadExperimentToRAM() {
+    const b = boards[activeBoard];
+    if (!b.power) {
+      b.power = true;
+      b.uiState = activeBoard === 'mda' ? 'READY' : 'CMD';
+    }
+    const exp = EXPERIMENTS.find(e => e.id === activeExpId);
+    const built = exp.build(expValues[activeExpId]);
+    const cpu = b.cpu;
+    // Clear 0x1000..0x102F first
+    for (let i = 0x1000; i < 0x1030; i++) cpu.mem[i] = 0;
+    let cursor = 0x1000;
+    built.rows.forEach(r => {
+      r.bytes.forEach(bt => { cpu.mem[cursor++] = bt; });
+    });
+    cpu.regs.AX = 0; cpu.regs.BX = 0; cpu.regs.CX = 0; cpu.regs.DX = 0;
+    cpu.regs.IP = 0x1000;
+    cpu.halted = false;
+    b.off = 0x1000;
+    b.seg = 0x0000;
+
+    // Set short guide to just Run & View Result!
+    if (activeBoard === 'mda') {
+      guide.steps = [
+        { key: 'AD', msg: 'RAM-এ কোড লোড হয়েছে! রান করতে AD চাপুন (অথবা সরাসরি GO/STP চাপুন)।', sub: 'অ্যাড্রেস 1000H প্রস্তুত আছে।' },
+        { key: 'GO', msg: 'প্রোগ্রাম রান করতে GO চাপুন (অথবা এক ধাপ দেখতে STP চাপুন)।', sub: `প্রত্যাশিত ফলাফল: ${built.expected}` },
+        { key: 'REG', msg: 'ফলাফল দেখতে REG বাটন চাপুন!', sub: `প্রত্যাশিত ফলাফল: ${built.expected}` }
+      ];
+    } else {
+      guide.steps = [
+        { key: '2', msg: 'RAM-এ কোড লোড হয়েছে! রান করতে 2 (GO) চাপুন (অথবা 3 চেপে Step করুন)।', sub: 'শুরুর অ্যাড্রেস 1000H।' },
+        { key: ',', msg: 'রান শুরু করতে কমা (,) চাপুন!', sub: `প্রত্যাশিত ফলাফল: ${built.expected}` },
+        { key: '1', msg: 'ফলাফল দেখতে 1 (ER) চাপুন।', sub: 'এরপর 0 (AX) চাপুন।' },
+        { key: '0', msg: 'AX রেজিস্টারের মান দেখতে 0 (AX) চাপুন!', sub: `প্রত্যাশিত ফলাফল: ${built.expected}` }
+      ];
+    }
+    guide.index = 0;
+    addLog(`RAM (0000:1000)-এ '${exp.shortName}' অটো লোড হয়েছে। এখন GO বা STP/ST দিয়ে রান করুন!`, 'ok');
+    showToast('মেশিন কোড RAM-এ লোড হয়েছে! এখন GO বা STP চাপুন।');
+    renderAll();
+  }
+
+  // =========================================================================
+  // 9. UI RENDERING
+  // =========================================================================
+  function renderStatusLEDs(containerId, power, alByte) {
+    const el = document.getElementById(containerId);
+    let html = '';
+    for (let bit = 7; bit >= 0; bit--) {
+      const on = power && ((alByte >> bit) & 1);
+      html += `<div class="flex flex-col items-center gap-0.5">
+        <span class="w-2.5 h-2.5 rounded-full ${on ? 'led-red-on' : 'led-off'}"></span>
+        <span class="text-[8px] font-mono-tech text-slate-400">${bit}</span>
+      </div>`;
+    }
+    el.innerHTML = html;
+  }
+
+  function renderBoardHardware() {
+    // MDA-8086
+    const mda = boards.mda;
+    updateMDALCD();
+    const mdaPowerBtn = document.getElementById('mda-power-btn');
+    mdaPowerBtn.textContent = mda.power ? 'ON' : 'OFF';
+    mdaPowerBtn.className = `power-switch ${mda.power ? 'power-on' : 'power-off'}`;
+
+    document.getElementById('mda-led-5v').className = `led-dot ${mda.power ? 'led-red-on' : 'led-off'}`;
+    document.getElementById('mda-led-12v').className = `led-dot ${mda.power ? 'led-yellow-on' : 'led-off'}`;
+    document.getElementById('mda-led-m12v').className = `led-dot ${mda.power ? 'led-green-on' : 'led-off'}`;
+    document.getElementById('mda-mode-label').textContent = mda.mode;
+    document.getElementById('mda-spk-label').textContent = mda.speakerOn ? 'ON' : 'OFF';
+    document.getElementById('mda-state-badge').textContent = mda.power ? (mda.mode === 'PC' ? 'PC MODE' : mda.uiState) : 'POWER OFF';
+
+    const mdaLcd = document.getElementById('mda-lcd');
+    mdaLcd.className = `lcd-screen text-lg sm:text-xl font-bold ${mda.power ? 'lcd-mda-on' : 'lcd-off'}`;
+    document.getElementById('mda-lcd-line1').textContent = padLCD(mda.lcd1, 16);
+    document.getElementById('mda-lcd-line2').textContent = padLCD(mda.lcd2, 16);
+    document.getElementById('mda-7seg').textContent = mda.power ? hex2(mda.cpu.regs.AX & 0xFF) : '--';
+    renderStatusLEDs('mda-status-leds', mda.power, mda.cpu.regs.AX & 0xFF);
+
+    // MTS-86C
+    const mts = boards.mts;
+    updateMTSLCD();
+    const mtsPowerBtn = document.getElementById('mts-power-btn');
+    mtsPowerBtn.textContent = mts.power ? 'ON' : 'OFF';
+    mtsPowerBtn.className = `power-switch ${mts.power ? 'power-on' : 'power-off'}`;
+
+    document.getElementById('mts-led-5v').className = `led-dot ${mts.power ? 'led-red-on' : 'led-off'}`;
+    document.getElementById('mts-led-12v').className = `led-dot ${mts.power ? 'led-yellow-on' : 'led-off'}`;
+    document.getElementById('mts-led-m12v').className = `led-dot ${mts.power ? 'led-green-on' : 'led-off'}`;
+    document.getElementById('mts-state-badge').textContent = mts.power ? mts.uiState : 'POWER OFF';
+
+    const mtsLcd = document.getElementById('mts-lcd');
+    mtsLcd.className = `lcd-screen text-base sm:text-lg font-bold ${mts.power ? 'lcd-mts-on' : 'lcd-off'}`;
+    document.getElementById('mts-lcd-line1').textContent = padLCD(mts.lcd1, 20);
+    document.getElementById('mts-lcd-line2').textContent = padLCD(mts.lcd2, 20);
+    document.getElementById('mts-7seg').textContent = mts.power ? hex2(mts.cpu.regs.AX & 0xFF) : '--';
+    renderStatusLEDs('mts-status-leds', mts.power, mts.cpu.regs.AX & 0xFF);
+  }
+
+  function renderRegistersAndRAM() {
+    const b = boards[activeBoard];
+    const cpu = b.cpu;
+    const pill = document.getElementById('cpu-status-pill');
+    if (!b.power) {
+      pill.textContent = 'POWER OFF';
+      pill.className = 'text-[11px] font-mono-tech px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+    } else if (cpu.halted) {
+      pill.textContent = 'HALTED (HLT)';
+      pill.className = 'text-[11px] font-mono-tech px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700';
+    } else {
+      pill.textContent = 'READY / ACTIVE';
+      pill.className = 'text-[11px] font-mono-tech px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700';
+    }
+
+    // General Purpose Registers
+    const gpNames = ['AX', 'BX', 'CX', 'DX'];
+    document.getElementById('reg-grid').innerHTML = gpNames.map(name => {
+      const val = cpu.regs[name];
+      const hi = hex2((val >> 8) & 0xFF);
+      const lo = hex2(val & 0xFF);
+      const changed = cpu.lastChangedRegs.has(name) ? 'reg-changed border-amber-500/70' : 'border-slate-800';
+      return `<div class="bg-slate-950/80 border ${changed} rounded-lg p-2 flex flex-col">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-emerald-400">${name}</span>
+          <span class="text-white font-bold text-sm">${hex4(val)}H</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+          <span>${name[0]}H:${hi} ${name[0]}L:${lo}</span>
+          <span class="text-amber-300/90">Dec: ${val}</span>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Pointers & Segments
+    const otherRegs = ['IP', 'SP', 'SI', 'DI', 'CS', 'DS', 'SS', 'ES'];
+    document.getElementById('seg-grid').innerHTML = otherRegs.map(name => {
+      const val = cpu.regs[name];
+      return `<div class="bg-slate-950/70 border border-slate-800 rounded px-2 py-1 flex items-center justify-between">
+        <span class="text-slate-400">${name}</span>
+        <span class="text-slate-100 font-semibold">${hex4(val)}</span>
+      </div>`;
+    }).join('');
+
+    // Flags
+    const flagOrder = ['CF', 'ZF', 'SF', 'OF', 'PF', 'AF'];
+    document.getElementById('flags-strip').innerHTML = flagOrder.map(f => {
+      const on = cpu.flags[f] === 1;
+      return `<span class="px-1.5 py-0.5 rounded ${on ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'}">${f}=${on ? 1 : 0}</span>`;
+    }).join('');
+
+    // RAM Table (show 0x1000 to 0x1017)
+    const tbody = document.getElementById('ram-tbody');
+    let rowsHtml = '';
+    for (let addr = 0x1000; addr < 0x1018; addr++) {
+      const byteVal = cpu.mem[addr];
+      const isIP = (cpu.regs.IP === addr);
+      const isCur = (b.off === addr);
+      const dis = disasmAt(cpu.mem, addr).text;
+      const rowBg = isIP ? 'bg-emerald-950/70 text-emerald-200' : isCur ? 'bg-amber-950/40' : '';
+      rowsHtml += `<tr class="${rowBg}">
+        <td class="px-2 py-1 whitespace-nowrap">${isIP ? '▶ ' : ''}${hex4(addr)}</td>
+        <td class="px-2 py-1 font-bold text-amber-300">${hex2(byteVal)}</td>
+        <td class="px-2 py-1 text-slate-400">${byteVal !== 0 ? dis : '00'}</td>
+      </tr>`;
+    }
+    tbody.innerHTML = rowsHtml;
+  }
+
+  function renderExperiments() {
+    const sel = document.getElementById('exp-selector');
+    sel.innerHTML = EXPERIMENTS.map(e => {
+      const active = e.id === activeExpId;
+      return `<button type="button" data-exp="${e.id}"
+        class="px-2.5 py-2 rounded-lg text-xs font-semibold transition text-left truncate ${active ? 'bg-emerald-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+        ${e.shortName}
+      </button>`;
+    }).join('');
+
+    const exp = EXPERIMENTS.find(e => e.id === activeExpId);
+    const built = exp.build(expValues[activeExpId]);
+    document.getElementById('exp-title').textContent = exp.title;
+    document.getElementById('exp-desc').textContent = exp.desc;
+    document.getElementById('exp-expected').textContent = built.expected;
+
+    // Render customizable inputs
+    const inpContainer = document.getElementById('exp-inputs');
+    inpContainer.innerHTML = exp.inputs.map(inp => `
+      <label class="flex items-center gap-1.5 text-[11px] text-slate-300 bg-slate-900 border border-slate-700 rounded-md px-2 py-1">
+        <span>${inp.label}:</span>
+        <input type="text" data-exp-input="${inp.key}" value="${expValues[exp.id][inp.key]}" maxlength="4"
+          class="w-14 bg-slate-950 text-amber-300 font-mono-tech font-bold text-xs px-1.5 py-0.5 rounded border border-slate-700 focus:outline-none focus:border-emerald-500 uppercase" />
+      </label>
+    `).join('');
+
+    // Render Machine Code Table
+    const tbody = document.getElementById('exp-code-tbody');
+    tbody.innerHTML = built.rows.map(r => `
+      <tr>
+        <td class="px-2 py-1 text-emerald-400">${hex4(r.offset)}</td>
+        <td class="px-2 py-1 font-bold text-amber-300">${r.bytes.map(hex2).join(' ')}</td>
+        <td class="px-2 py-1 text-slate-200">${r.asm}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderGuideHighlights() {
+    // Remove previous highlights
+    document.querySelectorAll('.guide-highlight').forEach(el => el.classList.remove('guide-highlight'));
+
+    const banner = document.getElementById('guided-banner');
+    if (!guide.enabled) {
+      banner.classList.add('hidden');
+      return;
+    }
+    banner.classList.remove('hidden');
+
+    const instEl = document.getElementById('guided-instruction');
+    const subEl  = document.getElementById('guided-subtext');
+    const progEl = document.getElementById('guided-progress');
+
+    if (guide.steps.length === 0) {
+      const b = boards[activeBoard];
+      if (!b.power) {
+        instEl.textContent = 'প্রথমে বোর্ডের লাল POWER সুইচটি চাপুন যেন বোর্ডে পাওয়ার আসে।';
+        subEl.textContent = 'এরপর ডান পাশের যেকোনো এক্সপেরিমেন্ট বেছে নিয়ে "কিপ্যাডে নিজে প্র্যাকটিস করুন" চাপুন।';
+        progEl.textContent = 'শুরু করুন';
+        const pBtn = document.getElementById(activeBoard === 'mda' ? 'mda-power-btn' : 'mts-power-btn');
+        if (pBtn) pBtn.classList.add('guide-highlight');
+      } else {
+        instEl.textContent = 'বোর্ড চালু আছে! ডান পাশ থেকে একটি এক্সপেরিমেন্ট বেছে নিয়ে প্র্যাকটিস শুরু করুন।';
+        subEl.textContent = 'চাইলে সরাসরি কিপ্যাডের বাটন চেপেও নিজের মেশিন কোড লিখতে পারেন।';
+        progEl.textContent = 'প্রস্তুত';
+      }
+      return;
+    }
+
+    if (guide.index >= guide.steps.length) {
+      instEl.textContent = 'অভিনন্দন! এই এক্সপেরিমেন্টের সব ধাপ সম্পন্ন হয়েছে।';
+      subEl.textContent = 'উপরে ট্যাব বদলে অন্য কোম্পানির বোর্ডে একই এক্সপেরিমেন্ট প্র্যাকটিস করতে পারেন!';
+      progEl.textContent = `সম্পন্ন (${guide.steps.length}/${guide.steps.length})`;
+      return;
+    }
+
+    const cur = guide.steps[guide.index];
+    instEl.textContent = `ধাপ ${guide.index + 1}: ${cur.msg}`;
+    subEl.textContent = cur.sub;
+    progEl.textContent = `ধাপ ${guide.index + 1}/${guide.steps.length}`;
+
+    if (cur.key === 'POWER') {
+      const pBtn = document.getElementById(activeBoard === 'mda' ? 'mda-power-btn' : 'mts-power-btn');
+      if (pBtn) pBtn.classList.add('guide-highlight');
+    } else {
+      const btn = document.querySelector(`button[data-board="${activeBoard}"][data-key="${cur.key}"]`);
+      if (btn) btn.classList.add('guide-highlight');
+    }
+  }
+
+  function updateGuideToggleUI() {
+    const btn = document.getElementById('btn-guide-toggle');
+    btn.textContent = guide.enabled ? 'ধাপে ধাপে গাইড: চালু' : 'ধাপে ধাপে গাইড: বন্ধ';
+    btn.className = guide.enabled
+      ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition'
+      : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 transition';
+  }
+
+  function renderAll() {
+    renderBoardHardware();
+    renderRegistersAndRAM();
+    renderGuideHighlights();
+  }
+
+  // =========================================================================
+  // 10. EVENT LISTENERS
+  // =========================================================================
+  function switchBoard(boardName) {
+    activeBoard = boardName;
+    const isMDA = boardName === 'mda';
+    document.getElementById('section-mda').classList.toggle('hidden', !isMDA);
+    document.getElementById('section-mts').classList.toggle('hidden', isMDA);
+
+    const tabMda = document.getElementById('tab-mda');
+    const tabMts = document.getElementById('tab-mts');
+    tabMda.setAttribute('aria-selected', String(isMDA));
+    tabMts.setAttribute('aria-selected', String(!isMDA));
+
+    tabMda.className = isMDA
+      ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-emerald-600 text-white shadow'
+      : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white';
+    tabMts.className = !isMDA
+      ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-orange-600 text-white shadow'
+      : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white';
+
+    // Reset active guided sequence to match the newly switched board
+    if (guide.steps.length > 0) {
+      guide.steps = buildGuidedSteps(activeExpId, activeBoard);
+      guide.index = 0;
+    }
+    addLog(isMDA ? 'MDA-8086 (MIDAS Engineering) মডিউলে সুইচ করা হয়েছে।' : 'MTS-86C (K&H MFG.) মডিউলে সুইচ করা হয়েছে।', 'warn');
+    renderAll();
+  }
+
+  document.getElementById('tab-mda').addEventListener('click', () => switchBoard('mda'));
+  document.getElementById('tab-mts').addEventListener('click', () => switchBoard('mts'));
+
+  // Power & Board Switches
+  document.getElementById('mda-power-btn').addEventListener('click', () => handleMDAKey('POWER'));
+  document.getElementById('mts-power-btn').addEventListener('click', () => handleMTSKey('POWER'));
+
+  document.getElementById('mda-mode-switch').addEventListener('click', () => {
+    boards.mda.mode = boards.mda.mode === 'KIT' ? 'PC' : 'KIT';
+    beep(600, 0.04);
+    addLog(`MDA-8086 MODE সুইচ: ${boards.mda.mode}`, 'warn');
+    renderAll();
+  });
+
+  document.getElementById('mda-speaker-switch').addEventListener('click', () => {
+    boards.mda.speakerOn = !boards.mda.speakerOn;
+    if (boards.mda.speakerOn) beep(750, 0.05);
+    renderAll();
+  });
+
+  // All Keypad Buttons (delegated)
+  document.querySelectorAll('button[data-board]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const board = btn.getAttribute('data-board');
+      const key = btn.getAttribute('data-key');
+      if (board === 'mda') handleMDAKey(key);
+      else handleMTSKey(key);
+    });
+  });
+
+  // Experiment Selector & Custom Inputs (delegated)
+  document.getElementById('exp-selector').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-exp]');
+    if (!btn) return;
+    activeExpId = btn.getAttribute('data-exp');
+    guide.steps = [];
+    guide.index = 0;
+    renderExperiments();
+    renderAll();
+  });
+
+  document.getElementById('exp-inputs').addEventListener('input', (e) => {
+    const inp = e.target.closest('input[data-exp-input]');
+    if (!inp) return;
+    const key = inp.getAttribute('data-exp-input');
+    const exp = EXPERIMENTS.find(x => x.id === activeExpId);
+    const meta = exp.inputs.find(x => x.key === key);
+    let clean = meta.isDec ? inp.value.replace(/[^0-9]/g, '') : inp.value.toUpperCase().replace(/[^0-9A-F]/g, '');
+    inp.value = clean;
+    expValues[activeExpId][key] = clean || meta.default;
+    const built = exp.build(expValues[activeExpId]);
+    document.getElementById('exp-expected').textContent = built.expected;
+    document.getElementById('exp-code-tbody').innerHTML = built.rows.map(r => `
+      <tr>
+        <td class="px-2 py-1 text-emerald-400">${hex4(r.offset)}</td>
+        <td class="px-2 py-1 font-bold text-amber-300">${r.bytes.map(hex2).join(' ')}</td>
+        <td class="px-2 py-1 text-slate-200">${r.asm}</td>
+      </tr>
+    `).join('');
+  });
+
+  document.getElementById('btn-start-guided').addEventListener('click', startGuidedPractice);
+  document.getElementById('btn-autoload-ram').addEventListener('click', autoLoadExperimentToRAM);
+
+  document.getElementById('btn-guide-toggle').addEventListener('click', () => {
+    guide.enabled = !guide.enabled;
+    updateGuideToggleUI();
+    renderGuideHighlights();
+  });
+
+  document.getElementById('btn-reset-guide').addEventListener('click', () => {
+    guide.steps = [];
+    guide.index = 0;
+    renderGuideHighlights();
+  });
+
+  document.getElementById('btn-clear-ram').addEventListener('click', () => {
+    const b = boards[activeBoard];
+    b.cpu = createCPU();
+    b.off = 0x1000;
+    addLog('RAM এবং সব রেজিস্টার রিসেট করা হয়েছে।', 'warn');
+    renderAll();
+  });
+
+  document.getElementById('btn-clear-log').addEventListener('click', () => {
+    document.getElementById('activity-log').innerHTML = '<div class="text-slate-500">লগ পরিষ্কার করা হয়েছে।</div>';
+  });
+
+  // Diff Modal
+  document.getElementById('btn-diff-modal').addEventListener('click', () => {
+    document.getElementById('diff-modal').classList.remove('hidden');
+  });
+  document.getElementById('btn-close-diff').addEventListener('click', () => {
+    document.getElementById('diff-modal').classList.add('hidden');
+  });
+  document.getElementById('diff-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'diff-modal') e.target.classList.add('hidden');
+  });
+
+  // Initial Render
+  renderExperiments();
+  updateGuideToggleUI();
+  renderAll();
+})();
+</script>
+</body>
+</html>
